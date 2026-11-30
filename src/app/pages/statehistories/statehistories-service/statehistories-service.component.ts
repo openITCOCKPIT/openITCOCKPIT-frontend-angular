@@ -169,7 +169,6 @@ export class StatehistoriesServiceComponent implements OnInit, OnDestroy {
         this.subscriptions.add(this.StatehistoryService.getStatehistoryService(this.serviceId, this.params)
             .subscribe((result) => {
                 this.servicestatehistories = result;
-                console.log(this.servicestatehistories);
                 this.cdr.markForCheck();
             })
         );
