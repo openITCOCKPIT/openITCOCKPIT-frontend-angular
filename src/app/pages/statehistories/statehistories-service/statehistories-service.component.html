@@ -305,9 +305,10 @@
                                          [innerHTML]="statehistory.StatehistoryService.outputHtml | trustAsHtml "></div>
                                 </td>
                                 <td>
-                                    @if(statehistory.StatehistoryService.longOutputHtml != "") {
+                                    @if (statehistory.StatehistoryService.longOutputHtml != "") {
                                         @let isSameOutput = statehistory.StatehistoryService.outputHtml == statehistory.StatehistoryService.longOutputHtml;
                                         <button cButton color="info" class="ripple" size="xs"
+                                                [variant]="isSameOutput ? 'outline': undefined"
                                                 [cTooltip]="isSameOutput ? ('Long output is identical to output' | transloco) : ''"
                                                 cTooltipPlacement="bottom"
                                                 (click)="toggleLongOutputModal(statehistory.StatehistoryService.longOutputHtml)">
