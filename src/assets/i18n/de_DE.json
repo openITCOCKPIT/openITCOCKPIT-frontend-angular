@@ -6372,5 +6372,9 @@
   "FreeBSD": "FreeBSD",
   "Install the downloaded package as root:": "Installieren Sie das heruntergeladene Paket als root:",
   "Enable the agent at boot and start it:": "Aktivieren Sie den Agent für den Systemstart und starten Sie ihn:",
-  "The package registers the agent as a subsystem of the System Resource Controller (SRC) and starts it, also at boot.": "Das Paket registriert den Agent als Subsystem des System Resource Controllers (SRC) und startet ihn, auch beim Systemstart."
+  "The package registers the agent as a subsystem of the System Resource Controller (SRC) and starts it, also at boot.": "Das Paket registriert den Agent als Subsystem des System Resource Controllers (SRC) und startet ihn, auch beim Systemstart.",
+  "GPU usage": "GPU-Auslastung",
+  "All": "Alle",
+  "Selected": "Ausgewählt",
+  "selected": "ausgewählt"
 }
