@@ -93,7 +93,7 @@ import { LongOutputModalComponent } from '../../../components/long-output-modal/
         NgClass,
         CardFooterComponent,
         TooltipDirective,
-        LongOutputModalComponent
+        LongOutputModalComponent,
     ],
     templateUrl: './statehistories-host.component.html',
     styleUrl: './statehistories-host.component.css',
