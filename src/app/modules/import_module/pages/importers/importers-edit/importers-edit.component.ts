@@ -119,7 +119,7 @@ export class ImportersEditComponent implements OnInit, OnDestroy {
     private readonly ContainersService = inject(ContainersService);
     private readonly notyService = inject(NotyService);
     private readonly HistoryService: HistoryService = inject(HistoryService);
-    public post!: ImportersPost;
+    public post?: ImportersPost;
     public PermissionsService: PermissionsService = inject(PermissionsService);
     private ImportersService = inject(ImportersService);
     public containers: SelectKeyValue[] = [];
@@ -220,6 +220,9 @@ export class ImportersEditComponent implements OnInit, OnDestroy {
 
 
     public submit() {
+        if (!this.post) {
+            return;
+        }
         // Set the current array order of host defaults as "order" to save the current order in the database
         this.post.importers_to_hostdefaults.forEach((value, index) => {
             value.order = index;
@@ -256,7 +259,11 @@ export class ImportersEditComponent implements OnInit, OnDestroy {
     }
 
     private loadElements() {
-        const containerId = this.post.container_id;
+        if (!this.post) {
+            return;
+        }
+        const post = this.post;
+        const containerId = post.container_id;
 
         if (!containerId) {
             return;
@@ -278,6 +285,9 @@ export class ImportersEditComponent implements OnInit, OnDestroy {
     }
 
     private loadExternalSystems = (): void => {
+        if (!this.post) {
+            return;
+        }
         if (!this.post.container_id) {
             return;
         }
@@ -306,6 +316,9 @@ export class ImportersEditComponent implements OnInit, OnDestroy {
 
 
     public loadConfigFieldsByDataSource() {
+        if (!this.post) {
+            return;
+        }
         if (this.post.data_source) {
             this.subscriptions.add(this.ImportersService.loadConfig(this.post.data_source, this.id)
                 .subscribe((result: ImporterConfig) => {
@@ -327,6 +340,9 @@ export class ImportersEditComponent implements OnInit, OnDestroy {
     protected readonly Object = Object;
 
     public addMatch() {
+        if (!this.post) {
+            return;
+        }
         let count = this.post.importers_to_hostdefaults.length + 1;
 
         // The frontend order is given by the array index
@@ -340,6 +356,9 @@ export class ImportersEditComponent implements OnInit, OnDestroy {
     }
 
     public removeMatch(index: number) {
+        if (!this.post) {
+            return;
+        }
         this.post.importers_to_hostdefaults.splice(index, 1);
         this.removeErrorIfExists(index, 'importers_to_hostdefaults');
     }

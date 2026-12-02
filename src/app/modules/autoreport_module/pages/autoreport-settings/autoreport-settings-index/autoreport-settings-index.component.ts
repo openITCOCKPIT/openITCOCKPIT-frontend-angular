@@ -66,7 +66,7 @@ export class AutoreportSettingsIndexComponent implements OnInit, OnDestroy {
     private subscriptions: Subscription = new Subscription();
     private AutoreportSettingsService = inject(AutoreportSettingsService);
     private readonly notyService: NotyService = inject(NotyService);
-    protected post!: AllAutoreportSettings;
+    protected post?: AllAutoreportSettings;
     protected defaultAutoreportSettings!: DefaultAutoreportSettings[];
     protected selected: boolean[] = [];
     protected init: boolean = false;
@@ -88,15 +88,22 @@ export class AutoreportSettingsIndexComponent implements OnInit, OnDestroy {
     }
 
     protected hasBitValue(value: number | string) {
+        if (!this.post) {
+            return false;
+        }
+        const post = this.post;
         const type = typeof value;
         if (type === 'number') {
             const val = Number(value);
-            return Boolean(this.post.configuration_option & val);
+            return Boolean(post.configuration_option & val);
         }
         return false;
     };
 
     public setBitValueForOption(event: boolean, value: number | string) {
+        if (!this.post) {
+            return;
+        }
         const type = typeof value;
         if (type === 'number') {
             const val = Number(value);
@@ -114,6 +121,9 @@ export class AutoreportSettingsIndexComponent implements OnInit, OnDestroy {
     }
 
     public submitAutoreportSettings() {
+        if (!this.post) {
+            return;
+        }
         this.errors = null;
         this.AutoreportSettingsService.setSettingsIndex(this.post).subscribe((result: GenericResponseWrapper): void => {
                 if (result.success) {

@@ -70,7 +70,7 @@ import { HistoryService } from '../../../../../history.service';
 })
 export class GrafanaUserdashboardsEditComponent implements OnInit, OnDestroy {
 
-    public post!: GrafanaUserdashboardPost;
+    public post?: GrafanaUserdashboardPost;
     public errors: GenericValidationError | null = null;
 
     public hasGrafanaConfig: boolean = true;
@@ -106,6 +106,9 @@ export class GrafanaUserdashboardsEditComponent implements OnInit, OnDestroy {
 
 
     public onGrafanaTimeRangeChange(event: GrafanaTimepickerChange): void {
+        if (!this.post) {
+            return;
+        }
         this.post.GrafanaUserdashboard.range = event.timerange;
         this.post.GrafanaUserdashboard.refresh = event.autorefresh;
         this.cdr.markForCheck();
@@ -113,6 +116,9 @@ export class GrafanaUserdashboardsEditComponent implements OnInit, OnDestroy {
 
 
     public submit() {
+        if (!this.post) {
+            return;
+        }
         this.subscriptions.add(this.GrafanaUserdashboardsService.saveUserdashboardEdit(this.post)
             .subscribe((result) => {
                 this.cdr.markForCheck();

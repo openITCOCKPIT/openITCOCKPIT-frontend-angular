@@ -100,7 +100,7 @@ export class ExternalMonitoringsEditComponent implements OnInit, OnDestroy {
     private readonly notyService = inject(NotyService);
     private readonly HistoryService: HistoryService = inject(HistoryService);
 
-    public post!: ExternalMonitoringPost;
+    public post?: ExternalMonitoringPost;
 
     public errors: GenericValidationError | null = null;
     public readonly PermissionsService: PermissionsService = inject(PermissionsService);
@@ -160,6 +160,9 @@ export class ExternalMonitoringsEditComponent implements OnInit, OnDestroy {
     }
 
     public loadConfigFieldsBySystemType() {
+        if (!this.post) {
+            return;
+        }
         if (this.post.system_type) {
             this.subscriptions.add(this.ExternalMonitoringsService.loadConfig(this.post.system_type)
                 .subscribe((result: ExternalMonitoringConfig) => {
@@ -184,6 +187,9 @@ export class ExternalMonitoringsEditComponent implements OnInit, OnDestroy {
     }
 
     public submit() {
+        if (!this.post) {
+            return;
+        }
         this.subscriptions.add(this.ExternalMonitoringsService.edit(this.post)
             .subscribe((result) => {
                 this.cdr.markForCheck();
@@ -209,6 +215,9 @@ export class ExternalMonitoringsEditComponent implements OnInit, OnDestroy {
     }
 
     public checkConnection() {
+        if (!this.post) {
+            return;
+        }
         this.subscriptions.add(this.ExternalMonitoringsService.testConnection(this.post)
             .subscribe((result: ExternalMonitoringConnect) => {
                 this.connectStatus = result.status.status;

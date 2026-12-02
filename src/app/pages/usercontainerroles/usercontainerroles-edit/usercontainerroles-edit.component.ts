@@ -89,7 +89,7 @@ export class UsercontainerrolesEditComponent implements OnInit, OnDestroy {
     private readonly ContainersService = inject(ContainersService);
     private readonly notyService = inject(NotyService);
     private readonly HistoryService: HistoryService = inject(HistoryService);
-    public post!: UsercontainerrolesPost;
+    public post?: UsercontainerrolesPost;
     public createAnother: boolean = false;
     public PermissionsService: PermissionsService = inject(PermissionsService);
     private UsercontainerrolesService = inject(UsercontainerrolesService);
@@ -170,23 +170,27 @@ export class UsercontainerrolesEditComponent implements OnInit, OnDestroy {
 
 
     public onContainerChange() {
+        if (!this.post) {
+            return;
+        }
+        const post = this.post;
         if (this.selectedContainers.length === 0 && this.notPermittedContainers.length === 0) {
-            this.post.ContainersUsercontainerrolesMemberships = {};
+            post.ContainersUsercontainerrolesMemberships = {};
             this.selectedContainerWithPermission = [];
             return;
         }
         this.cleanUpContainersUsercontainerrolesMemberships();
         this.selectedContainers.forEach(containerId => {
-            if (this.post.ContainersUsercontainerrolesMemberships[containerId] === undefined) {
+            if (post.ContainersUsercontainerrolesMemberships[containerId] === undefined) {
                 let permissionLevel = PermissionLevel.READ_RIGHT;
                 if (containerId === this.ROOT_CONTAINER) {
                     permissionLevel = PermissionLevel.WRITE_RIGHT;
                 }
-                this.post.ContainersUsercontainerrolesMemberships[containerId] = permissionLevel;
+                post.ContainersUsercontainerrolesMemberships[containerId] = permissionLevel;
             }
         });
         this.selectedContainerWithPermission = [];
-        _.each(this.post.ContainersUsercontainerrolesMemberships, (value, key) => {
+        _.each(post.ContainersUsercontainerrolesMemberships, (value, key) => {
             let containerId = parseInt(key, 10);
             let notPermittetCheck = this.containers.find(({key}) => key === containerId);
             this.selectedContainerWithPermission.push({
@@ -204,6 +208,9 @@ export class UsercontainerrolesEditComponent implements OnInit, OnDestroy {
     }
 
     public submit() {
+        if (!this.post) {
+            return;
+        }
         this.subscriptions.add(this.UsercontainerrolesService.edit(this.post)
             .subscribe((result) => {
                 this.cdr.markForCheck();
@@ -241,11 +248,15 @@ export class UsercontainerrolesEditComponent implements OnInit, OnDestroy {
     }
 
     private cleanUpContainersUsercontainerrolesMemberships() {
-        _.each(this.post.ContainersUsercontainerrolesMemberships, (value, key) => {
+        if (!this.post) {
+            return;
+        }
+        const post = this.post;
+        _.each(post.ContainersUsercontainerrolesMemberships, (value, key) => {
             let containerId = parseInt(key, 10);
             //Remove "unselected" containers, consider not permitted containers too
             if (this.selectedContainers.indexOf(containerId) === -1 && this.notPermittedContainers.indexOf(containerId) === -1) {
-                delete this.post.ContainersUsercontainerrolesMemberships[containerId];
+                delete post.ContainersUsercontainerrolesMemberships[containerId];
             }
         });
         this.cdr.markForCheck();

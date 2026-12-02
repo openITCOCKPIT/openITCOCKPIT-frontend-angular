@@ -100,7 +100,7 @@ export class HostdefaultsEditComponent implements OnInit, OnDestroy {
     private readonly notyService = inject(NotyService);
     private readonly HistoryService: HistoryService = inject(HistoryService);
 
-    public post!: HostDefaultsPost;
+    public post?: HostDefaultsPost;
     public showRootAlert: boolean = false;
 
     public errors: GenericValidationError | null = null;
@@ -165,6 +165,9 @@ export class HostdefaultsEditComponent implements OnInit, OnDestroy {
     }
 
     public onContainerChange() {
+        if (!this.post) {
+            return;
+        }
         this.loadElements();
         this.showRootAlert = this.post.container_id === ROOT_CONTAINER;
         this.post.host_container_id = this.post.container_id;
@@ -177,6 +180,9 @@ export class HostdefaultsEditComponent implements OnInit, OnDestroy {
     }
 
     public submit() {
+        if (!this.post) {
+            return;
+        }
         this.subscriptions.add(this.HostdefaultsService.edit(this.post)
             .subscribe((result) => {
                 this.cdr.markForCheck();
@@ -202,6 +208,9 @@ export class HostdefaultsEditComponent implements OnInit, OnDestroy {
     }
 
     protected loadElements() {
+        if (!this.post) {
+            return;
+        }
         const containerId = this.post.container_id;
 
         if (!containerId) {
@@ -222,6 +231,9 @@ export class HostdefaultsEditComponent implements OnInit, OnDestroy {
     }
 
     public addMatchServicetemplate() {
+        if (!this.post) {
+            return;
+        }
         let count = this.post.hostdefaults_to_servicetemplates.length + 1;
 
         this.post.hostdefaults_to_servicetemplates.push({
@@ -233,16 +245,25 @@ export class HostdefaultsEditComponent implements OnInit, OnDestroy {
     }
 
     public removeMatchServicetemplate(index: number) {
+        if (!this.post) {
+            return;
+        }
         this.post.hostdefaults_to_servicetemplates.splice(index, 1);
         this.removeErrorIfExists(index, 'hostdefaults_to_servicetemplates');
     }
 
     public removeMatchServicetemplategroup(index: number) {
+        if (!this.post) {
+            return;
+        }
         this.post.hostdefaults_to_servicetemplategroups.splice(index, 1);
         this.removeErrorIfExists(index, 'hostdefaults_to_servicetemplategroups');
     }
 
     public addMatchServicetemplategroup() {
+        if (!this.post) {
+            return;
+        }
         let count = this.post.hostdefaults_to_servicetemplategroups.length + 1;
 
         this.post.hostdefaults_to_servicetemplategroups.push({
@@ -254,11 +275,17 @@ export class HostdefaultsEditComponent implements OnInit, OnDestroy {
     };
 
     public removeMatchAgentcheck(index: number) {
+        if (!this.post) {
+            return;
+        }
         this.post.hostdefaults_to_agentchecks.splice(index, 1);
         this.removeErrorIfExists(index, 'hostdefaults_to_agentchecks');
     }
 
     public addMatchAgentcheck() {
+        if (!this.post) {
+            return;
+        }
         let count = this.post.hostdefaults_to_agentchecks.length + 1;
 
         this.post.hostdefaults_to_agentchecks.push({
@@ -269,12 +296,18 @@ export class HostdefaultsEditComponent implements OnInit, OnDestroy {
     }
 
     public removeMatchServicetemplatesExternalMonitoring(index: number) {
+        if (!this.post) {
+            return;
+        }
         this.post.hostdefaults_to_servicetemplates_external_monitoring.splice(index, 1);
 
         this.removeErrorIfExists(index, 'hostdefaults_to_servicetemplates_external_monitoring');
     }
 
     public addMatchServicetemplatesExternalMonitoring() {
+        if (!this.post) {
+            return;
+        }
         let count = this.post.hostdefaults_to_servicetemplates_external_monitoring.length + 1;
 
         this.post.hostdefaults_to_servicetemplates_external_monitoring.push({

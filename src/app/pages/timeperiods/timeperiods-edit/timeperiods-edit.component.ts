@@ -86,7 +86,7 @@ import { LabelLinkComponent } from '../../../layouts/coreui/label-link/label-lin
 })
 export class TimeperiodsEditComponent implements OnInit, OnDestroy {
     private id: number = 0;
-    public post!: Timeperiod;
+    public post?: Timeperiod;
 
     public containers: SelectKeyValue[] = [];
     public calendars: SelectKeyValue[] = [];
@@ -142,6 +142,9 @@ export class TimeperiodsEditComponent implements OnInit, OnDestroy {
     };
 
     private loadTimeperiods() {
+        if (!this.post) {
+            return;
+        }
         if (this.post.container_id === null) {
             return;
         }
@@ -152,16 +155,20 @@ export class TimeperiodsEditComponent implements OnInit, OnDestroy {
     }
 
     public loadCalendars(searchString: string) {
-        if (!this.post?.container_id) {
+        if (!this.post) {
             return;
         }
-        this.subscriptions.add(this.TimeperiodsService.getCalendars(searchString, this.post.container_id)
+        const post = this.post;
+        if (!post?.container_id) {
+            return;
+        }
+        this.subscriptions.add(this.TimeperiodsService.getCalendars(searchString, post.container_id)
             .subscribe((result) => {
                 this.calendars = result;
-                if (this.post.calendar_id) {
-                    const key = _.findKey(this.calendars, {key: this.post.calendar_id});
+                if (post.calendar_id) {
+                    const key = _.findKey(this.calendars, {key: post.calendar_id});
                     if (!key) {
-                        this.post.calendar_id = null;
+                        post.calendar_id = null;
                     }
                 }
                 this.cdr.markForCheck();
@@ -170,6 +177,9 @@ export class TimeperiodsEditComponent implements OnInit, OnDestroy {
     }
 
     public addTimerange() {
+        if (!this.post) {
+            return;
+        }
         this.post.timeperiod_timeranges.push({
             id: null,
             day: '1',
@@ -181,6 +191,9 @@ export class TimeperiodsEditComponent implements OnInit, OnDestroy {
     }
 
     public removeTimerange(index: number) {
+        if (!this.post) {
+            return;
+        }
         this.post.timeperiod_timeranges.splice(index, 1);
         this.removeErrorIfExists(index, 'timeperiod_timeranges');
     }
@@ -220,6 +233,9 @@ export class TimeperiodsEditComponent implements OnInit, OnDestroy {
     }
 
     public submit() {
+        if (!this.post) {
+            return;
+        }
         this.subscriptions.add(this.TimeperiodsService.updateTimeperiod(this.post)
             .subscribe((result) => {
                 this.cdr.markForCheck();

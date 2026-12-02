@@ -114,7 +114,7 @@ export class SlasEditComponent implements OnInit, OnDestroy {
 
     public readonly route = inject(ActivatedRoute);
     public errors: GenericValidationError | null = null;
-    public post!: SlaPost;
+    public post?: SlaPost;
     protected slaId: number = 0;
     protected createAnother: boolean = false;
     protected containers: SelectKeyValue[] = [];
@@ -182,6 +182,9 @@ export class SlasEditComponent implements OnInit, OnDestroy {
     }
 
     public updateSla(redirectToHostMappingRules: boolean = false): void {
+        if (!this.post) {
+            return;
+        }
         this.subscriptions.add(this.SlasService.updateSla(this.post)
             .subscribe((result) => {
                 this.cdr.markForCheck();
@@ -214,6 +217,9 @@ export class SlasEditComponent implements OnInit, OnDestroy {
     }
 
     private loadContainers() {
+        if (!this.post) {
+            return;
+        }
         if (!this.post.container_id) {
             return;
         }
@@ -224,6 +230,9 @@ export class SlasEditComponent implements OnInit, OnDestroy {
     }
 
     private loadUsers() {
+        if (!this.post) {
+            return;
+        }
         if (!this.post.container_id) {
             return;
         }
@@ -235,6 +244,9 @@ export class SlasEditComponent implements OnInit, OnDestroy {
 
 
     private loadTimeperiods() {
+        if (!this.post) {
+            return;
+        }
         if (!this.post.container_id) {
             return;
         }
@@ -250,6 +262,9 @@ export class SlasEditComponent implements OnInit, OnDestroy {
     }
 
     public onReportSendInterval(): void {
+        if (!this.post) {
+            return;
+        }
         if (this.post.report_send_interval === 'NEVER') {
             //reset unnecessary fields
             this.post.users._ids = [];
@@ -261,6 +276,9 @@ export class SlasEditComponent implements OnInit, OnDestroy {
     }
 
     public onSendZipOrFileChange(): void {
+        if (!this.post) {
+            return;
+        }
         if (this.post.report_send_interval === 'NEVER') {
             return;
         }

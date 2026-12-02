@@ -126,7 +126,7 @@ export class ExternalSystemsEditComponent implements OnInit, OnDestroy {
     private readonly notyService = inject(NotyService);
     private readonly HistoryService: HistoryService = inject(HistoryService);
 
-    public post!: ExternalSystemPost;
+    public post?: ExternalSystemPost;
     public get!: ExternalSystemGet;
     public objectTypesForOptionGroup: SelectItemOptionGroup[] = [];
     public objectTypes: IdoitObjectTypeResult[] = [];
@@ -213,6 +213,9 @@ export class ExternalSystemsEditComponent implements OnInit, OnDestroy {
     }
 
     public checkConnection() {
+        if (!this.post) {
+            return;
+        }
         this.subscriptions.add(this.ExternalSystemsService.testConnection(this.post)
             .subscribe((result: ExternalSystemConnect) => {
                 this.connectStatus = result.status.status;
@@ -228,6 +231,9 @@ export class ExternalSystemsEditComponent implements OnInit, OnDestroy {
     }
 
     public addCustomMapping() {
+        if (!this.post) {
+            return;
+        }
         this.post.custom_data.custom_mappings.push({
             'classname': '',
             'interface_type': 'custom',
@@ -239,10 +245,16 @@ export class ExternalSystemsEditComponent implements OnInit, OnDestroy {
     }
 
     public removeCustomMapping($index: any) {
+        if (!this.post) {
+            return;
+        }
         this.post.custom_data.custom_mappings.splice($index, 1);
     }
 
     public addCustomHostgroupMapping() {
+        if (!this.post) {
+            return;
+        }
         this.post.custom_data.hostgroup_mappings.push({
             'classname': '',
             'name_regex': '',
@@ -252,10 +264,16 @@ export class ExternalSystemsEditComponent implements OnInit, OnDestroy {
     }
 
     public removeCustomHostgroupMapping($index: any) {
+        if (!this.post) {
+            return;
+        }
         this.post.custom_data.hostgroup_mappings.splice($index, 1);
     }
 
     public loadHostgroupContainers() {
+        if (!this.post) {
+            return;
+        }
         if (this.post.container_id) {
             this.subscriptions.add(this.ExternalSystemsService.loadHostgroupContainers(this.post.container_id)
                 .subscribe((result: SelectKeyValue[]) => {
@@ -266,6 +284,9 @@ export class ExternalSystemsEditComponent implements OnInit, OnDestroy {
     }
 
     public submit() {
+        if (!this.post) {
+            return;
+        }
         this.subscriptions.add(this.ExternalSystemsService.edit(this.post)
             .subscribe((result) => {
                 this.cdr.markForCheck();

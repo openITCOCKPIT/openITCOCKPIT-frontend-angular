@@ -41,7 +41,7 @@ export interface HostMappingRulesAssignToHostsRoot {
     _csrfToken: string;
 }
 
-export function getDefaultHostMappingRulesPost(id: number): HostMappingRulesPost {
+export function getDefaultHostMappingRulesPost(id: number = 0): HostMappingRulesPost {
     return {
         host_keywords: '',
         host_not_keywords: '',

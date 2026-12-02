@@ -78,7 +78,7 @@ export class MapsEditComponent implements OnInit, OnDestroy {
     private readonly notyService = inject(NotyService);
     public errors: GenericValidationError = {} as GenericValidationError;
 
-    public post!: MapPost;
+    public post?: MapPost;
 
     protected containers: SelectKeyValue[] = [];
     protected satellites: SelectKeyValue[] = [];
@@ -114,10 +114,14 @@ export class MapsEditComponent implements OnInit, OnDestroy {
     }
 
     public updateMap(): void {
+        if (!this.post) {
+            return;
+        }
+        const post = this.post;
 
         //update container ids if it was edited
         if (this.areContainersChangeable) {
-            this.post.Map.containers._ids = this.post.Map.containers._ids.filter((containerId) => {
+            post.Map.containers._ids = post.Map.containers._ids.filter((containerId) => {
                 this.containersSelection.forEach((selectedContainerId) => {
                     return containerId !== selectedContainerId;
                 });
@@ -125,10 +129,10 @@ export class MapsEditComponent implements OnInit, OnDestroy {
             });
         }
 
-        this.post.Map.containers._ids = _.uniq(
-            this.post.Map.containers._ids.concat(this.containersSelection).concat(this.requiredContainers)
+        post.Map.containers._ids = _.uniq(
+            post.Map.containers._ids.concat(this.containersSelection).concat(this.requiredContainers)
         );
-        this.subscriptions.add(this.MapsService.updateMap(this.post)
+        this.subscriptions.add(this.MapsService.updateMap(post)
             .subscribe((result: GenericResponseWrapper) => {
                 this.cdr.markForCheck();
                 if (result.success) {
@@ -155,12 +159,16 @@ export class MapsEditComponent implements OnInit, OnDestroy {
     }
 
     private loadContainers(): void {
+        if (!this.post) {
+            return;
+        }
+        const post = this.post;
         this.subscriptions.add(this.MapsService.loadContainers()
             .subscribe((result: LoadContainersRoot) => {
                 this.containersSelection = [];
                 this.requiredContainersList = [];
                 this.containers = result.containers;
-                this.post.Map.containers._ids.forEach(value => {
+                post.Map.containers._ids.forEach(value => {
                     let permittetCheck = this.containers.find(({key}) => key === value);
                     if (permittetCheck && this.requiredContainers.indexOf(value) === -1) {
                         this.containersSelection.push(value);
@@ -187,8 +195,12 @@ export class MapsEditComponent implements OnInit, OnDestroy {
     }
 
     private loadSatellites(): void {
+        if (!this.post) {
+            return;
+        }
+        const post = this.post;
 
-        if (this.post.Map.containers._ids.concat(this.containersSelection).concat(this.requiredContainers).length === 0) {
+        if (post.Map.containers._ids.concat(this.containersSelection).concat(this.requiredContainers).length === 0) {
             this.satellites = [];
             this.cdr.markForCheck();
             return;
@@ -196,7 +208,7 @@ export class MapsEditComponent implements OnInit, OnDestroy {
 
         //update container ids if it was edited
         if (this.areContainersChangeable && !this.init) {
-            this.post.Map.containers._ids = this.post.Map.containers._ids.filter((containerId) => {
+            post.Map.containers._ids = post.Map.containers._ids.filter((containerId) => {
                 this.containersSelection.forEach((selectedContainerId) => {
                     return containerId !== selectedContainerId;
                 });
@@ -204,7 +216,7 @@ export class MapsEditComponent implements OnInit, OnDestroy {
             });
         }
 
-        let containerIds = this.post.Map.containers._ids.concat(this.containersSelection).concat(this.requiredContainers)
+        let containerIds = post.Map.containers._ids.concat(this.containersSelection).concat(this.requiredContainers)
 
         this.subscriptions.add(this.MapsService.loadSatellites(containerIds)
             .subscribe((result: LoadSatellitesRoot) => {

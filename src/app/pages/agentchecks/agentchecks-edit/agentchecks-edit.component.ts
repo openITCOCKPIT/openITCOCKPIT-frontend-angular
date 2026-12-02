@@ -67,7 +67,7 @@ import { FormLoaderComponent } from '../../../layouts/primeng/loading/form-loade
 })
 export class AgentchecksEditComponent implements OnInit, OnDestroy {
 
-    public post!: AgentcheckPost;
+    public post?: AgentcheckPost;
     public servicetemplates: SelectKeyValue[] = [];
     public errors: GenericValidationError | null = null;
 
@@ -107,6 +107,9 @@ export class AgentchecksEditComponent implements OnInit, OnDestroy {
     }
 
     public submit() {
+        if (!this.post) {
+            return;
+        }
         this.subscriptions.add(this.AgentchecksService.saveAgentcheckEdit(this.post)
             .subscribe((result) => {
                 this.cdr.markForCheck();

@@ -105,7 +105,7 @@ export class ResourcegroupsEditComponent implements OnInit, OnDestroy {
     private readonly TimezoneService = inject(TimezoneService);
     private readonly notyService = inject(NotyService);
     private readonly HistoryService: HistoryService = inject(HistoryService);
-    public post!: ResourcegroupsPost;
+    public post?: ResourcegroupsPost;
     public createAnother: boolean = false;
     public PermissionsService: PermissionsService = inject(PermissionsService);
     private ResourcegroupsService = inject(ResourcegroupsService);
@@ -164,6 +164,9 @@ export class ResourcegroupsEditComponent implements OnInit, OnDestroy {
     }
 
     private loadUsers() {
+        if (!this.post) {
+            return;
+        }
         if (this.post.container.parent_id === null) {
             return;
         }
@@ -176,6 +179,9 @@ export class ResourcegroupsEditComponent implements OnInit, OnDestroy {
     }
 
     private loadMailinglists() {
+        if (!this.post) {
+            return;
+        }
         if (this.post.container.parent_id === null) {
             return;
         }
@@ -188,6 +194,9 @@ export class ResourcegroupsEditComponent implements OnInit, OnDestroy {
     }
 
     private loadTimeperiods() {
+        if (!this.post) {
+            return;
+        }
         if (this.post.container.parent_id === null) {
             return;
         }
@@ -242,6 +251,10 @@ export class ResourcegroupsEditComponent implements OnInit, OnDestroy {
     }
 
     public submit(submitType: ResourcegroupsSubmitType) {
+        if (!this.post) {
+            return;
+        }
+
         this.subscriptions.add(this.ResourcegroupsService.edit(this.post)
             .subscribe((result) => {
                 this.cdr.markForCheck();
