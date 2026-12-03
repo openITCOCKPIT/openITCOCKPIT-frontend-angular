@@ -100,7 +100,7 @@ export class ContactsEditComponent implements OnInit, OnDestroy {
     protected users: SelectKeyValue[] = [];
     private readonly TranslocoService = inject(TranslocoService);
     private readonly notyService = inject(NotyService);
-    public errors: GenericValidationError = {} as GenericValidationError;
+    public errors: GenericValidationError | null = null;
     protected areContainersChangeable: boolean = true;
 
     public post?: Contact;

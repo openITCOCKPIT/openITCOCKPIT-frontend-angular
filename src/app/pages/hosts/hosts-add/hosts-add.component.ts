@@ -121,7 +121,7 @@ export class HostsAddComponent implements OnInit, OnDestroy {
     public containers: SelectKeyValue[] | undefined;
     public commands: SelectKeyValue[] = [];
     public tagsForSelect: string[] = [];
-    public post: HostPost = {} as HostPost;
+    public post: HostPost = this.getDefaultPost();
     public showRootAlert: boolean = false;
 
     public data = {

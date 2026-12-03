@@ -51,7 +51,6 @@ import {
 import { Subscription } from 'rxjs';
 import { SelectItemOptionGroup, SelectKeyValue } from '../../../../../layouts/primeng/select.interface';
 import { GenericIdResponse, GenericValidationError } from '../../../../../generic-responses';
-import { ContainersLoadContainersByStringParams } from '../../../../../pages/containers/containers.interface';
 import { ContainersService } from '../../../../../pages/containers/containers.service';
 import { PermissionsService } from '../../../../../permissions/permissions.service';
 import { ExternalSystemsService } from '../external-systems.service';
@@ -187,7 +186,7 @@ export class ExternalSystemsEditComponent implements OnInit, OnDestroy {
     }
 
     public loadContainers = (): void => {
-        this.subscriptions.add(this.ContainersService.loadContainersByString({} as ContainersLoadContainersByStringParams)
+        this.subscriptions.add(this.ContainersService.loadContainersByString({})
             .subscribe((result: SelectKeyValue[]) => {
                 this.containers = result;
                 this.cdr.markForCheck();

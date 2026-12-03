@@ -32,7 +32,6 @@ import { ContainersService } from '../../containers/containers.service';
 import { FilterbookmarkAllocationsService } from '../filterbookmark-allocations.service';
 import { PermissionsService } from '../../../permissions/permissions.service';
 import { HistoryService } from '../../../history.service';
-import { ContainersLoadContainersByStringParams } from '../../containers/containers.interface';
 import _ from 'lodash';
 import { FormLoaderComponent } from '../../../layouts/primeng/loading/form-loader/form-loader.component';
 
@@ -106,7 +105,7 @@ export class FilterbookmarkAllocationsEditComponent implements OnInit, OnDestroy
     }
 
     public loadContainers = (): void => {
-        this.subscriptions.add(this.ContainersService.loadContainersByString({} as ContainersLoadContainersByStringParams)
+        this.subscriptions.add(this.ContainersService.loadContainersByString({})
             .subscribe((result: SelectKeyValue[]) => {
                 this.containers = result;
                 this.cdr.markForCheck();

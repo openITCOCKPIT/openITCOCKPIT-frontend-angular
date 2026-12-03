@@ -98,7 +98,7 @@ export class TimeperiodsEditComponent implements OnInit, OnDestroy {
     private route = inject(ActivatedRoute);
     private readonly HistoryService: HistoryService = inject(HistoryService);
     private readonly WeekdaysService = inject(WeekdaysService);
-    public errors: GenericValidationError = {} as GenericValidationError;
+    public errors: GenericValidationError | null = null;
     private subscriptions: Subscription = new Subscription();
     public readonly weekdays: SelectKeyValueString[] = this.WeekdaysService.getWeekdays();
     public startPlaceholder = this.TranslocoService.translate('Start') + ' ' + this.TranslocoService.translate('(00:00)');

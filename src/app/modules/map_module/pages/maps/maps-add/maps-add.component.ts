@@ -80,7 +80,7 @@ export class MapsAddComponent implements OnInit, OnDestroy {
 
     public readonly route = inject(ActivatedRoute);
     public errors: GenericValidationError | null = null;
-    public post: MapPost = {} as MapPost;
+    public post: MapPost = this.getDefaultPost();
     protected createAnother: boolean = false;
     protected containers: SelectKeyValue[] = [];
     protected satellites: SelectKeyValue[] = [];

@@ -38,7 +38,6 @@ import { DynamicalFormFields } from '../../../../../components/dynamical-form-fi
 import { SelectKeyValue } from '../../../../../layouts/primeng/select.interface';
 import { TranslocoDirective, TranslocoService } from '@jsverse/transloco';
 import { ContainersService } from '../../../../../pages/containers/containers.service';
-import { ContainersLoadContainersByStringParams } from '../../../../../pages/containers/containers.interface';
 import { ExternalMonitoringsService } from '../external-monitorings.service';
 import { HistoryService } from '../../../../../history.service';
 import { MultiSelectComponent } from '../../../../../layouts/primeng/multi-select/multi-select/multi-select.component';
@@ -152,7 +151,7 @@ export class ExternalMonitoringsEditComponent implements OnInit, OnDestroy {
     }
 
     public loadContainers = (): void => {
-        this.subscriptions.add(this.ContainersService.loadContainersByString({} as ContainersLoadContainersByStringParams)
+        this.subscriptions.add(this.ContainersService.loadContainersByString({})
             .subscribe((result: SelectKeyValue[]) => {
                 this.containers = result;
                 this.cdr.markForCheck();

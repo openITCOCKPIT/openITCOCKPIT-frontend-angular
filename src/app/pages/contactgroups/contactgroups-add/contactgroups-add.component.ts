@@ -80,7 +80,7 @@ export class ContactgroupsAddComponent implements OnInit, OnDestroy {
     public errors: GenericValidationError | null = null;
     public createAnother: boolean = false;
 
-    public post: ContactgroupAddPostContactgroup = {} as ContactgroupAddPostContactgroup;
+    public post: ContactgroupAddPostContactgroup = this.getDefaultPost();
     protected containers: SelectKeyValue[] = [];
     private readonly HistoryService: HistoryService = inject(HistoryService);
     private cdr = inject(ChangeDetectorRef);

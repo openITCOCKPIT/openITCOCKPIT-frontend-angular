@@ -180,7 +180,7 @@
             </c-row>
             <fieldset>
                 <legend class="fs-md fieldset-legend-border-bottom">
-                    <h4 [ngClass]="{'text-danger': errors.hasOwnProperty('memoryPoolServices') }">
+                    <h4 [ngClass]="{'text-danger': errors?.hasOwnProperty('memoryPoolServices') }">
                         {{ t('Apache Tomcat memory pool Services') }}
                     </h4>
                     <span class="help-block italic text-primary small">

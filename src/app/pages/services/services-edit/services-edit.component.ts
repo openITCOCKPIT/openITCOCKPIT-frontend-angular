@@ -127,10 +127,10 @@ export class ServicesEditComponent {
 
     public serviceType?: HostOrServiceType;
 
-    public inheritedContactsAndContactgroups: ServiceInheritedContactsAndContactgroups = {} as ServiceInheritedContactsAndContactgroups;
-    public servicetemplateContactsAndContactgroups: ServiceInheritedContactsAndContactgroupsWithId = {} as ServiceInheritedContactsAndContactgroupsWithId;
-    public hostContactsAndContactgroups: ServiceInheritedContactsAndContactgroupsWithId = {} as ServiceInheritedContactsAndContactgroupsWithId;
-    public hosttemplateContactsAndContactgroups: ServiceInheritedContactsAndContactgroupsWithId = {} as ServiceInheritedContactsAndContactgroupsWithId;
+    public inheritedContactsAndContactgroups: ServiceInheritedContactsAndContactgroups | null = null;
+    public servicetemplateContactsAndContactgroups: ServiceInheritedContactsAndContactgroupsWithId | null = null;
+    public hostContactsAndContactgroups: ServiceInheritedContactsAndContactgroupsWithId | null = null;
+    public hosttemplateContactsAndContactgroups: ServiceInheritedContactsAndContactgroupsWithId | null = null;
 
     public data = {
         isServicenameInUse: false,

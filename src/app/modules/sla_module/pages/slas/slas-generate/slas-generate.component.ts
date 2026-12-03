@@ -98,7 +98,7 @@ export class SlasGenerateComponent implements OnInit, OnDestroy {
     public readonly route = inject(ActivatedRoute);
     public errors: GenericValidationError | null = null;
     public report_error: ReportError | null = null;
-    public post: SlasGeneratePost = {} as SlasGeneratePost;
+    public post: SlasGeneratePost = this.getDefaultPost(0);
     protected slaId: number = 0;
 
     public tabName: string = SlasGenerateTabs.ReportConfig;

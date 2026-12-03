@@ -76,7 +76,7 @@ export class ContactgroupsEditComponent implements OnInit, OnDestroy {
     private router: Router = inject(Router);
     private readonly TranslocoService = inject(TranslocoService);
     private readonly notyService = inject(NotyService);
-    public errors: GenericValidationError = {} as GenericValidationError;
+    public errors: GenericValidationError | null = null;
 
     public post?: ContactgroupEditPostContactgroup;
     protected containers: SelectKeyValue[] = [];

@@ -84,7 +84,7 @@ export class PrometheusExportersEditComponent implements OnInit, OnDestroy {
 
     protected post: PrometheusExporterEditPost = {} as PrometheusExporterEditPost;
     protected containers: SelectKeyValue[] = [];
-    protected errors: GenericValidationError = {} as GenericValidationError;
+    protected errors: GenericValidationError | null = null;
     protected intervals: SelectKeyValueString[] = [
         {key: "15s", value: "15 seconds"},
         {key: "30s", value: "30 seconds"},

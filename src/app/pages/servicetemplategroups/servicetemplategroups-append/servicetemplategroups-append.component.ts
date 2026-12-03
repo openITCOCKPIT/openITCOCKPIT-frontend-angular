@@ -70,7 +70,7 @@ export class ServicetemplategroupsAppendComponent implements OnDestroy, OnInit {
     private readonly notyService: NotyService = inject(NotyService);
     private readonly cdr = inject(ChangeDetectorRef);
 
-    protected errors: GenericValidationError = {} as GenericValidationError;
+    protected errors: GenericValidationError | null = null;
     protected post: ServicetemplategroupsAppendPost = this.getDefaultPost([]);
     private preSelectedIds: number[] = [];
     protected servicetemplategroups: SelectKeyValue[] = [];

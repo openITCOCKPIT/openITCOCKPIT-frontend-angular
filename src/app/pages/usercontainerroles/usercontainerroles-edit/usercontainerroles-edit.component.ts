@@ -14,7 +14,6 @@ import { PermissionsService } from '../../../permissions/permissions.service';
 import { SelectKeyValue } from '../../../layouts/primeng/select.interface';
 import { GenericIdResponse, GenericValidationError } from '../../../generic-responses';
 import { ROOT_CONTAINER } from '../../changelogs/object-types.enum';
-import { ContainersLoadContainersByStringParams } from '../../containers/containers.interface';
 import _, { parseInt } from 'lodash';
 import { BackButtonDirective } from '../../../directives/back-button.directive';
 import {
@@ -147,7 +146,7 @@ export class UsercontainerrolesEditComponent implements OnInit, OnDestroy {
     }
 
     public loadContainers = (): void => {
-        this.subscriptions.add(this.ContainersService.loadContainersByString({} as ContainersLoadContainersByStringParams)
+        this.subscriptions.add(this.ContainersService.loadContainersByString({})
             .subscribe((result: SelectKeyValue[]) => {
                 this.containers = result;
                 this.loadUsercontainerrole();
