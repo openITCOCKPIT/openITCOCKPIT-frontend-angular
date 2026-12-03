@@ -232,7 +232,7 @@ export class HostgroupsExtendedComponent implements OnInit, OnDestroy {
         },
         hasSLAHosts: false,
     } as HostgroupExtended;
-    protected hostgroupExtendedRoot: HostgroupExtendedRoot = {} as HostgroupExtendedRoot;
+    protected hostgroupExtendedRoot: HostgroupExtendedRoot | null = null;
     protected timezone!: TimezoneObject;
     protected AdditionalInformationExists: boolean = false;
 

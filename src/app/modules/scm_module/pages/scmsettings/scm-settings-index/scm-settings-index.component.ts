@@ -80,7 +80,7 @@ export class ScmSettingsIndexComponent implements OnInit, OnDestroy {
 
     public readonly route = inject(ActivatedRoute);
     public errors: GenericValidationError | null = null;
-    public post!: ScmSettingsPost;
+    public post?: ScmSettingsPost;
 
     public serverTimezone: TimezoneConfiguration | null = null;
 
@@ -108,6 +108,9 @@ export class ScmSettingsIndexComponent implements OnInit, OnDestroy {
     }
 
     public updateScmSettings(): void {
+        if (!this.post) {
+            return;
+        }
         this.subscriptions.add(this.ScmsettingsService.submit(this.post)
             .subscribe((result) => {
                 this.cdr.markForCheck();

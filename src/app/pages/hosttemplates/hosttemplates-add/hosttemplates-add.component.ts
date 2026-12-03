@@ -102,7 +102,7 @@ export class HosttemplatesAddComponent implements OnInit, OnDestroy {
     public containers: HosttemplateContainerResult | undefined;
     public commands: SelectKeyValue[] = [];
     public tagsForSelect: string[] = [];
-    public post: HosttemplatePost = {} as HosttemplatePost;
+    public post: HosttemplatePost = this.getDefaultPost(0);
     public typeDetails: HostOrServiceType | undefined;
 
     public timeperiods: SelectKeyValue[] = [];

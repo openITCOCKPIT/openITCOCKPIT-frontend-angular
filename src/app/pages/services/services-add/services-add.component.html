@@ -666,7 +666,7 @@
                                     <span class="fw-bold" [hidden]="!data.areContactsInheritedFromHosttemplate">
                                         <fa-icon [icon]="['fas', 'angle-double-right']"></fa-icon>
                                         @if (this.PermissionsService.hasPermissionObservable(['hosttemplates', 'edit'])|async) {
-                                            <a [routerLink]="['/hosttemplates/edit', hosttemplateContactsAndContactgroups.id]">
+                                            <a [routerLink]="['/hosttemplates/edit', hosttemplateContactsAndContactgroups?.id]">
                                                 {{ t('host template') }}
                                             </a>
                                         } @else {

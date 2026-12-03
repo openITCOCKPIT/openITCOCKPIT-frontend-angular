@@ -100,10 +100,10 @@ export class ContactsEditComponent implements OnInit, OnDestroy {
     protected users: SelectKeyValue[] = [];
     private readonly TranslocoService = inject(TranslocoService);
     private readonly notyService = inject(NotyService);
-    public errors: GenericValidationError = {} as GenericValidationError;
+    public errors: GenericValidationError | null = null;
     protected areContainersChangeable: boolean = true;
 
-    public post!: Contact;
+    public post?: Contact;
 
     protected containers: SelectKeyValue[] = [];
     private route = inject(ActivatedRoute);
@@ -176,10 +176,14 @@ export class ContactsEditComponent implements OnInit, OnDestroy {
     }
 
     public updateContact(): void {
+        if (!this.post) {
+            return;
+        }
+        const post = this.post;
 
         //update container ids if it was edited
         if (this.areContainersChangeable) {
-            this.post.containers._ids = this.post.containers._ids.filter((containerId) => {
+            post.containers._ids = post.containers._ids.filter((containerId) => {
                 this.containersSelection.forEach((selectedContainerId) => {
                     return containerId !== selectedContainerId;
                 });
@@ -187,10 +191,10 @@ export class ContactsEditComponent implements OnInit, OnDestroy {
             });
         }
 
-        this.post.containers._ids = _.uniq(
-            this.post.containers._ids.concat(this.containersSelection).concat(this.requiredContainers)
+        post.containers._ids = _.uniq(
+            post.containers._ids.concat(this.containersSelection).concat(this.requiredContainers)
         );
-        this.subscriptions.add(this.ContactService.updateContact(this.post)
+        this.subscriptions.add(this.ContactService.updateContact(post)
             .subscribe((result: GenericResponseWrapper) => {
                 this.cdr.markForCheck();
                 if (result.success) {
@@ -222,12 +226,16 @@ export class ContactsEditComponent implements OnInit, OnDestroy {
     }
 
     private loadContainers(): void {
+        if (!this.post) {
+            return;
+        }
+        const post = this.post;
         this.subscriptions.add(this.ContactService.loadContainers()
             .subscribe((result: LoadContainersRoot) => {
                 this.containersSelection = [];
                 this.requiredContainersList = [];
                 this.containers = result.containers;
-                this.post.containers._ids.forEach(value => {
+                post.containers._ids.forEach(value => {
                     let permittetCheck = this.containers.find(({key}) => key === value);
                     if (permittetCheck && this.requiredContainers.indexOf(value) === -1) {
                         this.containersSelection.push(value);
@@ -254,7 +262,11 @@ export class ContactsEditComponent implements OnInit, OnDestroy {
     }
 
     private loadUsers() {
-        if (this.post.containers._ids.concat(this.containersSelection).concat(this.requiredContainers).length === 0) {
+        if (!this.post) {
+            return;
+        }
+        const post = this.post;
+        if (post.containers._ids.concat(this.containersSelection).concat(this.requiredContainers).length === 0) {
             this.users = [];
             this.cdr.markForCheck();
             return;
@@ -262,7 +274,7 @@ export class ContactsEditComponent implements OnInit, OnDestroy {
 
         //update container ids if it was edited
         if (this.areContainersChangeable && !this.init) {
-            this.post.containers._ids = this.post.containers._ids.filter((containerId) => {
+            post.containers._ids = post.containers._ids.filter((containerId) => {
                 this.containersSelection.forEach((selectedContainerId) => {
                     return containerId !== selectedContainerId;
                 });
@@ -271,7 +283,7 @@ export class ContactsEditComponent implements OnInit, OnDestroy {
         }
 
         const param = {
-            containerIds: this.post.containers._ids.concat(this.containersSelection).concat(this.requiredContainers)
+            containerIds: post.containers._ids.concat(this.containersSelection).concat(this.requiredContainers)
         };
         this.subscriptions.add(this.ContactService.loadUsersByContainerId(param)
             .subscribe((result: LoadUsersByContainerIdRoot) => {
@@ -282,7 +294,11 @@ export class ContactsEditComponent implements OnInit, OnDestroy {
 
 
     private loadTimeperiods() {
-        if (this.post.containers._ids.concat(this.containersSelection).concat(this.requiredContainers).length === 0) {
+        if (!this.post) {
+            return;
+        }
+        const post = this.post;
+        if (post.containers._ids.concat(this.containersSelection).concat(this.requiredContainers).length === 0) {
             this.timeperiods = [];
             this.cdr.markForCheck();
             return;
@@ -290,7 +306,7 @@ export class ContactsEditComponent implements OnInit, OnDestroy {
 
         //update container ids if it was edited
         if (this.areContainersChangeable && !this.init) {
-            this.post.containers._ids = this.post.containers._ids.filter((containerId) => {
+            post.containers._ids = post.containers._ids.filter((containerId) => {
                 this.containersSelection.forEach((selectedContainerId) => {
                     return containerId !== selectedContainerId;
                 });
@@ -299,7 +315,7 @@ export class ContactsEditComponent implements OnInit, OnDestroy {
         }
 
         const param: LoadTimeperiodsPost = {
-            container_ids: this.post.containers._ids.concat(this.containersSelection).concat(this.requiredContainers)
+            container_ids: post.containers._ids.concat(this.containersSelection).concat(this.requiredContainers)
         };
         this.subscriptions.add(this.ContactService.loadTimeperiods(param).subscribe((result: LoadTimeperiodsRoot) => {
             this.timeperiods = result.timeperiods;
@@ -319,6 +335,9 @@ export class ContactsEditComponent implements OnInit, OnDestroy {
 
 
     public onContainerChange(): void {
+        if (!this.post) {
+            return;
+        }
         if (this.post.containers._ids.concat(this.containersSelection).concat(this.requiredContainers).length === 0) {
             this.users = [];
             this.timeperiods = [];
@@ -331,6 +350,9 @@ export class ContactsEditComponent implements OnInit, OnDestroy {
 
     // Called by (click) - no manual change detection required
     public addMacro() {
+        if (!this.post) {
+            return;
+        }
         this.post.customvariables.push({
             name: '',
             objecttype_id: ObjectTypesEnum["CONTACT"],
@@ -342,6 +364,9 @@ export class ContactsEditComponent implements OnInit, OnDestroy {
 
     // Called by (click) - no manual change detection required
     protected toggleServiceBrowserCheckbox(): void {
+        if (!this.post) {
+            return;
+        }
         if (this.post.service_push_notifications_enabled !== 1) {
             if (this.post.service_commands._ids.indexOf(this.servicePushCommandId) === -1) {
                 this.post.service_commands._ids = [...this.post.service_commands._ids, this.servicePushCommandId];
@@ -360,6 +385,9 @@ export class ContactsEditComponent implements OnInit, OnDestroy {
 
     // Called by (click) - no manual change detection required
     protected toggleHostBrowserCheckbox(): void {
+        if (!this.post) {
+            return;
+        }
         if (this.post.host_push_notifications_enabled !== 1) {
             if (this.post.host_commands._ids.indexOf(this.hostPushCommandId) === -1) {
                 this.post.host_commands._ids = [...this.post.host_commands._ids, this.hostPushCommandId];
@@ -378,6 +406,9 @@ export class ContactsEditComponent implements OnInit, OnDestroy {
 
     // Called by (click) - no manual change detection required
     protected updateServiceBrowserNotification(): void {
+        if (!this.post) {
+            return;
+        }
         if (this.post.service_commands._ids.indexOf(this.servicePushCommandId) !== -1) {
             this.post.service_push_notifications_enabled = 1;
         } else {
@@ -387,6 +418,9 @@ export class ContactsEditComponent implements OnInit, OnDestroy {
 
     // Called by (click) - no manual change detection required
     protected updateHostBrowserNotification(): void {
+        if (!this.post) {
+            return;
+        }
         if (this.post.host_commands._ids.indexOf(this.hostPushCommandId) !== -1) {
             this.post.host_push_notifications_enabled = 1;
         } else {
@@ -416,6 +450,9 @@ export class ContactsEditComponent implements OnInit, OnDestroy {
      * ARROW functions *
      *******************/
     protected deleteMacro = (index: number) => {
+        if (!this.post) {
+            return;
+        }
         this.post.customvariables.splice(index, 1);
     }
 }

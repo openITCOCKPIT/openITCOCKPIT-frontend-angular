@@ -31,6 +31,7 @@ import {
     AllocateToHostGroupGetHostsWithServicetemplatesForDeploy,
     AllocateToHostGroupGetService,
     AllocateToHostgroupPost,
+    getDefaultServicetemplategroupsIndexParams,
     LoadHostgroupsByString,
     LoadServicetemplategroupsByString,
     ServiceTemplateGroupsIndexParams
@@ -96,8 +97,8 @@ export class ServicetemplategroupsAllocateToHostgroupComponent implements OnInit
     protected hostgroups: SelectKeyValue[] = [];
     protected hostsWithServicetemplatesForDeploy: AllocateToHostGroupGetHostsWithServicetemplatesForDeploy[] = [];
     protected isProcessing: boolean = false;
-    protected errors: GenericValidationError = {} as GenericValidationError;
-    protected params: ServiceTemplateGroupsIndexParams = {} as ServiceTemplateGroupsIndexParams;
+    protected errors: GenericValidationError | null = null;
+    protected params: ServiceTemplateGroupsIndexParams = getDefaultServicetemplategroupsIndexParams();
     protected servicetemplategroupId: number = 0;
     protected hostgroupId: number | null = null;
     protected percentage: number = 42;

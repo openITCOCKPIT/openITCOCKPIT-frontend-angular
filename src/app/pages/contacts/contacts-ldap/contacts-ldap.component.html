@@ -83,13 +83,13 @@
                     </h4>
                     <p class="mb-0">
                         {{ t('Connected LDAP server') }}:
-                        <b>{{ ldapConfig.host }}</b>
+                        <b>{{ ldapConfig?.host }}</b>
                         <br>
                         {{ t('Used filter query') }}:
-                        <b>{{ ldapConfig.query }}</b>
+                        <b>{{ ldapConfig?.query }}</b>
                         <br>
                         {{ t('Base DN') }}:
-                        <b>{{ ldapConfig.base_dn }}</b>
+                        <b>{{ ldapConfig?.base_dn }}</b>
                     </p>
                 </c-alert>
 

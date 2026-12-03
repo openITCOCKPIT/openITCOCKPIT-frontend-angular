@@ -91,7 +91,7 @@ export class TelegramSettingsIndexComponent implements OnInit, OnDestroy {
     private readonly cdr = inject(ChangeDetectorRef);
     private readonly subscriptions: Subscription = new Subscription();
 
-    public post!: TelegramSettings;
+    public post?: TelegramSettings;
     public contacts: Contact[] = [];
     public contactsAccessKeys: ContactAccessKey[] = [];
     public chats: TelegramChat[] = [];

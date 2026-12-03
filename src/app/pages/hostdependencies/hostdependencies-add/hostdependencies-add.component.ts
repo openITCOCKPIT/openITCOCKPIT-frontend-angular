@@ -79,7 +79,7 @@ import { HistoryService } from '../../../history.service';
 })
 export class HostdependenciesAddComponent implements OnInit, OnDestroy {
     public containers: HostdependencyContainerResult | undefined;
-    public post: HostdependencyPost = {} as HostdependencyPost;
+    public post: HostdependencyPost = this.getDefaultPost();
     public hosts: SelectKeyValueWithDisabled[] = [];
     public hosts_dependent: SelectKeyValueWithDisabled[] = [];
     public hostgroups: SelectKeyValueWithDisabled[] = [];

@@ -66,7 +66,7 @@ import { FormLoaderComponent } from '../../../../../layouts/primeng/loading/form
     changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class EventcorrelationSettingsIndexComponent implements OnInit, OnDestroy {
-    public post!: EventcorrelationSettingsPost;
+    public post?: EventcorrelationSettingsPost;
     public errors: GenericValidationError | null = null;
     private readonly subscriptions: Subscription = new Subscription();
     private EventcorrelationSettingsService = inject(EventcorrelationSettingsService);
@@ -174,8 +174,9 @@ export class EventcorrelationSettingsIndexComponent implements OnInit, OnDestroy
         this.subscriptions.add(
             this.EventcorrelationSettingsService.getEventcorrelationSettings().subscribe(data => {
                 this.post = data;
+                const post = this.post;
                 this.binaryConfigOptions.forEach((option) => {
-                    (this.post as any)[option.key] = (this.post.configuration_option & option.value) > 0;
+                    (post as any)[option.key] = (post.configuration_option & option.value) > 0;
                 });
                 this.cdr.markForCheck();
             })
@@ -187,13 +188,17 @@ export class EventcorrelationSettingsIndexComponent implements OnInit, OnDestroy
     }
 
     public submit() {
-        this.post.configuration_option = 0;
+        if (!this.post) {
+            return;
+        }
+        const post = this.post;
+        post.configuration_option = 0;
         this.binaryConfigOptions.forEach((option) => {
-            if ((this.post as any)[option.key] === true) {
-                this.post.configuration_option += option.value;
+            if ((post as any)[option.key] === true) {
+                post.configuration_option += option.value;
             }
         });
-        this.subscriptions.add(this.EventcorrelationSettingsService.save(this.post)
+        this.subscriptions.add(this.EventcorrelationSettingsService.save(post)
             .subscribe((result) => {
                 this.cdr.markForCheck();
                 if (result.success) {

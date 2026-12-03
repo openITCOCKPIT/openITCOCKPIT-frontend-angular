@@ -69,7 +69,7 @@ import { FormsModule } from '@angular/forms';
 export class MkchecksEditComponent implements OnInit, OnDestroy {
 
     public createAnother: boolean = false;
-    public post!: MkcheckPost;
+    public post?: MkcheckPost;
     public servicetemplates: SelectKeyValue[] = [];
     public errors: GenericValidationError | null = null;
 
@@ -109,6 +109,9 @@ export class MkchecksEditComponent implements OnInit, OnDestroy {
     }
 
     public submit() {
+        if (!this.post) {
+            return;
+        }
         this.subscriptions.add(this.MkchecksService.saveMkcheckEdit(this.post)
             .subscribe((result) => {
                 this.cdr.markForCheck();

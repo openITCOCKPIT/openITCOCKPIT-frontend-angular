@@ -66,7 +66,7 @@ export class SlackSettingsIndexComponent implements OnInit, OnDestroy {
     private cdr = inject(ChangeDetectorRef);
     public errors: GenericValidationError | null = null;
     protected currentCommandAsPostRequest: string = '';
-    public post!: SlackSettings;
+    public post?: SlackSettings;
 
     public ngOnInit(): void {
         this.subscriptions.add(this.SlackSettingsService.getSlackSettings().subscribe(data => {

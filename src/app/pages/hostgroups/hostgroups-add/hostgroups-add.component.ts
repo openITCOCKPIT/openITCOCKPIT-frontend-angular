@@ -83,7 +83,7 @@ export class HostgroupsAddComponent implements OnInit, OnDestroy {
     public errors: GenericValidationError | null = null;
     public createAnother: boolean = false;
 
-    public post: Hostgroup = {} as Hostgroup;
+    public post: Hostgroup = this.getDefaultPost();
     private preselectedHostIds: number[] = [];
     protected containers: SelectKeyValue[] = [];
     protected hosttemplates: SelectKeyValue[] = [];

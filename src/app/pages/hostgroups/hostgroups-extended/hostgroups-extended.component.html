@@ -771,7 +771,7 @@
                         [fluid]="true">
                         <c-row>
                             <c-col>
-                                @if (hostgroups) {
+                                @if (hostgroups && hostgroupExtendedRoot) {
                                     <oitc-paginate-or-scroll
                                         (paginatorChange)="onHostPaginatorChange($event)"
                                         [paginateOrScroll]="hostgroupExtendedRoot"></oitc-paginate-or-scroll>

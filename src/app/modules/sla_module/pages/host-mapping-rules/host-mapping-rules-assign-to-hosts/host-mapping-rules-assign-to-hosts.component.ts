@@ -136,10 +136,10 @@ export class HostMappingRulesAssignToHostsComponent implements OnInit, OnDestroy
 
     public readonly route = inject(ActivatedRoute);
     public errors: GenericValidationError | null = null;
-    public post!: HostMappingRulesPost;
+    public post: HostMappingRulesPost = getDefaultHostMappingRulesPost();
     protected slaId: number = 0;
     public isHostsLoading = false;
-    protected hosts: LoadHostsRoot = {} as LoadHostsRoot;
+    protected hosts?: LoadHostsRoot;
     public params!: HostMappingRulesLoadHostsParams;
     public sla: Sla = {} as Sla;
     private cdr = inject(ChangeDetectorRef);
@@ -165,7 +165,20 @@ export class HostMappingRulesAssignToHostsComponent implements OnInit, OnDestroy
                 this.cdr.markForCheck();
                 if (result.sla.host_mapping_rule) {
                     this.sla = result.sla;
-                    this.post = result.sla.host_mapping_rule;
+                    const defaultPost = getDefaultHostMappingRulesPost(this.slaId);
+                    const hostMappingRule = result.sla.host_mapping_rule;
+                    this.post = {
+                        ...defaultPost,
+                        ...hostMappingRule,
+                        hostgroups: {
+                            ...defaultPost.hostgroups,
+                            ...hostMappingRule.hostgroups
+                        },
+                        servicegroups: {
+                            ...defaultPost.servicegroups,
+                            ...hostMappingRule.servicegroups
+                        }
+                    };
                     if (typeof this.post.host_keywords === "string") {
                         this.post.host_keywords = this.post.host_keywords.split(',').filter(Boolean);
                     }
@@ -246,15 +259,15 @@ export class HostMappingRulesAssignToHostsComponent implements OnInit, OnDestroy
 
     private loadHosts(): void {
         this.params['slaId'] = this.slaId;
-        this.params['filter[Hosts.name]'] = this.post.hostname_regex;
-        this.params['filter[hostdescription]'] = this.post.description;
+        this.params['filter[Hosts.name]'] = this.post.hostname_regex ?? '';
+        this.params['filter[hostdescription]'] = this.post.description ?? '';
         this.params['filter[Hosts.keywords][]'] = (this.post.host_keywords !== null ? this.post.host_keywords : []);
         this.params['filter[Hosts.not_keywords][]'] = (this.post.host_not_keywords !== null ? this.post.host_not_keywords : []);
-        this.params['filter[servicename]'] = (this.post.servicename_regex !== null ? this.post.servicename_regex : '');
+        this.params['filter[servicename]'] = (this.post.servicename_regex ?? '');
         this.params['filter[Services.keywords][]'] = (this.post.service_keywords !== null ? this.post.service_keywords : []);
         this.params['filter[Services.not_keywords][]'] = (this.post.service_not_keywords !== null ? this.post.service_not_keywords : []);
         this.params['resolveContainerIds'] = true;
-        this.params['onlyUnassigned'] = this.post.only_unassigned;
+        this.params['onlyUnassigned'] = this.post.only_unassigned ?? true;
         this.params['filter[Hostgroups.id][]'] = this.post.hostgroups._ids ?? [];
         this.params['filter[Servicegroups.id][]'] = this.post.servicegroups._ids ?? [];
 
