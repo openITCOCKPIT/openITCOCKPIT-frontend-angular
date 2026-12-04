@@ -349,7 +349,7 @@
                             </div>
                         </c-alert>
 
-                        @if (hosts.hosts) {
+                        @if (hosts?.hosts) {
                             <table bordered cTable class="mt-2 mb-2 table-sm" hover striped small
                                    matSort
                                    (matSortChange)="onSortChange($event)"
@@ -377,7 +377,7 @@
                                 </tr>
                                 </thead>
                                 <tbody>
-                                    @for (host of hosts.hosts; track host; let i = $index) {
+                                    @for (host of hosts?.hosts ?? []; track host; let i = $index) {
                                         <tr [ngClass]="{'table-header-bg-primary-light': i % 2 === 0, 'table-header-bg-primary-dark': i % 2 !== 0}">
                                             <td>
                                                 <fa-icon [icon]="['fas', 'desktop']" class="text-white"></fa-icon>

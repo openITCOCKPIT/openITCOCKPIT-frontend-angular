@@ -85,7 +85,7 @@ export class HostgroupsEditComponent implements OnInit, OnDestroy {
 
     private readonly HistoryService: HistoryService = inject(HistoryService);
 
-    public post!: Hostgroup;
+    public post?: Hostgroup;
     protected containers: SelectKeyValue[] = [];
     protected hosttemplates: SelectKeyValue[] = [];
     public tagsForSelect: string[] = [];
@@ -114,6 +114,9 @@ export class HostgroupsEditComponent implements OnInit, OnDestroy {
     }
 
     public submit(): void {
+        if (!this.post) {
+            return;
+        }
         this.post.tags = this.tagsForSelect.join(',');
         this.subscriptions.add(this.HostgroupsService.updateHostgroup(this.post)
             .subscribe((result: GenericResponseWrapper) => {
@@ -157,6 +160,9 @@ export class HostgroupsEditComponent implements OnInit, OnDestroy {
     }
 
     public onContainerChange(): void {
+        if (!this.post) {
+            return;
+        }
         if (!this.post.container.parent_id) {
             this.hosts = [];
             this.cdr.markForCheck();
@@ -168,6 +174,9 @@ export class HostgroupsEditComponent implements OnInit, OnDestroy {
 
     // ARROW FUNCTIONS
     protected loadHosts = (search: string) => {
+        if (!this.post) {
+            return;
+        }
         if (!this.post.container.parent_id) {
             this.hosts = [];
             this.cdr.markForCheck();
@@ -182,6 +191,9 @@ export class HostgroupsEditComponent implements OnInit, OnDestroy {
 
 
     protected loadHosttemplates = (search: string) => {
+        if (!this.post) {
+            return;
+        }
         if (!this.post.container.parent_id) {
             this.hosttemplates = [];
             this.cdr.markForCheck();

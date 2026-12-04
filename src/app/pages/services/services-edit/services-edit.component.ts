@@ -123,14 +123,14 @@ export class ServicesEditComponent {
     public commands: SelectKeyValue[] = [];
     public eventhandlerCommands: SelectKeyValue[] = [];
     public tagsForSelect: string[] = [];
-    public post!: ServicePost;
+    public post?: ServicePost;
 
     public serviceType?: HostOrServiceType;
 
-    public inheritedContactsAndContactgroups: ServiceInheritedContactsAndContactgroups = {} as ServiceInheritedContactsAndContactgroups;
-    public servicetemplateContactsAndContactgroups: ServiceInheritedContactsAndContactgroupsWithId = {} as ServiceInheritedContactsAndContactgroupsWithId;
-    public hostContactsAndContactgroups: ServiceInheritedContactsAndContactgroupsWithId = {} as ServiceInheritedContactsAndContactgroupsWithId;
-    public hosttemplateContactsAndContactgroups: ServiceInheritedContactsAndContactgroupsWithId = {} as ServiceInheritedContactsAndContactgroupsWithId;
+    public inheritedContactsAndContactgroups: ServiceInheritedContactsAndContactgroups | null = null;
+    public servicetemplateContactsAndContactgroups: ServiceInheritedContactsAndContactgroupsWithId | null = null;
+    public hostContactsAndContactgroups: ServiceInheritedContactsAndContactgroupsWithId | null = null;
+    public hosttemplateContactsAndContactgroups: ServiceInheritedContactsAndContactgroupsWithId | null = null;
 
     public data = {
         isServicenameInUse: false,
@@ -224,6 +224,9 @@ export class ServicesEditComponent {
     }
 
     private loadElements() {
+        if (!this.post) {
+            return;
+        }
         const hostId = this.post.host_id;
         const serviceId = this.post.id;
 
@@ -248,8 +251,12 @@ export class ServicesEditComponent {
     }
 
     private loadCommandArguments() {
-        const commandId = this.post.command_id;
-        const serviceId = this.post.id;
+        if (!this.post) {
+            return;
+        }
+        const post = this.post;
+        const commandId = post.command_id;
+        const serviceId = post.id;
 
         if (!commandId || !serviceId) {
             return;
@@ -257,7 +264,7 @@ export class ServicesEditComponent {
 
         this.subscriptions.add(this.ServicesService.loadCommandArguments(commandId, serviceId)
             .subscribe((result) => {
-                this.post.servicecommandargumentvalues = result;
+                post.servicecommandargumentvalues = result;
                 this.cdr.markForCheck();
             })
         );
@@ -265,13 +272,17 @@ export class ServicesEditComponent {
     }
 
     private loadEventHandlerCommandArguments() {
-        const eventHandlerCommandId = this.post.eventhandler_command_id;
-        const serviceId = this.post.id;
+        if (!this.post) {
+            return;
+        }
+        const post = this.post;
+        const eventHandlerCommandId = post.eventhandler_command_id;
+        const serviceId = post.id;
 
         if (!eventHandlerCommandId) {
             //"None" selected
             this.cdr.markForCheck();
-            this.post.serviceeventcommandargumentvalues = [];
+            post.serviceeventcommandargumentvalues = [];
             return;
         }
 
@@ -281,7 +292,7 @@ export class ServicesEditComponent {
 
         this.subscriptions.add(this.ServicesService.loadEventHandlerCommandArguments(eventHandlerCommandId, serviceId)
             .subscribe((result) => {
-                this.post.serviceeventcommandargumentvalues = result;
+                post.serviceeventcommandargumentvalues = result;
                 this.cdr.markForCheck();
             })
         );
@@ -293,12 +304,16 @@ export class ServicesEditComponent {
     }
 
     public onServicetemplateChange() {
-        const servicetemplateId = this.post.servicetemplate_id;
+        if (!this.post) {
+            return;
+        }
+        const post = this.post;
+        const servicetemplateId = post.servicetemplate_id;
         if (!servicetemplateId) {
             return;
         }
 
-        this.subscriptions.add(this.ServicesService.loadServicetemplate(servicetemplateId, this.post.host_id)
+        this.subscriptions.add(this.ServicesService.loadServicetemplate(servicetemplateId, post.host_id)
             .subscribe((result) => {
                 this.cdr.markForCheck();
                 this.servicetemplate = result.servicetemplate.Servicetemplate;
@@ -315,8 +330,8 @@ export class ServicesEditComponent {
                 this.hostContactsAndContactgroups = result.hostContactsAndContactgroups;
                 this.hosttemplateContactsAndContactgroups = result.hosttemplateContactsAndContactgroups;
 
-                this.post.contacts._ids = result.contactsAndContactgroups.contacts._ids;
-                this.post.contactgroups._ids = result.contactsAndContactgroups.contactgroups._ids;
+                post.contacts._ids = result.contactsAndContactgroups.contacts._ids;
+                post.contactgroups._ids = result.contactsAndContactgroups.contactgroups._ids;
 
                 this.checkForDuplicateServicename();
             })
@@ -324,6 +339,9 @@ export class ServicesEditComponent {
     }
 
     public checkForDuplicateServicename() {
+        if (!this.post) {
+            return;
+        }
         // Remove current service from existing services to avoid false positive
         const serviceId = this.post.id;
         if (serviceId && this.existingServices) {
@@ -347,6 +365,9 @@ export class ServicesEditComponent {
     }
 
     public onDisableInheritanceChange() {
+        if (!this.post) {
+            return;
+        }
         this.cdr.markForCheck();
         if (
             this.data.areContactsInheritedFromHosttemplate === false &&
@@ -381,6 +402,9 @@ export class ServicesEditComponent {
     }
 
     private setValuesFromServicetemplate() {
+        if (!this.post) {
+            return;
+        }
         if (!this.servicetemplate) {
             return;
         }
@@ -489,6 +513,9 @@ export class ServicesEditComponent {
      * MACRO functions *
      *******************/
     public addMacro() {
+        if (!this.post) {
+            return;
+        }
         this.post.customvariables.push({
             name: '',
             objecttype_id: ObjectTypesEnum["SERVICE"],
@@ -499,11 +526,17 @@ export class ServicesEditComponent {
     }
 
     protected deleteMacro = (index: number) => {
+        if (!this.post) {
+            return;
+        }
         this.post.customvariables.splice(index, 1);
         this.cdr.markForCheck();
     }
 
     public submit() {
+        if (!this.post) {
+            return;
+        }
         this.post.tags = this.tagsForSelect.join(',');
 
 

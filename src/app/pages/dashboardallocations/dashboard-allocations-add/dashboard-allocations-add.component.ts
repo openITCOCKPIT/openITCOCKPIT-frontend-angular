@@ -4,7 +4,6 @@ import { NotyService } from '../../../layouts/coreui/noty.service';
 import { SelectKeyValue, SelectKeyValueWithDisabled } from '../../../layouts/primeng/select.interface';
 import { RouterLink } from '@angular/router';
 import { GenericIdResponse, GenericValidationError } from '../../../generic-responses';
-import { ContainersLoadContainersByStringParams } from '../../containers/containers.interface';
 import { TranslocoDirective, TranslocoService } from '@jsverse/transloco';
 import { ContainersService } from '../../containers/containers.service';
 import { HistoryService } from '../../../history.service';
@@ -100,7 +99,7 @@ export class DashboardAllocationsAddComponent implements OnInit, OnDestroy {
     }
 
     public loadContainers = (): void => {
-        this.subscriptions.add(this.ContainersService.loadContainersByString({} as ContainersLoadContainersByStringParams)
+        this.subscriptions.add(this.ContainersService.loadContainersByString({})
             .subscribe((result: SelectKeyValue[]) => {
                 this.containers = result;
                 this.cdr.markForCheck();

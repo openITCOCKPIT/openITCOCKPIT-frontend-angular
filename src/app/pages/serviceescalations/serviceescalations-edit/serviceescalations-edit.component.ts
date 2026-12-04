@@ -101,7 +101,7 @@ import { HumanTimeComponent } from '../../../layouts/coreui/interval-input/human
 
 export class ServiceescalationsEditComponent implements OnInit, OnDestroy {
     public containers: ServiceescalationContainerResult | undefined;
-    public post!: ServiceescalationPost;
+    public post?: ServiceescalationPost;
     public get!: ServiceescalationGet;
     public services: SelectItemOptionGroup[] = [];
     private disabled_services: number[] = [];
@@ -191,7 +191,11 @@ export class ServiceescalationsEditComponent implements OnInit, OnDestroy {
     }
 
     private loadElements() {
-        const containerId = this.post.container_id;
+        if (!this.post) {
+            return;
+        }
+        const post = this.post;
+        const containerId = post.container_id;
 
         if (!containerId) {
             return;
@@ -203,7 +207,7 @@ export class ServiceescalationsEditComponent implements OnInit, OnDestroy {
                 this.servicegroups = result.servicegroups;
                 this.servicegroups = this.servicegroups.map(obj => ({
                     ...obj,
-                    disabled: this.post.servicegroups_excluded._ids.includes(obj.key)
+                    disabled: post.servicegroups_excluded._ids.includes(obj.key)
                 }));
 
                 this.processChosenExcludedServicegroups();
@@ -216,6 +220,9 @@ export class ServiceescalationsEditComponent implements OnInit, OnDestroy {
     }
 
     public loadServices = (searchString: string) => {
+        if (!this.post) {
+            return;
+        }
         const containerId = this.post.container_id;
         if (!containerId) {
             return;
@@ -239,6 +246,9 @@ export class ServiceescalationsEditComponent implements OnInit, OnDestroy {
     }
 
     public loadExcludedServices = (searchString: string) => {
+        if (!this.post) {
+            return;
+        }
 
         const containerId = this.post.container_id;
         if (!containerId) {
@@ -267,23 +277,27 @@ export class ServiceescalationsEditComponent implements OnInit, OnDestroy {
     }
 
     public loadExcludedServicegroups(searchString: string) {
-        const containerId = this.post.container_id;
+        if (!this.post) {
+            return;
+        }
+        const post = this.post;
+        const containerId = post.container_id;
         if (!containerId) {
             return;
         }
 
-        if (this.post.services._ids.length === 0) {
-            this.post.servicegroups_excluded._ids = [];
+        if (post.services._ids.length === 0) {
+            post.servicegroups_excluded._ids = [];
             return;
         }
-        this.subscriptions.add(this.ServiceescalationsService.loadExcludedServicegroups(containerId, searchString, this.post.services._ids, this.post.servicegroups_excluded._ids)
+        this.subscriptions.add(this.ServiceescalationsService.loadExcludedServicegroups(containerId, searchString, post.services._ids, post.servicegroups_excluded._ids)
             .subscribe((result) => {
                 this.cdr.markForCheck();
                 this.servicegroups_excluded = result.excludedServicegroups;
                 this.servicegroups_excluded = this.servicegroups_excluded.map(obj => {
                     return {
                         ...obj,
-                        disabled: this.post.servicegroups._ids.includes(obj.key)
+                        disabled: post.servicegroups._ids.includes(obj.key)
                     }
                 });
             }));
@@ -295,6 +309,9 @@ export class ServiceescalationsEditComponent implements OnInit, OnDestroy {
     }
 
     public processChosenServices() {
+        if (!this.post) {
+            return;
+        }
         if (this.services.length === 0) {
             return;
         }
@@ -311,6 +328,9 @@ export class ServiceescalationsEditComponent implements OnInit, OnDestroy {
     }
 
     public processChosenExcludedServices() {
+        if (!this.post) {
+            return;
+        }
         this.cdr.markForCheck();
         if (this.services_excluded.length === 0) {
             return;
@@ -326,6 +346,9 @@ export class ServiceescalationsEditComponent implements OnInit, OnDestroy {
     }
 
     public processChosenServicegroups() {
+        if (!this.post) {
+            return;
+        }
         this.cdr.markForCheck();
         if (this.servicegroups.length === 0) {
             return;
@@ -336,6 +359,9 @@ export class ServiceescalationsEditComponent implements OnInit, OnDestroy {
     }
 
     public processChosenExcludedServicegroups() {
+        if (!this.post) {
+            return;
+        }
         this.cdr.markForCheck();
         if (this.servicegroups_excluded.length === 0) {
             return;
@@ -347,6 +373,9 @@ export class ServiceescalationsEditComponent implements OnInit, OnDestroy {
 
 
     public submit() {
+        if (!this.post) {
+            return;
+        }
         this.subscriptions.add(this.ServiceescalationsService.edit(this.post)
             .subscribe((result) => {
                 this.cdr.markForCheck();

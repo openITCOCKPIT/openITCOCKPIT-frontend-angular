@@ -38,7 +38,6 @@ import { SelectKeyValue } from '../../../../../layouts/primeng/select.interface'
 import { CustomAlertRulesIndex, EditableCustomAlertRule } from '../customalert-rules.interface';
 import { DeleteAllItem } from '../../../../../layouts/coreui/delete-all-modal/delete-all.interface';
 import { GenericResponseWrapper, GenericValidationError } from '../../../../../generic-responses';
-import { ContainersLoadContainersByStringParams } from '../../../../../pages/containers/containers.interface';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { ContainersService } from '../../../../../pages/containers/containers.service';
 import { NotyService } from '../../../../../layouts/coreui/noty.service';
@@ -102,7 +101,7 @@ export class CustomalertRulesEditComponent implements OnInit, OnDestroy {
     protected result?: CustomAlertRulesIndex;
     protected hideFilter: boolean = true;
     protected selectedItems: DeleteAllItem[] = [];
-    protected errors: GenericValidationError = {} as GenericValidationError;
+    protected errors: GenericValidationError | null = null;
     protected post?: EditableCustomAlertRule;
 
 
@@ -131,7 +130,7 @@ export class CustomalertRulesEditComponent implements OnInit, OnDestroy {
     }
 
     public loadContainers = (): void => {
-        this.subscriptions.add(this.ContainersService.loadContainersByString({} as ContainersLoadContainersByStringParams)
+        this.subscriptions.add(this.ContainersService.loadContainersByString({})
             .subscribe((result: SelectKeyValue[]) => {
                 this.containers = result;
                 this.cdr.markForCheck();

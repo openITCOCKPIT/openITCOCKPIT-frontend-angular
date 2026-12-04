@@ -111,7 +111,7 @@ export class MessagesotdIndexComponent implements IndexPage, OnInit, OnDestroy {
     private readonly notyService: NotyService = inject(NotyService);
     private readonly cdr = inject(ChangeDetectorRef);
 
-    protected params: MessagesOtdIndexParams = {} as MessagesOtdIndexParams;
+    protected params: MessagesOtdIndexParams = getDefaultMessagesOtdIndexParams();
     protected messagesOfTheDay?: MessagesOtdIndexGet;
     protected selectedItems: DeleteAllItem[] = [];
     protected hideFilter: boolean = true;

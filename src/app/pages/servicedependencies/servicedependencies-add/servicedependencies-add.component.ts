@@ -90,7 +90,7 @@ import { HistoryService } from '../../../history.service';
 })
 export class ServicedependenciesAddComponent implements OnInit, OnDestroy {
     public containers: ServicedependencyContainerResult | undefined;
-    public post: ServicedependencyPost = {} as ServicedependencyPost;
+    public post: ServicedependencyPost = this.getDefaultPost();
     public services: SelectItemOptionGroup[] = [];
     private disabled_services: number[] = [];
     public services_dependent: SelectItemOptionGroup[] = [];

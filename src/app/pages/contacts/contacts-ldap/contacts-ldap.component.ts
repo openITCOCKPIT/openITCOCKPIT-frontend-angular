@@ -99,9 +99,9 @@ export class ContactsLdapComponent implements OnInit, OnDestroy {
     private router: Router = inject(Router);
     private readonly TranslocoService = inject(TranslocoService);
     private readonly notyService = inject(NotyService);
-    public errors: GenericValidationError = {} as GenericValidationError;
+    public errors: GenericValidationError | null = null;
 
-    public post: ContactPost = {} as ContactPost;
+    public post: ContactPost = this.getDefaultPost();
     protected containers: SelectKeyValue[] = [];
     protected createAnother: boolean = false;
     protected timeperiods: SelectKeyValue[] = [];
@@ -112,7 +112,7 @@ export class ContactsLdapComponent implements OnInit, OnDestroy {
 
     protected ldapUsers: LdapUser[] = [];
     protected ldapUser: LdapUser | null = null;
-    protected ldapConfig: LdapConfig = {} as LdapConfig;
+    protected ldapConfig: LdapConfig | null = null;
 
     private readonly HistoryService: HistoryService = inject(HistoryService);
     private cdr = inject(ChangeDetectorRef);

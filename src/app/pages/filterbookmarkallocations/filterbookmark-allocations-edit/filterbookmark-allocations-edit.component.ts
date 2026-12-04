@@ -32,7 +32,6 @@ import { ContainersService } from '../../containers/containers.service';
 import { FilterbookmarkAllocationsService } from '../filterbookmark-allocations.service';
 import { PermissionsService } from '../../../permissions/permissions.service';
 import { HistoryService } from '../../../history.service';
-import { ContainersLoadContainersByStringParams } from '../../containers/containers.interface';
 import _ from 'lodash';
 import { FormLoaderComponent } from '../../../layouts/primeng/loading/form-loader/form-loader.component';
 
@@ -74,7 +73,7 @@ export class FilterbookmarkAllocationsEditComponent implements OnInit, OnDestroy
     private readonly ContainersService = inject(ContainersService);
     private readonly notyService = inject(NotyService);
     private readonly HistoryService: HistoryService = inject(HistoryService);
-    public post!: FilterbookmarkAllocationPost;
+    public post?: FilterbookmarkAllocationPost;
     public PermissionsService: PermissionsService = inject(PermissionsService);
     private FilterbookmarkAllocationsService = inject(FilterbookmarkAllocationsService);
     public containers: SelectKeyValue[] = [];
@@ -106,7 +105,7 @@ export class FilterbookmarkAllocationsEditComponent implements OnInit, OnDestroy
     }
 
     public loadContainers = (): void => {
-        this.subscriptions.add(this.ContainersService.loadContainersByString({} as ContainersLoadContainersByStringParams)
+        this.subscriptions.add(this.ContainersService.loadContainersByString({})
             .subscribe((result: SelectKeyValue[]) => {
                 this.containers = result;
                 this.cdr.markForCheck();
@@ -114,11 +113,15 @@ export class FilterbookmarkAllocationsEditComponent implements OnInit, OnDestroy
     }
 
     private loadElements() {
-
-        if (this.post.container_id === null) {
+        if (!this.post) {
             return;
         }
-        this.subscriptions.add(this.FilterbookmarkAllocationsService.loadElements(this.post.container_id).subscribe((result) => {
+        const post = this.post;
+
+        if (post.container_id === null) {
+            return;
+        }
+        this.subscriptions.add(this.FilterbookmarkAllocationsService.loadElements(post.container_id).subscribe((result) => {
             this.filter_bookmarks = result.filter_bookmarks;
             this.users = result.users;
             this.usergroups = result.usergroups;
@@ -152,6 +155,9 @@ export class FilterbookmarkAllocationsEditComponent implements OnInit, OnDestroy
     }
 
     public submit() {
+        if (!this.post) {
+            return;
+        }
         this.subscriptions.add(this.FilterbookmarkAllocationsService.edit(this.post)
             .subscribe((result) => {
                 this.cdr.markForCheck();

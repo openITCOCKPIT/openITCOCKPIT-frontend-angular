@@ -93,7 +93,7 @@ import { HumanTimeComponent } from '../../../layouts/coreui/interval-input/human
 
 export class ServiceescalationsAddComponent implements OnInit, OnDestroy {
     public containers: ServiceescalationContainerResult | undefined;
-    public post: ServiceescalationPost = {} as ServiceescalationPost;
+    public post: ServiceescalationPost = this.getDefaultPost();
     public services: SelectItemOptionGroup[] = [];
     private disabled_services: number[] = [];
     public services_excluded: SelectItemOptionGroup[] = [];

@@ -134,7 +134,7 @@ export class ApacheTomcatComponent extends WizardsAbstractComponent {
 
         this.subscriptions.add(this.WizardService.submit(request)
             .subscribe((result: GenericResponseWrapper) => {
-                this.errors = {} as GenericValidationError;
+                this.errors = {};
                 if (result.success) {
                     const title: string = this.TranslocoService.translate('Success');
                     const msg: string = this.TranslocoService.translate('Data saved successfully');
@@ -161,7 +161,7 @@ export class ApacheTomcatComponent extends WizardsAbstractComponent {
         this.post.memoryPoolServices = [];
         this.cdr.markForCheck();
         this.WizardService.executeMemoryPoolDiscovery(this.post).subscribe((data: any) => {
-            this.errors = {} as GenericValidationError;
+            this.errors = {};
             this.accordionClosed = true;
             this.cdr.markForCheck();
             // Error

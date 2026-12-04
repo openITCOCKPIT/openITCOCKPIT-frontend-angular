@@ -95,7 +95,7 @@ import { ObjectUuidComponent } from '../../../layouts/coreui/object-uuid/object-
 })
 export class ServicedependenciesEditComponent implements OnInit, OnDestroy {
     public containers: ServicedependencyContainerResult | undefined;
-    public post!: ServicedependencyPost;
+    public post?: ServicedependencyPost;
     public get!: ServicedependencyGet;
     public services: SelectItemOptionGroup[] = [];
     private disabled_services: number[] = [];
@@ -176,6 +176,9 @@ export class ServicedependenciesEditComponent implements OnInit, OnDestroy {
     }
 
     private loadElements() {
+        if (!this.post) {
+            return;
+        }
         const containerId = this.post.container_id;
 
         if (!containerId) {
@@ -196,6 +199,9 @@ export class ServicedependenciesEditComponent implements OnInit, OnDestroy {
     }
 
     public loadServices = (searchString: string) => {
+        if (!this.post) {
+            return;
+        }
         const containerId = this.post.container_id;
         if (!containerId) {
             return;
@@ -218,6 +224,9 @@ export class ServicedependenciesEditComponent implements OnInit, OnDestroy {
     }
 
     public loadDependentServices = (searchString: string) => {
+        if (!this.post) {
+            return;
+        }
         const containerId = this.post.container_id;
         if (!containerId) {
             return;
@@ -247,6 +256,9 @@ export class ServicedependenciesEditComponent implements OnInit, OnDestroy {
     }
 
     public processChosenServices() {
+        if (!this.post) {
+            return;
+        }
         if (this.services.length === 0) {
             return;
         }
@@ -263,6 +275,9 @@ export class ServicedependenciesEditComponent implements OnInit, OnDestroy {
     }
 
     public processChosenDependentServices() {
+        if (!this.post) {
+            return;
+        }
         this.cdr.markForCheck();
         if (this.services_dependent.length === 0) {
             return;
@@ -278,6 +293,9 @@ export class ServicedependenciesEditComponent implements OnInit, OnDestroy {
     }
 
     public processChosenServicegroups() {
+        if (!this.post) {
+            return;
+        }
         this.cdr.markForCheck();
         if (this.servicegroups.length === 0) {
             return;
@@ -288,6 +306,9 @@ export class ServicedependenciesEditComponent implements OnInit, OnDestroy {
     }
 
     public processChosenDependentServicegroups() {
+        if (!this.post) {
+            return;
+        }
         this.cdr.markForCheck();
         if (this.servicegroups_dependent.length === 0) {
             return;
@@ -298,6 +319,9 @@ export class ServicedependenciesEditComponent implements OnInit, OnDestroy {
     }
 
     public submit() {
+        if (!this.post) {
+            return;
+        }
         this.subscriptions.add(this.ServicedependenciesService.edit(this.post)
             .subscribe((result) => {
                 this.cdr.markForCheck();
@@ -326,11 +350,17 @@ export class ServicedependenciesEditComponent implements OnInit, OnDestroy {
     }
 
     public checkExecutionFailureCriteria() {
+        if (!this.post) {
+            return;
+        }
         this.post.execution_none = (this.post.execution_fail_on_ok | this.post.execution_fail_on_warning | this.post.execution_fail_on_critical | this.post.execution_fail_on_unknown |
             this.post.execution_fail_on_pending) ? 0 : 1;
     }
 
     public resetExecutionOnFailureCriteria() {
+        if (!this.post) {
+            return;
+        }
         if (this.post.execution_none === 1) {
             this.post.execution_fail_on_ok = 0;
             this.post.execution_fail_on_warning = 0;
@@ -347,11 +377,17 @@ export class ServicedependenciesEditComponent implements OnInit, OnDestroy {
     }
 
     public checkNotificationFailureCriteria() {
+        if (!this.post) {
+            return;
+        }
         this.post.notification_none = (this.post.notification_fail_on_ok | this.post.notification_fail_on_warning | this.post.notification_fail_on_critical | this.post.notification_fail_on_unknown |
             this.post.notification_fail_on_pending) ? 0 : 1;
     }
 
     public resetNotificationOnFailureCriteria() {
+        if (!this.post) {
+            return;
+        }
         if (this.post.notification_none === 1) {
             this.post.notification_fail_on_ok = 0;
             this.post.notification_fail_on_warning = 0;

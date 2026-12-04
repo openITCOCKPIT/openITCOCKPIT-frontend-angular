@@ -4,7 +4,7 @@ import { NotyService } from '../../../../../layouts/coreui/noty.service';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { SelectKeyValue, SelectKeyValueString } from '../../../../../layouts/primeng/select.interface';
 import { PrometheusExportersService } from '../prometheus-exporters.service';
-import { GenericResponseWrapper, GenericValidationError } from '../../../../../generic-responses';
+import { GenericIdResponse, GenericResponseWrapper, GenericValidationError } from '../../../../../generic-responses';
 import { PrometheusExporterEditPost, PrometheusExporterEditRoot } from '../prometheus-exporters.interface';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { HistoryService } from '../../../../../history.service';
@@ -84,7 +84,7 @@ export class PrometheusExportersEditComponent implements OnInit, OnDestroy {
 
     protected post: PrometheusExporterEditPost = {} as PrometheusExporterEditPost;
     protected containers: SelectKeyValue[] = [];
-    protected errors: GenericValidationError = {} as GenericValidationError;
+    protected errors: GenericValidationError | null = null;
     protected intervals: SelectKeyValueString[] = [
         {key: "15s", value: "15 seconds"},
         {key: "30s", value: "30 seconds"},
@@ -132,10 +132,11 @@ export class PrometheusExportersEditComponent implements OnInit, OnDestroy {
             .subscribe((result: GenericResponseWrapper) => {
                 this.cdr.markForCheck();
                 if (result.success) {
-                    const title: string = this.TranslocoService.translate('Prometheus Exporter');
-                    const msg: string = this.TranslocoService.translate('updated successfully');
-                    const url: (string | number)[] = ['prometheus_module', 'PrometheusExporters', 'edit', result.data.id];
+                    const response = result.data as GenericIdResponse;
 
+                    const title: string = this.TranslocoService.translate('Prometheus Exporter');
+                    const msg = this.TranslocoService.translate('updated successfully');
+                    const url = ['prometheus_module', 'PrometheusExporters', 'edit', response.id];
                     this.notyService.genericSuccess(msg, title, url);
                     this.HistoryService.navigateWithFallback(['/prometheus_module/PrometheusExporters/index']);
                     return;
@@ -145,8 +146,6 @@ export class PrometheusExportersEditComponent implements OnInit, OnDestroy {
                 const errorResponse: GenericValidationError = result.data as GenericValidationError;
                 if (result) {
                     this.errors = errorResponse;
-
-                    console.warn(this.errors);
                 }
             })
         );

@@ -71,7 +71,7 @@ export class SlaSettingsIndexComponent implements OnInit, OnDestroy {
 
     public readonly route = inject(ActivatedRoute);
     public errors: GenericValidationError | null = null;
-    public post: SlaSettingsPost = {} as SlaSettingsPost;
+    public post: SlaSettingsPost = this.getDefaultPost();
 
     private cdr = inject(ChangeDetectorRef);
 

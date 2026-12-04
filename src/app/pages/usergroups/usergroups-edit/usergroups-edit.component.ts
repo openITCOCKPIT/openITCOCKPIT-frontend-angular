@@ -125,7 +125,7 @@ export class UsergroupsEditComponent implements OnInit, OnDestroy {
     protected ldapGroups: SelectKeyValue[] = [];
     protected controllerFilter: string = '';
     protected readonly keepOrder = keepOrder;
-    protected post!: UsergroupsEditPostRoot;
+    protected post?: UsergroupsEditPostRoot;
 
     public ngOnInit() {
         const id = Number(this.route.snapshot.paramMap.get('id'));
@@ -178,6 +178,9 @@ export class UsergroupsEditComponent implements OnInit, OnDestroy {
     }
 
     protected loadLdapGroups = (search: string = '') => {
+        if (!this.post) {
+            return;
+        }
         let selected: number[] = [];
         if (this.post.Usergroup.ldapgroups && this.post.Usergroup.ldapgroups._ids) {
             selected = this.post.Usergroup.ldapgroups._ids;
@@ -189,6 +192,9 @@ export class UsergroupsEditComponent implements OnInit, OnDestroy {
     }
 
     protected editUserrole() {
+        if (!this.post) {
+            return;
+        }
         this.subscriptions.add(this.UsergroupsService.updateUsergroup(this.post)
             .subscribe((result: GenericResponseWrapper) => {
                 this.cdr.markForCheck();
@@ -218,6 +224,9 @@ export class UsergroupsEditComponent implements OnInit, OnDestroy {
     }
 
     protected forceTicks(actionToTick: string, tick: boolean) {
+        if (!this.post) {
+            return;
+        }
         for (let aco in this.acos.acos) {
             for (let controller in this.acos.acos[aco].children) {
                 let isModule = this.acos.acos[aco].children[controller].alias.endsWith('Module');
