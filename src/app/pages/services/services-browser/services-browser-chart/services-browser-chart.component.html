@@ -41,6 +41,21 @@
                 <c-nav-item class="px-1">
                     <c-form-check>
                         <input
+                                id="HideNullValuesCheckbox"
+                                name="HideNullValuesCheckbox"
+                                cFormCheckInput
+                                type="checkbox"
+                                [(ngModel)]="config.hideNullValues"
+                                (change)="onHideNullValuesChange()"/>
+                        <label cFormCheckLabel
+                               for="HideNullValuesCheckbox"
+                               [title]="t('If disabled, the line is interrupted where the check did not deliver any data')">{{ t('Hide null values') }}</label>
+                    </c-form-check>
+                </c-nav-item>
+
+                <c-nav-item class="px-1">
+                    <c-form-check>
+                        <input
                                 id="AutoRefreshCheckbox"
                                 name="AutoRefreshCheckbox"
                                 cFormCheckInput

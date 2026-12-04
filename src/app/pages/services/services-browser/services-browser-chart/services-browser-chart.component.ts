@@ -70,7 +70,8 @@ echarts.use([BarChart, LineChart, DatasetComponent, GridComponent, LegendCompone
 interface ServiceBrowserChartConfig {
     showDataPoint: boolean,
     smooth: boolean,
-    autoRefresh: boolean
+    autoRefresh: boolean,
+    hideNullValues: boolean
 }
 
 @Component({
@@ -110,7 +111,8 @@ export class ServicesBrowserChartComponent implements OnInit, OnDestroy {
     public config: ServiceBrowserChartConfig = {
         showDataPoint: false,
         smooth: false,
-        autoRefresh: true
+        autoRefresh: true,
+        hideNullValues: false
     };
 
     @Input() public hostUuid: string = '';
@@ -211,6 +213,7 @@ export class ServicesBrowserChartComponent implements OnInit, OnDestroy {
     public ngOnInit(): void {
         this.config.smooth = this.LocalStorageService.getItemWithDefault('ServiceBrowerChartSmooth', 'false') === 'true';
         this.config.showDataPoint = this.LocalStorageService.getItemWithDefault('ServiceBrowerChartShowPoints', 'false') === 'true';
+        this.config.hideNullValues = this.LocalStorageService.getItemWithDefault('ServiceBrowerChartHideNullValues', 'false') === 'true';
 
         // Save the current server time on load and never overwrite it again
         this.ServerTime = new Date(this.timezone.server_time_iso);
@@ -281,7 +284,8 @@ export class ServicesBrowserChartComponent implements OnInit, OnDestroy {
             angular: true,
             start: this.overviewTimeRange.start,
             end: this.overviewTimeRange.end,
-            disableGlobalLoader: true
+            disableGlobalLoader: true,
+            hideNullValues: this.config.hideNullValues
         };
 
         if (this.currentGraphUnit !== null) {
@@ -300,6 +304,9 @@ export class ServicesBrowserChartComponent implements OnInit, OnDestroy {
 
                     const gauge = perfdata.performance_data?.[0];
                     if (!gauge) {
+                        // No data for the overview time range (e.g. a new Prometheus service with a step size of ~35h).
+                        // Render an empty overview anyway, otherwise the slider is missing and the user can not navigate.
+                        this.renderChart(perfdata);
                         return;
                     }
 
@@ -339,7 +346,8 @@ export class ServicesBrowserChartComponent implements OnInit, OnDestroy {
             angular: true,
             start: this.detailTimeRange.start,
             end: this.detailTimeRange.end,
-            disableGlobalLoader: true
+            disableGlobalLoader: true,
+            hideNullValues: this.config.hideNullValues
         };
 
         if (this.currentGraphUnit !== null) {
@@ -354,6 +362,7 @@ export class ServicesBrowserChartComponent implements OnInit, OnDestroy {
         this.detailSub = this.PopoverGraphService.getPerfdata(params)
             .subscribe({
                 next: (perfdata) => {
+                    console.log('detailsData: ', perfdata);
                     this.cdr.markForCheck();
                     this.isLoading = false;
 
@@ -406,8 +415,9 @@ export class ServicesBrowserChartComponent implements OnInit, OnDestroy {
                                 this.lastTimestampWithData = timestamp;
                             }
                         }
-                        // ECharts needs at least 2 data points to render the chart
-                        this.hasEnoughData = (Object.keys(perfdata.performance_data[0].data).length >= 2);
+                        // ECharts needs at least 2 data points to render the chart (null values are gaps, not data)
+                        this.hasEnoughData = Object.values(perfdata.performance_data[0].data)
+                            .filter(value => value !== null).length >= 2;
                     }
 
 
@@ -459,7 +469,8 @@ export class ServicesBrowserChartComponent implements OnInit, OnDestroy {
             angular: true,
             start: start,
             end: end,
-            disableGlobalLoader: true
+            disableGlobalLoader: true,
+            hideNullValues: this.config.hideNullValues
         };
 
         if (this.currentGraphUnit !== null) {
@@ -524,8 +535,8 @@ export class ServicesBrowserChartComponent implements OnInit, OnDestroy {
                         xAxis: {max: newEnd * 1000}
                     });
 
-                    // ECharts needs at least 2 data points to render the chart
-                    this.hasEnoughData = (detailSource.length + data.length) >= 2;
+                    // ECharts needs at least 2 data points to render the chart (null values are gaps, not data)
+                    this.hasEnoughData = [...detailSource, ...data].filter(point => point[1] !== null).length >= 2;
 
                     // Store the new Timestamp for end time
                     this.detailTimeRange = {start: this.detailTimeRange.start, end: newEnd};
@@ -586,7 +597,7 @@ export class ServicesBrowserChartComponent implements OnInit, OnDestroy {
         for (let isoTimestamp in gauge.data) {
             data.push([isoTimestamp, gauge.data[isoTimestamp]]);
         }
-        const hasData = Object.keys(gauge.data).length > 0;
+        const hasData = Object.values(gauge.data).some(value => value !== null);
 
         this.chartOptionDetails = {
             tooltip: {
@@ -595,7 +606,10 @@ export class ServicesBrowserChartComponent implements OnInit, OnDestroy {
                     // Maybe add a loop if we want to support multiple gauges in one chart
                     const gauge = params[0];
                     const dateTime = DateTime.fromISO(gauge.data[0]).setZone(this.timezone.user_timezone);
-                    const value = gauge.data[1];
+                    // null = the check did not deliver data (gap in the graph)
+                    const value = gauge.data[1] === null || gauge.data[1] === undefined
+                        ? this.TranslocoService.translate('No data')
+                        : `${gauge.data[1]} ${this.currentGraphUnit ? this.currentGraphUnit : ''}`;
                     const seriesName = gauge.seriesName;
                     const color = gauge.color;
                     const marker = params[0].marker;
@@ -605,7 +619,7 @@ export class ServicesBrowserChartComponent implements OnInit, OnDestroy {
                             ${dateTime.toFormat('dd.MM.yyyy HH:mm:ss')}
                         </div>
                         <div class="col-12">
-                            ${marker} ${seriesName} <span class="float-end bold" style="color:${color};">${value} ${this.currentGraphUnit ? this.currentGraphUnit : ''}</span>
+                            ${marker} ${seriesName} <span class="float-end bold" style="color:${color};">${value}</span>
                         </div>
                         </div>`;
 
@@ -756,7 +770,15 @@ export class ServicesBrowserChartComponent implements OnInit, OnDestroy {
 
     /* Overview Slider */
     private renderChart(perfdata: PopoverGraphInterface) {
-        const gauge = perfdata.performance_data[0];
+        // Fallback if the API returns no data - the overview (slider) gets rendered empty
+        const gauge = perfdata.performance_data?.[0] ?? {
+            data: {},
+            datasource: {
+                name: 'value', // ECharts needs a dimension name for encode
+                min: null,
+                max: null
+            }
+        };
         const data = [];
 
         // Data format for eCharts
@@ -764,6 +786,7 @@ export class ServicesBrowserChartComponent implements OnInit, OnDestroy {
         for (const isoTimestamp in gauge.data) {
             data.push([isoTimestamp, gauge.data[isoTimestamp]]);
         }
+        const hasData = data.some(point => point[1] !== null);
 
         const axisMin = this.overviewTimeRange.start * 1000;
         const axisMax = this.overviewTimeRange.end * 1000;
@@ -774,6 +797,11 @@ export class ServicesBrowserChartComponent implements OnInit, OnDestroy {
         }
         if (gauge.datasource.max !== null) {
             yAxisOptions.max = Number(gauge.datasource.max);
+        }
+        if (!hasData) {
+            // Without data ECharts can not calculate a y-axis range
+            yAxisOptions.min = 0;
+            yAxisOptions.max = 1;
         }
 
 
@@ -853,6 +881,12 @@ export class ServicesBrowserChartComponent implements OnInit, OnDestroy {
             this.cdr.markForCheck();
         }
 
+    }
+
+    public onHideNullValuesChange(): void {
+        this.LocalStorageService.setItem('ServiceBrowerChartHideNullValues', (this.config.hideNullValues ? 'true' : 'false'));
+        // The null values are calculated by the server (depending on the check interval of the service)
+        this.reloadChart();
     }
 
     public onTimeRangeChange(): void {

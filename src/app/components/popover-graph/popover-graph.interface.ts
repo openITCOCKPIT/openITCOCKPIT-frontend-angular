@@ -65,6 +65,7 @@ export interface ServiceBrowserPerfParams extends PerfParams {
     forcedUnit?: string,
     debug?: boolean,
     disableGlobalLoader?: boolean,
+    hideNullValues?: boolean, // false: missing check results are returned as null values (gaps in the graph)
 }
 
 export interface Gauges {
