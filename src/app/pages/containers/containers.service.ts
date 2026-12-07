@@ -56,6 +56,10 @@ export class ContainersService {
         )
     }
 
+    /**
+     * Only use this method in containers/index !!
+     * @param id
+     */
     public loadContainersByContainerId(id: number): Observable<ContainersIndexNested[]> {
         const proxyPath: string = this.proxyPath;
         return this.http.get<{
