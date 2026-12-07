@@ -118,12 +118,12 @@ export class ServicesAddComponent {
     public commands: SelectKeyValue[] = [];
     public eventhandlerCommands: SelectKeyValue[] = [];
     public tagsForSelect: string[] = [];
-    public post: ServicePost = {} as ServicePost;
+    public post: ServicePost = this.getDefaultPost(0);
 
-    public inheritedContactsAndContactgroups: ServiceInheritedContactsAndContactgroups = {} as ServiceInheritedContactsAndContactgroups;
-    public servicetemplateContactsAndContactgroups: ServiceInheritedContactsAndContactgroupsWithId = {} as ServiceInheritedContactsAndContactgroupsWithId;
-    public hostContactsAndContactgroups: ServiceInheritedContactsAndContactgroupsWithId = {} as ServiceInheritedContactsAndContactgroupsWithId;
-    public hosttemplateContactsAndContactgroups: ServiceInheritedContactsAndContactgroupsWithId = {} as ServiceInheritedContactsAndContactgroupsWithId;
+    public inheritedContactsAndContactgroups: ServiceInheritedContactsAndContactgroups | null = null;
+    public servicetemplateContactsAndContactgroups: ServiceInheritedContactsAndContactgroupsWithId | null = null;
+    public hostContactsAndContactgroups: ServiceInheritedContactsAndContactgroupsWithId | null = null;
+    public hosttemplateContactsAndContactgroups: ServiceInheritedContactsAndContactgroupsWithId | null = null;
 
     public data = {
         isServicenameInUse: false,
@@ -403,7 +403,7 @@ export class ServicesAddComponent {
 
         if (!this.data.disableInheritance) {
             // Restore contacts from the template
-            if (this.servicetemplate) {
+            if (this.servicetemplate && this.inheritedContactsAndContactgroups) {
                 this.post.contacts._ids = this.inheritedContactsAndContactgroups.contacts._ids;
                 this.post.contactgroups._ids = this.inheritedContactsAndContactgroups.contactgroups._ids;
             }

@@ -144,7 +144,7 @@
 
             <fieldset>
                 <legend class="fs-md fieldset-legend-border-bottom">
-                    <h4 [ngClass]="{'text-danger': errors.hasOwnProperty('dataStoreServices') }">
+                    <h4 [ngClass]="{'text-danger': errors?.hasOwnProperty('dataStoreServices') }">
                         {{ t('Datastore Services') }}
                     </h4>
                     <span class="help-block italic text-primary small">

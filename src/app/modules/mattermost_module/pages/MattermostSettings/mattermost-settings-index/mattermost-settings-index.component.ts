@@ -63,7 +63,7 @@ export class MattermostSettingsIndexComponent implements OnInit, OnDestroy {
     private readonly MattermostService: MattermostService = inject(MattermostService);
     private cdr = inject(ChangeDetectorRef);
     private readonly subscriptions: Subscription = new Subscription();
-    public post!: MattermostSettings;
+    public post?: MattermostSettings;
     public errors: GenericValidationError | null = null;
 
     public ngOnInit(): void {

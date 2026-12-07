@@ -107,7 +107,7 @@ export class SatellitesEditComponent implements OnDestroy, OnInit {
     protected timezone!: TimezoneObject;
     protected createAnother: boolean = false;
     protected containers: SelectKeyValue[] = [];
-    protected errors: GenericValidationError = {} as GenericValidationError;
+    protected errors: GenericValidationError | null = null;
     protected readonly syncMethods: SelectKeyValueString[] = [
         {value: 'SSH', key: 'ssh'},
         {value: this.TranslocoService.translate('HTTPS pull mode'), key: 'https_pull'},

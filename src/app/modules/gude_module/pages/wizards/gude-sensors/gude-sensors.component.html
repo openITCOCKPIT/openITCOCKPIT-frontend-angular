@@ -223,7 +223,7 @@
 
             <fieldset>
                 <legend class="fs-md fieldset-legend-border-bottom">
-                    <h4 [ngClass]="{'text-danger': errors.hasOwnProperty('sensorServices') }">
+                    <h4 [ngClass]="{'text-danger': errors?.hasOwnProperty('sensorServices') }">
                         {{ t('Gude Sensors Services') }}
                     </h4>
                     <span class="help-block italic text-primary small">

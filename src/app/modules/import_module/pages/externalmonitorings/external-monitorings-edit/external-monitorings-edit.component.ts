@@ -38,7 +38,6 @@ import { DynamicalFormFields } from '../../../../../components/dynamical-form-fi
 import { SelectKeyValue } from '../../../../../layouts/primeng/select.interface';
 import { TranslocoDirective, TranslocoService } from '@jsverse/transloco';
 import { ContainersService } from '../../../../../pages/containers/containers.service';
-import { ContainersLoadContainersByStringParams } from '../../../../../pages/containers/containers.interface';
 import { ExternalMonitoringsService } from '../external-monitorings.service';
 import { HistoryService } from '../../../../../history.service';
 import { MultiSelectComponent } from '../../../../../layouts/primeng/multi-select/multi-select/multi-select.component';
@@ -100,7 +99,7 @@ export class ExternalMonitoringsEditComponent implements OnInit, OnDestroy {
     private readonly notyService = inject(NotyService);
     private readonly HistoryService: HistoryService = inject(HistoryService);
 
-    public post!: ExternalMonitoringPost;
+    public post?: ExternalMonitoringPost;
 
     public errors: GenericValidationError | null = null;
     public readonly PermissionsService: PermissionsService = inject(PermissionsService);
@@ -152,7 +151,7 @@ export class ExternalMonitoringsEditComponent implements OnInit, OnDestroy {
     }
 
     public loadContainers = (): void => {
-        this.subscriptions.add(this.ContainersService.loadContainersByString({} as ContainersLoadContainersByStringParams)
+        this.subscriptions.add(this.ContainersService.loadContainersByString({})
             .subscribe((result: SelectKeyValue[]) => {
                 this.containers = result;
                 this.cdr.markForCheck();
@@ -160,6 +159,9 @@ export class ExternalMonitoringsEditComponent implements OnInit, OnDestroy {
     }
 
     public loadConfigFieldsBySystemType() {
+        if (!this.post) {
+            return;
+        }
         if (this.post.system_type) {
             this.subscriptions.add(this.ExternalMonitoringsService.loadConfig(this.post.system_type)
                 .subscribe((result: ExternalMonitoringConfig) => {
@@ -184,6 +186,9 @@ export class ExternalMonitoringsEditComponent implements OnInit, OnDestroy {
     }
 
     public submit() {
+        if (!this.post) {
+            return;
+        }
         this.subscriptions.add(this.ExternalMonitoringsService.edit(this.post)
             .subscribe((result) => {
                 this.cdr.markForCheck();
@@ -209,6 +214,9 @@ export class ExternalMonitoringsEditComponent implements OnInit, OnDestroy {
     }
 
     public checkConnection() {
+        if (!this.post) {
+            return;
+        }
         this.subscriptions.add(this.ExternalMonitoringsService.testConnection(this.post)
             .subscribe((result: ExternalMonitoringConnect) => {
                 this.connectStatus = result.status.status;

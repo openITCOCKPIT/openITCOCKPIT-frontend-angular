@@ -49,7 +49,7 @@
                         {{ t('Generator') }}
                     </button>
                 </c-nav-item>
-                @if (report.downtimeReport) {
+                @if (report?.downtimeReport) {
                     <c-nav-item>
                         <button
                             class="nav-link"
@@ -60,7 +60,7 @@
                         </button>
                     </c-nav-item>
                 }
-                @if (report.downtimeReport) {
+                @if (report?.downtimeReport) {
                     <c-nav-item>
                         <button
                             class="nav-link"
@@ -75,9 +75,9 @@
         </c-card-header>
         <c-card-body>
             @if (selectedTab === DowntimereportsEnum.Edit) {
-                @if (errors['no_downtimes'] && errors['no_downtimes']['empty']) {
+                @if (errors?.['no_downtimes']?.['empty']) {
                     <c-alert color="info">
-                        {{ errors['no_downtimes']['empty'] }}
+                        {{ errors?.['no_downtimes']?.['empty'] }}
                     </c-alert>
                 }
                 <!-- EVALUATION -->

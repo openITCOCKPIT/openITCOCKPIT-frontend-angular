@@ -39,7 +39,7 @@ export abstract class WizardsAbstractComponent implements AfterViewInit, OnInit,
 
     // Fields that are final.
     protected hostId: number = 0;
-    protected errors: GenericValidationError = {} as GenericValidationError;
+    protected errors: GenericValidationError | null = null;
 
     // These fields are implemented in the child classes
     protected DiscoveryIsRunning: boolean = false;
@@ -102,7 +102,7 @@ export abstract class WizardsAbstractComponent implements AfterViewInit, OnInit,
 
         this.subscriptions.add(this.WizardService.submit(updatedPost)
             .subscribe((result: GenericResponseWrapper) => {
-                this.errors = {} as GenericValidationError;
+                this.errors = {};
                 this.cdr.markForCheck();
                 if (result.success) {
                     const title: string = this.TranslocoService.translate('Success');

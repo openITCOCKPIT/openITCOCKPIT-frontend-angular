@@ -97,7 +97,7 @@ export class ServicegroupsEditComponent implements OnInit, OnDestroy {
 
     private readonly HistoryService: HistoryService = inject(HistoryService);
 
-    public post!: Servicegroup;
+    public post?: Servicegroup;
     protected containers: SelectKeyValue[] = [];
     protected servicetemplates: SelectKeyValue[] = [];
     public tagsForSelect: string[] = [];
@@ -124,6 +124,9 @@ export class ServicegroupsEditComponent implements OnInit, OnDestroy {
     }
 
     public submit(): void {
+        if (!this.post) {
+            return;
+        }
         this.post.tags = this.tagsForSelect.join(',');
         this.subscriptions.add(this.ServicegroupsService.updateServicegroup(this.post)
             .subscribe((result: GenericResponseWrapper) => {
@@ -167,6 +170,9 @@ export class ServicegroupsEditComponent implements OnInit, OnDestroy {
     }
 
     public onContainerChange(): void {
+        if (!this.post) {
+            return;
+        }
         if (!this.post.container.parent_id) {
             this.services = [];
             return;
@@ -177,6 +183,9 @@ export class ServicegroupsEditComponent implements OnInit, OnDestroy {
 
     // ARROW FUNCTIONS
     protected loadServices = (search: string) => {
+        if (!this.post) {
+            return;
+        }
         if (!this.post.container.parent_id) {
             this.services = [];
             return;
@@ -191,6 +200,9 @@ export class ServicegroupsEditComponent implements OnInit, OnDestroy {
 
 
     protected loadServicetemplates = (search: string) => {
+        if (!this.post) {
+            return;
+        }
         if (!this.post.container.parent_id) {
             this.servicetemplates = [];
             return;

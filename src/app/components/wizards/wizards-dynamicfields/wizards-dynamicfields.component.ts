@@ -74,7 +74,7 @@ export class WizardsDynamicfieldsComponent implements OnChanges {
     public accordionClosed: boolean = true;
 
     @Input() post: ServiceForWizard[] = [];
-    @Input() errors: GenericValidationError = {} as GenericValidationError;
+    @Input() errors: GenericValidationError | null = null;
     @Output() postChange = new EventEmitter<ServiceForWizard[]>();
 
     constructor() {

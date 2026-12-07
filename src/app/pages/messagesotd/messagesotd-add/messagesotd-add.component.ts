@@ -44,7 +44,12 @@ import { GenericIdResponse, GenericResponseWrapper, GenericValidationError } fro
 import { HistoryService } from '../../../history.service';
 import { MessagesOfTheDayService } from '../messagesotd.service';
 import { UsergroupsService } from '../../usergroups/usergroups.service';
-import { UsergroupIndex, UsergroupsIndexParams, UsergroupsIndexRoot } from '../../usergroups/usergroups.interface';
+import {
+    getdefaultUsergroupsIndexParams,
+    UsergroupIndex,
+    UsergroupsIndexParams,
+    UsergroupsIndexRoot
+} from '../../usergroups/usergroups.interface';
 import { BbCodeParserService } from '../../../services/bb-code-parser.service';
 import { TrustAsHtmlPipe } from '../../../pipes/trust-as-html.pipe';
 import { BbCodeEditorComponent } from '../../documentations/bb-code-editor/bb-code-editor.component';
@@ -117,7 +122,7 @@ export class MessagesotdAddComponent implements OnInit, OnDestroy {
         {key: 'warning', value: 'Warning'} as SelectKeyValueString,
         {key: 'danger', value: 'Danger'} as SelectKeyValueString
     ] as SelectKeyValueString[];
-    protected errors: GenericValidationError = {} as GenericValidationError;
+    protected errors: GenericValidationError | null = null;
     protected html: string = '';
     protected placeholder: string = '';
     protected createAnother: boolean = false;
@@ -168,7 +173,7 @@ export class MessagesotdAddComponent implements OnInit, OnDestroy {
                     this.html = '';
                     this.ngOnInit();
                     this.notyService.scrollContentDivToTop();
-                    this.errors = {} as GenericValidationError;
+                    this.errors = {};
                     return;
                 }
 
@@ -198,7 +203,7 @@ export class MessagesotdAddComponent implements OnInit, OnDestroy {
     }
 
     private loadUsergroups(): void {
-        this.subscriptions.add(this.UsergroupsService.getIndex({} as UsergroupsIndexParams)
+        this.subscriptions.add(this.UsergroupsService.getIndex(getdefaultUsergroupsIndexParams())
             .subscribe((result: UsergroupsIndexRoot): void => {
                 this.usergroups = [];
 

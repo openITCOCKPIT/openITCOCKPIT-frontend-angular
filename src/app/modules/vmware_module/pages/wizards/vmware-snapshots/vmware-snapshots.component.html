@@ -188,7 +188,7 @@
                                    [(ngModel)]="serviceName">
                             @if (this.errors && this.errors['serviceName'] && this.errors['serviceName']['_empty']) {
                                 <div class="pt-1 text-invalid">
-                                    <div>{{ this.errors['serviceName']['_empty'] }}</div>
+                                    <div>{{ this.errors?.['serviceName']?.['_empty'] }}</div>
                                 </div>
                             }
                         </div>

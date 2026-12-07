@@ -153,6 +153,7 @@
                                                          [permission]="'servicetemplategroups.edit'"
                                                          [url]="'/servicetemplategroups/edit/' + servicetemplategroup.id">
                                         <oitc-actions-button-element [permission]="'servicetemplategroups.edit'"
+                                                                     [allow]="servicetemplategroup.allow_edit"
                                                                      [url]="'/servicetemplategroups/edit/' + servicetemplategroup.id">
                                             <fa-icon [icon]="['fas', 'gear']"></fa-icon>
                                             {{ t('Edit') }}
