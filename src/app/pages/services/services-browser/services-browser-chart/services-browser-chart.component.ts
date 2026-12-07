@@ -362,7 +362,6 @@ export class ServicesBrowserChartComponent implements OnInit, OnDestroy {
         this.detailSub = this.PopoverGraphService.getPerfdata(params)
             .subscribe({
                 next: (perfdata) => {
-                    console.log('detailsData: ', perfdata);
                     this.cdr.markForCheck();
                     this.isLoading = false;
 
