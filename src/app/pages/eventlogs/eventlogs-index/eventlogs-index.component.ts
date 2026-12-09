@@ -43,6 +43,9 @@ import { EventlogsIndex, EventlogsIndexParams, getDefaultEventlogsIndexParams } 
 import { EventlogsService } from '../eventlogs.service';
 import { HttpParams } from '@angular/common/http';
 import { IndexPage } from '../../../pages.interface';
+import { EventlogDataSummaryComponent } from '../eventlog-data/eventlog-data-summary.component';
+import { EventlogDataDetailsComponent } from '../eventlog-data/eventlog-data-details.component';
+import { TimezoneService } from '../../../services/timezone.service';
 
 
 @Component({
@@ -82,7 +85,9 @@ import { IndexPage } from '../../../pages.interface';
         DropdownToggleDirective,
         DropdownMenuDirective,
         DropdownItemDirective,
-        CardFooterComponent
+        CardFooterComponent,
+        EventlogDataSummaryComponent,
+        EventlogDataDetailsComponent
     ],
     templateUrl: './eventlogs-index.component.html',
     styleUrl: './eventlogs-index.component.css',
@@ -90,6 +95,13 @@ import { IndexPage } from '../../../pages.interface';
 })
 export class EventlogsIndexComponent implements OnInit, OnDestroy, IndexPage {
     private EventlogsService: EventlogsService = inject(EventlogsService);
+    private TimezoneService: TimezoneService = inject(TimezoneService);
+
+    // ITC-3897: User timezone for timestamps in the event data
+    public userTimezone?: string;
+
+    // ITC-3897: Ids of the events with an expanded detail row
+    public expandedEvents: Set<number> = new Set<number>();
 
     public readonly route = inject(ActivatedRoute);
     public params: EventlogsIndexParams = getDefaultEventlogsIndexParams();
@@ -100,17 +112,23 @@ export class EventlogsIndexComponent implements OnInit, OnDestroy, IndexPage {
     public from = formatDate(this.params['filter[from]'], 'yyyy-MM-ddTHH:mm', 'en-US');
     public to = formatDate(this.params['filter[to]'], 'yyyy-MM-ddTHH:mm', 'en-US');
 
+    // ITC-3897: No type selected by default = all event types
     public tmpFilter = {
         Types: {
-            login: true,
-            user_delete: true,
-            user_password_change: true
+            login: false,
+            user_delete: false,
+            user_password_change: false
         }
     }
 
     private cdr = inject(ChangeDetectorRef);
 
     public ngOnInit(): void {
+        this.subscriptions.add(this.TimezoneService.getTimezoneConfiguration().subscribe(timezone => {
+            this.userTimezone = timezone.user_timezone;
+            this.cdr.markForCheck();
+        }));
+
         this.subscriptions.add(this.route.queryParams.subscribe(params => {
             // Here, params is an object containing the current query parameters.
             // You can do something with these parameters here.
@@ -133,12 +151,7 @@ export class EventlogsIndexComponent implements OnInit, OnDestroy, IndexPage {
             }
         }
 
-        if (this.params['types[]'].length === 0) {
-            for (let type in this.tmpFilter.Types) {
-                this.params['filter[Eventlogs.type][]'].push(type);
-                this.params['types[]'].push(type);
-            }
-        }
+        // ITC-3897: No type selected -> send types[] empty, the backend returns all event types
 
         this.params['filter[from]'] = formatDate(new Date(this.from), 'dd.MM.y HH:mm', 'en-US');
         this.params['filter[to]'] = formatDate(new Date(this.to), 'dd.MM.y HH:mm', 'en-US');
@@ -150,6 +163,19 @@ export class EventlogsIndexComponent implements OnInit, OnDestroy, IndexPage {
                 this.cdr.markForCheck();
             })
         );
+    }
+
+    public toggleEventDetails(id: number): void {
+        if (this.expandedEvents.has(id)) {
+            this.expandedEvents.delete(id);
+        } else {
+            this.expandedEvents.add(id);
+        }
+        this.cdr.markForCheck();
+    }
+
+    public isEventExpanded(id: number): boolean {
+        return this.expandedEvents.has(id);
     }
 
     public toggleFilter() {
@@ -164,9 +190,9 @@ export class EventlogsIndexComponent implements OnInit, OnDestroy, IndexPage {
 
         this.tmpFilter = {
             Types: {
-                login: true,
-                user_delete: true,
-                user_password_change: true
+                login: false,
+                user_delete: false,
+                user_password_change: false
             }
         }
         this.loadEventlogs();

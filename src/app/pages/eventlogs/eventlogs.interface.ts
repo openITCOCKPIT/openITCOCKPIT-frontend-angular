@@ -50,16 +50,16 @@ export interface Eventlog {
     type: string
     object_id: number
     name: string
-    user_email: string
-    data: Data
+    user_id: number | null
+    user_name: string | null
+    user_email: string | null
+    user_exists: boolean
+    // Shape depends on the type, validated with zod (see eventlog-data.schemas.ts)
+    data: unknown
     created: string
     containers: EventlogContainer[]
     time: string
     recordExists: boolean
-}
-
-export interface Data {
-    user_email: string
 }
 
 export interface EventlogContainer extends Container {

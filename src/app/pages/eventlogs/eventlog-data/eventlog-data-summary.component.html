@@ -1,0 +1,20 @@
+<ng-container *transloco="let t">
+    @let p = parsed();
+    @if (p.shape === 'host_downtime' || p.shape === 'service_downtime' || p.shape === 'host_downtime_delete' || p.shape === 'service_downtime_delete') {
+        <span>
+            <span class="text-nowrap">{{ formatTimestamp(p.data.start) }}</span> –
+            <span class="text-nowrap">{{ formatTimestamp(p.data.end) }}</span>
+        </span>
+        <!-- Downtime type 0 (individual hosts) is the default and gets no badge -->
+        @if (p.shape === 'host_downtime' && p.data.downtimetype > 0) {
+            <span class="badge bg-secondary ms-1">{{ t(downtimeTypeLabels[p.data.downtimetype]) }}</span>
+        }
+        @if (p.shape === 'host_downtime_delete' && p.data.include_services) {
+            <span class="badge bg-secondary ms-1">{{ t('Host including services') }}</span>
+        }
+        @if (p.data.comment) {
+            <span class="text-muted ms-1 text-break" title="{{ p.data.comment }}">· „{{ p.data.comment }}“</span>
+        }
+    }
+    <!-- user events and generic fallback: the other columns are sufficient -->
+</ng-container>
