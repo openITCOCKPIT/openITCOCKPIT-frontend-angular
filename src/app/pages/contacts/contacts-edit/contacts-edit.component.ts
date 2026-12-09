@@ -216,7 +216,7 @@ export class ContactsEditComponent implements OnInit, OnDestroy {
                 if (result) {
                     this.errors = errorResponse;
                     this.hasMacroErrors = false;
-                    if (typeof (this.errors['customvariables']['custom']) === "string") {
+                    if (typeof this.errors?.['customvariables']?.['custom'] === 'string') {
                         this.hasMacroErrors = true;
                     }
                     this.cdr.markForCheck();
