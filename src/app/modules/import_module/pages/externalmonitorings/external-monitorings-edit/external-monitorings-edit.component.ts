@@ -217,6 +217,12 @@ export class ExternalMonitoringsEditComponent implements OnInit, OnDestroy {
         if (!this.post) {
             return;
         }
+
+        if (this.post.system_type !== ExternalMonitoringSystems.FlowChief) {
+            // Currently only FlowChief supports connection testing, so we will skip the test for other systems
+            return;
+        }
+
         this.subscriptions.add(this.ExternalMonitoringsService.testConnection(this.post)
             .subscribe((result: ExternalMonitoringConnect) => {
                 this.connectStatus = result.status.status;
