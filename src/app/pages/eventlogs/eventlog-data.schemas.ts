@@ -170,7 +170,7 @@ export const hostCustomNotificationDataSchema = z.object({
     satellite_id: z.number().int().optional(),
     author_input: z.string().optional(),
     comment: z.string(),
-    options: z.number().int(),   // As set by the modal: 1 = forced, 2 = broadcast (see ExternalCommandEventlogger)
+    options: z.number().int(),   // Naemon bitmask: 1 = broadcast, 2 = forced, 4 = increment
     broadcast: z.boolean(),
     forced: z.boolean()
 });
