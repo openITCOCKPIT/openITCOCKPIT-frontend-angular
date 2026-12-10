@@ -107,6 +107,11 @@ export class HostsEnableNotificationsModalComponent implements OnInit, OnDestroy
     }
 
     public sendCommands() {
+        // Apply the selected method (host only / host including services) to all items
+        this.items.forEach((element: HostEnableNotificationsItem) => {
+            element.type = this.type;
+        });
+
         this.subscriptions.add(this.ExternalCommandsService.setExternalCommands(this.items).subscribe((result: {
             message: any;
         }) => {

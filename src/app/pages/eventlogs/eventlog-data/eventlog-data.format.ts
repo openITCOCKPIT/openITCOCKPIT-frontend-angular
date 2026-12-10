@@ -29,6 +29,17 @@ export function formatEventlogTimestamp(timestamp: number, timezone?: string): s
 }
 
 /**
+ * Additional command that is sent for the services if a host command includes the services (data.include_services).
+ * For acknowledgements openITCOCKPIT sends ACKNOWLEDGE_SVC_PROBLEM for every service of the host that is not Ok.
+ */
+export const INCLUDE_SERVICES_COMMANDS: Record<string, string> = {
+    SCHEDULE_HOST_DOWNTIME: 'SCHEDULE_HOST_SVC_DOWNTIME',
+    ENABLE_HOST_NOTIFICATIONS: 'ENABLE_HOST_SVC_NOTIFICATIONS',
+    DISABLE_HOST_NOTIFICATIONS: 'DISABLE_HOST_SVC_NOTIFICATIONS',
+    ACKNOWLEDGE_HOST_PROBLEM: 'ACKNOWLEDGE_SVC_PROBLEM'
+};
+
+/**
  * Host states: label (translation key) and CSS class
  */
 export const HOST_STATES: Record<number, { label: string, className: string }> = {

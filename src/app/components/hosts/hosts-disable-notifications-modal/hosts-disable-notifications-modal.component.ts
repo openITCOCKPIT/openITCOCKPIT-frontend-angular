@@ -107,6 +107,11 @@ export class HostsDisableNotificationsModalComponent implements OnInit, OnDestro
     }
 
     public sendCommands() {
+        // Apply the selected method (host only / host including services) to all items
+        this.items.forEach((element: HostDisableNotificationsItem) => {
+            element.type = this.type;
+        });
+
         this.subscriptions.add(this.ExternalCommandsService.setExternalCommands(this.items).subscribe((result: {
             message: any;
         }) => {

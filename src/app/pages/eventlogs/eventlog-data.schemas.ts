@@ -121,6 +121,30 @@ export const serviceAckDeleteDataSchema = ackDeleteBaseSchema.extend({
 });
 export type ServiceAckDeleteData = z.infer<typeof serviceAckDeleteDataSchema>;
 
+// host_notifications_enable, host_notifications_disable
+export const hostNotificationsDataSchema = z.object({
+    command: z.string(),
+    source: z.string().optional(),
+    host_uuid: z.string(),
+    satellite_id: z.number().int().optional(),
+    include_services: z.boolean(),
+    // Notification state of the host when the command was sent, null if unknown
+    notifications_enabled_before: z.boolean().nullable()
+});
+export type HostNotificationsData = z.infer<typeof hostNotificationsDataSchema>;
+
+// service_notifications_enable, service_notifications_disable
+export const serviceNotificationsDataSchema = z.object({
+    command: z.string(),
+    source: z.string().optional(),
+    host_uuid: z.string(),
+    service_uuid: z.string(),
+    satellite_id: z.number().int().optional(),
+    // Notification state of the service when the command was sent, null if unknown
+    notifications_enabled_before: z.boolean().nullable()
+});
+export type ServiceNotificationsData = z.infer<typeof serviceNotificationsDataSchema>;
+
 export type EventlogDataShape =
     'user'
     | 'host_downtime'
@@ -130,7 +154,9 @@ export type EventlogDataShape =
     | 'host_ack'
     | 'service_ack'
     | 'host_ack_delete'
-    | 'service_ack_delete';
+    | 'service_ack_delete'
+    | 'host_notifications'
+    | 'service_notifications';
 
 /**
  * Event type => data shape
@@ -146,7 +172,11 @@ export const EVENTLOG_TYPE_SHAPES: Record<string, EventlogDataShape> = {
     host_ack_create: 'host_ack',
     host_ack_delete: 'host_ack_delete',
     service_ack_create: 'service_ack',
-    service_ack_delete: 'service_ack_delete'
+    service_ack_delete: 'service_ack_delete',
+    host_notifications_enable: 'host_notifications',
+    host_notifications_disable: 'host_notifications',
+    service_notifications_enable: 'service_notifications',
+    service_notifications_disable: 'service_notifications'
 };
 
 export type ParsedEventlogData =
@@ -159,6 +189,8 @@ export type ParsedEventlogData =
     | { shape: 'service_ack', data: ServiceAckData }
     | { shape: 'host_ack_delete', data: HostAckDeleteData }
     | { shape: 'service_ack_delete', data: ServiceAckDeleteData }
+    | { shape: 'host_notifications', data: HostNotificationsData }
+    | { shape: 'service_notifications', data: ServiceNotificationsData }
     | { shape: 'generic', data: Record<string, unknown> };
 
 /**
@@ -229,6 +261,20 @@ export function parseEventlogData(type: string, data: unknown): ParsedEventlogDa
             const result = serviceAckDeleteDataSchema.safeParse(data);
             if (result.success) {
                 return {shape: 'service_ack_delete', data: result.data};
+            }
+            break;
+        }
+        case 'host_notifications': {
+            const result = hostNotificationsDataSchema.safeParse(data);
+            if (result.success) {
+                return {shape: 'host_notifications', data: result.data};
+            }
+            break;
+        }
+        case 'service_notifications': {
+            const result = serviceNotificationsDataSchema.safeParse(data);
+            if (result.success) {
+                return {shape: 'service_notifications', data: result.data};
             }
             break;
         }

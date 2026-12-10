@@ -36,6 +36,18 @@
         @if (p.data.comment) {
             <span class="text-muted text-break" title="{{ p.data.comment }}">„{{ p.data.comment }}“</span>
         }
+    } @else if (p.shape === 'host_notifications' || p.shape === 'service_notifications') {
+        @if (p.shape === 'host_notifications' && p.data.include_services) {
+            <span class="badge bg-secondary me-1">{{ t('Host including services') }}</span>
+        }
+        @if (p.data.notifications_enabled_before === isEnableEvent()) {
+            <span class="badge bg-info me-1">
+                {{ isEnableEvent() ? t('Already enabled') : t('Already disabled') }}
+            </span>
+        }
     }
-    <!-- user events and generic fallback: the other columns are sufficient -->
+    <!-- Nothing to summarize (e.g. user events, no badges and no comment): point to the expandable details -->
+    @if (!hasSummary() && hasDetails()) {
+        <span class="text-muted fst-italic">{{ t('Show details') }}</span>
+    }
 </ng-container>

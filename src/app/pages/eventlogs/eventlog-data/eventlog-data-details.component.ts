@@ -6,6 +6,7 @@ import { parseEventlogData } from '../eventlog-data.schemas';
 import {
     DOWNTIME_TYPE_LABELS,
     HOST_STATES,
+    INCLUDE_SERVICES_COMMANDS,
     SERVICE_STATES,
     formatEventlogDuration,
     formatEventlogGenericValue,
@@ -34,6 +35,7 @@ export class EventlogDataDetailsComponent {
 
     public readonly downtimeTypeLabels = DOWNTIME_TYPE_LABELS;
     public readonly hostStates = HOST_STATES;
+    public readonly includeServicesCommands = INCLUDE_SERVICES_COMMANDS;
     public readonly serviceStates = SERVICE_STATES;
 
     public formatTimestamp(timestamp: number): string {

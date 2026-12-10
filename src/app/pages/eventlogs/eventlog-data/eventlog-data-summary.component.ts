@@ -24,6 +24,49 @@ export class EventlogDataSummaryComponent {
 
     public readonly downtimeTypeLabels = DOWNTIME_TYPE_LABELS;
 
+    /**
+     * Whether the template renders anything for the event. Must match the conditions in the template.
+     */
+    public readonly hasSummary = computed((): boolean => {
+        const p = this.parsed();
+        switch (p.shape) {
+            case 'host_downtime':
+            case 'service_downtime':
+            case 'host_downtime_delete':
+            case 'service_downtime_delete':
+                // Time range is always shown
+                return true;
+            case 'host_ack':
+                return p.data.host_state === 0 || p.data.include_services || p.data.sticky || p.data.notify || !!p.data.comment;
+            case 'service_ack':
+                return p.data.service_state === 0 || p.data.sticky || p.data.notify || !!p.data.comment;
+            case 'host_ack_delete':
+            case 'service_ack_delete':
+                return p.data.sticky || !!p.data.notify || !!p.data.comment;
+            case 'host_notifications':
+                return p.data.include_services || p.data.notifications_enabled_before === this.isEnableEvent();
+            case 'service_notifications':
+                return p.data.notifications_enabled_before === this.isEnableEvent();
+            default:
+                return false;
+        }
+    });
+
+    /**
+     * Whether the expandable details have something to show
+     */
+    public readonly hasDetails = computed((): boolean => {
+        const p = this.parsed();
+        return p.shape !== 'generic' || Object.keys(p.data).length > 0;
+    });
+
+    /**
+     * Enable or disable event, e.g. host_notifications_enable
+     */
+    public isEnableEvent(): boolean {
+        return this.event().type.endsWith('_enable');
+    }
+
     public formatTimestamp(timestamp: number): string {
         return formatEventlogTimestamp(timestamp, this.timezone());
     }
