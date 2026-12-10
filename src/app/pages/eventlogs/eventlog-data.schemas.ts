@@ -182,6 +182,47 @@ export const serviceCustomNotificationDataSchema = hostCustomNotificationDataSch
 });
 export type ServiceCustomNotificationData = z.infer<typeof serviceCustomNotificationDataSchema>;
 
+// host_reschedule
+export const hostRescheduleDataSchema = z.object({
+    command: z.string(),
+    source: z.string().optional(),
+    host_uuid: z.string(),
+    satellite_id: z.number().int().optional(),
+    include_services: z.boolean()
+});
+export type HostRescheduleData = z.infer<typeof hostRescheduleDataSchema>;
+
+// service_reschedule
+export const serviceRescheduleDataSchema = z.object({
+    command: z.string(),
+    source: z.string().optional(),
+    host_uuid: z.string(),
+    service_uuid: z.string(),
+    satellite_id: z.number().int().optional(),
+    // openITCOCKPIT only reschedules services with active checks, null if unknown
+    active_checks_enabled: z.boolean().nullable()
+});
+export type ServiceRescheduleData = z.infer<typeof serviceRescheduleDataSchema>;
+
+// host_passive_result
+export const hostPassiveResultDataSchema = z.object({
+    command: z.string(),
+    source: z.string().optional(),
+    host_uuid: z.string(),
+    satellite_id: z.number().int().optional(),
+    state: z.number().int(),        // 0 = Up, 1 = Down, 2 = Unreachable
+    output: z.string(),
+    force_hardstate: z.boolean(),
+    repetitions: z.number().int()   // How often the check result was sent
+});
+export type HostPassiveResultData = z.infer<typeof hostPassiveResultDataSchema>;
+
+// service_passive_result, state: 0 = Ok, 1 = Warning, 2 = Critical, 3 = Unknown
+export const servicePassiveResultDataSchema = hostPassiveResultDataSchema.extend({
+    service_uuid: z.string()
+});
+export type ServicePassiveResultData = z.infer<typeof servicePassiveResultDataSchema>;
+
 export type EventlogDataShape =
     'user'
     | 'host_downtime'
@@ -197,7 +238,11 @@ export type EventlogDataShape =
     | 'host_flapdetection'
     | 'service_flapdetection'
     | 'host_custom_notification'
-    | 'service_custom_notification';
+    | 'service_custom_notification'
+    | 'host_reschedule'
+    | 'service_reschedule'
+    | 'host_passive_result'
+    | 'service_passive_result';
 
 /**
  * Event type => data shape
@@ -223,7 +268,11 @@ export const EVENTLOG_TYPE_SHAPES: Record<string, EventlogDataShape> = {
     service_flapdetection_enable: 'service_flapdetection',
     service_flapdetection_disable: 'service_flapdetection',
     host_custom_notification: 'host_custom_notification',
-    service_custom_notification: 'service_custom_notification'
+    service_custom_notification: 'service_custom_notification',
+    host_reschedule: 'host_reschedule',
+    service_reschedule: 'service_reschedule',
+    host_passive_result: 'host_passive_result',
+    service_passive_result: 'service_passive_result'
 };
 
 export type ParsedEventlogData =
@@ -242,6 +291,10 @@ export type ParsedEventlogData =
     | { shape: 'service_flapdetection', data: ServiceFlapDetectionData }
     | { shape: 'host_custom_notification', data: HostCustomNotificationData }
     | { shape: 'service_custom_notification', data: ServiceCustomNotificationData }
+    | { shape: 'host_reschedule', data: HostRescheduleData }
+    | { shape: 'service_reschedule', data: ServiceRescheduleData }
+    | { shape: 'host_passive_result', data: HostPassiveResultData }
+    | { shape: 'service_passive_result', data: ServicePassiveResultData }
     | { shape: 'generic', data: Record<string, unknown> };
 
 /**
@@ -354,6 +407,34 @@ export function parseEventlogData(type: string, data: unknown): ParsedEventlogDa
             const result = serviceCustomNotificationDataSchema.safeParse(data);
             if (result.success) {
                 return {shape: 'service_custom_notification', data: result.data};
+            }
+            break;
+        }
+        case 'host_reschedule': {
+            const result = hostRescheduleDataSchema.safeParse(data);
+            if (result.success) {
+                return {shape: 'host_reschedule', data: result.data};
+            }
+            break;
+        }
+        case 'service_reschedule': {
+            const result = serviceRescheduleDataSchema.safeParse(data);
+            if (result.success) {
+                return {shape: 'service_reschedule', data: result.data};
+            }
+            break;
+        }
+        case 'host_passive_result': {
+            const result = hostPassiveResultDataSchema.safeParse(data);
+            if (result.success) {
+                return {shape: 'host_passive_result', data: result.data};
+            }
+            break;
+        }
+        case 'service_passive_result': {
+            const result = servicePassiveResultDataSchema.safeParse(data);
+            if (result.success) {
+                return {shape: 'service_passive_result', data: result.data};
             }
             break;
         }

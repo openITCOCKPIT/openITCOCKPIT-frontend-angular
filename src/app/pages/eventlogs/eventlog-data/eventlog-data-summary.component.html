@@ -61,6 +61,26 @@
         @if (p.data.comment) {
             <span class="text-muted text-break" title="{{ p.data.comment }}">„{{ p.data.comment }}“</span>
         }
+    } @else if (p.shape === 'host_reschedule') {
+        @if (p.data.include_services) {
+            <span class="badge bg-secondary me-1">{{ t('Host including services') }}</span>
+        }
+    } @else if (p.shape === 'service_reschedule') {
+        @if (p.data.active_checks_enabled === false) {
+            <span class="badge bg-info me-1"
+                  title="{{ t('Passive services are not rescheduled') }}">{{ t('Passive service') }}</span>
+        }
+    } @else if (p.shape === 'host_passive_result' || p.shape === 'service_passive_result') {
+        @let state = (p.shape === 'host_passive_result' ? hostStates : serviceStates)[p.data.state];
+        @if (state) {
+            <span class="badge {{ state.className }} me-1">{{ t(state.label) }}</span>
+        }
+        @if (p.data.force_hardstate) {
+            <span class="badge bg-secondary me-1">{{ t('Hard state') }}</span>
+        }
+        @if (p.data.output) {
+            <span class="text-muted text-break" title="{{ p.data.output }}">„{{ p.data.output }}“</span>
+        }
     }
     <!-- Nothing to summarize (e.g. user events, no badges and no comment): point to the expandable details -->
     @if (!hasSummary() && hasDetails()) {

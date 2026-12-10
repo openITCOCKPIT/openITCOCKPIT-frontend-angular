@@ -2,7 +2,7 @@ import { ChangeDetectionStrategy, Component, computed, input } from '@angular/co
 import { TranslocoDirective } from '@jsverse/transloco';
 import { Eventlog } from '../eventlogs.interface';
 import { parseEventlogData } from '../eventlog-data.schemas';
-import { DOWNTIME_TYPE_LABELS, formatEventlogTimestamp } from './eventlog-data.format';
+import { DOWNTIME_TYPE_LABELS, formatEventlogTimestamp, HOST_STATES, SERVICE_STATES } from './eventlog-data.format';
 
 /**
  * ITC-3897
@@ -23,6 +23,8 @@ export class EventlogDataSummaryComponent {
     public readonly parsed = computed(() => parseEventlogData(this.event().type, this.event().data));
 
     public readonly downtimeTypeLabels = DOWNTIME_TYPE_LABELS;
+    public readonly hostStates = HOST_STATES;
+    public readonly serviceStates = SERVICE_STATES;
 
     /**
      * Whether the template renders anything for the event. Must match the conditions in the template.
@@ -50,6 +52,14 @@ export class EventlogDataSummaryComponent {
             case 'host_custom_notification':
             case 'service_custom_notification':
                 return p.data.forced || p.data.broadcast || !!p.data.comment;
+            case 'host_reschedule':
+                return p.data.include_services;
+            case 'service_reschedule':
+                return p.data.active_checks_enabled === false;
+            case 'host_passive_result':
+            case 'service_passive_result':
+                // State badge is always shown
+                return true;
             case 'host_flapdetection':
             case 'service_flapdetection':
                 return p.data.flap_detection_enabled_before === this.isEnableEvent();
