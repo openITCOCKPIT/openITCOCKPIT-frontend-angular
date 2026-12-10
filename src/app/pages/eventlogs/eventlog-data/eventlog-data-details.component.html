@@ -96,6 +96,132 @@
                 <dt class="col-5 col-xl-4">{{ t('Satellite') }}</dt>
                 <dd class="col-7 col-xl-8 word-break">{{ p.data.satellite_id }}</dd>
             }
+        } @else if (p.shape === 'host_ack') {
+            <dt class="col-5 col-xl-4">{{ t('Command') }}</dt>
+            <dd class="col-7 col-xl-8 word-break"><code>{{ p.data.command }}</code></dd>
+
+            <dt class="col-5 col-xl-4">{{ t('Comment') }}</dt>
+            <dd class="col-7 col-xl-8 word-break">{{ p.data.comment }}</dd>
+
+            @if (p.data.host_state !== undefined && p.data.host_state !== null && hostStates[p.data.host_state]) {
+                <dt class="col-5 col-xl-4">{{ t('Host state') }}</dt>
+                <dd class="col-7 col-xl-8 word-break">
+                    <span class="badge {{ hostStates[p.data.host_state].className }}">{{ t(hostStates[p.data.host_state].label) }}</span>
+                    @if (p.data.host_state === 0) {
+                        <span class="text-muted ms-1">{{ t('Naemon ignores acknowledgements for hosts in state Up') }}</span>
+                    }
+                </dd>
+            }
+
+            <dt class="col-5 col-xl-4">{{ t('Host including services') }}</dt>
+            <dd class="col-7 col-xl-8 word-break">{{ p.data.include_services ? t('Yes') : t('No') }}</dd>
+
+            <dt class="col-5 col-xl-4">{{ t('Sticky') }}</dt>
+            <dd class="col-7 col-xl-8 word-break">{{ p.data.sticky ? t('Yes') : t('No') }}</dd>
+
+            <dt class="col-5 col-xl-4">{{ t('Notify') }}</dt>
+            <dd class="col-7 col-xl-8 word-break">{{ p.data.notify ? t('Yes') : t('No') }}</dd>
+
+            @if (showAuthorInput(p.data.author_input)) {
+                <dt class="col-5 col-xl-4">{{ t('Author (input)') }}</dt>
+                <dd class="col-7 col-xl-8 word-break">{{ p.data.author_input }}</dd>
+            }
+
+            @if (p.data.source) {
+                <dt class="col-5 col-xl-4">{{ t('Source') }}</dt>
+                <dd class="col-7 col-xl-8 word-break">{{ p.data.source }}</dd>
+            }
+
+            <dt class="col-5 col-xl-4">{{ t('Host UUID') }}</dt>
+            <dd class="col-7 col-xl-8 word-break"><code>{{ p.data.host_uuid }}</code></dd>
+
+            @if (p.data.satellite_id) {
+                <dt class="col-5 col-xl-4">{{ t('Satellite') }}</dt>
+                <dd class="col-7 col-xl-8 word-break">{{ p.data.satellite_id }}</dd>
+            }
+        } @else if (p.shape === 'service_ack') {
+            <dt class="col-5 col-xl-4">{{ t('Command') }}</dt>
+            <dd class="col-7 col-xl-8 word-break"><code>{{ p.data.command }}</code></dd>
+
+            <dt class="col-5 col-xl-4">{{ t('Comment') }}</dt>
+            <dd class="col-7 col-xl-8 word-break">{{ p.data.comment }}</dd>
+
+            @if (p.data.service_state !== undefined && p.data.service_state !== null && serviceStates[p.data.service_state]) {
+                <dt class="col-5 col-xl-4">{{ t('Service status') }}</dt>
+                <dd class="col-7 col-xl-8 word-break">
+                    <span class="badge {{ serviceStates[p.data.service_state].className }}">{{ t(serviceStates[p.data.service_state].label) }}</span>
+                    @if (p.data.service_state === 0) {
+                        <span class="text-muted ms-1">{{ t('Naemon ignores acknowledgements for services in state Ok') }}</span>
+                    }
+                </dd>
+            }
+
+            <dt class="col-5 col-xl-4">{{ t('Sticky') }}</dt>
+            <dd class="col-7 col-xl-8 word-break">{{ p.data.sticky ? t('Yes') : t('No') }}</dd>
+
+            <dt class="col-5 col-xl-4">{{ t('Notify') }}</dt>
+            <dd class="col-7 col-xl-8 word-break">{{ p.data.notify ? t('Yes') : t('No') }}</dd>
+
+            @if (showAuthorInput(p.data.author_input)) {
+                <dt class="col-5 col-xl-4">{{ t('Author (input)') }}</dt>
+                <dd class="col-7 col-xl-8 word-break">{{ p.data.author_input }}</dd>
+            }
+
+            @if (p.data.source) {
+                <dt class="col-5 col-xl-4">{{ t('Source') }}</dt>
+                <dd class="col-7 col-xl-8 word-break">{{ p.data.source }}</dd>
+            }
+
+            <dt class="col-5 col-xl-4">{{ t('Host UUID') }}</dt>
+            <dd class="col-7 col-xl-8 word-break"><code>{{ p.data.host_uuid }}</code></dd>
+
+            <dt class="col-5 col-xl-4">{{ t('Service UUID') }}</dt>
+            <dd class="col-7 col-xl-8 word-break"><code>{{ p.data.service_uuid }}</code></dd>
+
+            @if (p.data.satellite_id) {
+                <dt class="col-5 col-xl-4">{{ t('Satellite') }}</dt>
+                <dd class="col-7 col-xl-8 word-break">{{ p.data.satellite_id }}</dd>
+            }
+        } @else if (p.shape === 'host_ack_delete' || p.shape === 'service_ack_delete') {
+            <dt class="col-5 col-xl-4">{{ t('Command') }}</dt>
+            <dd class="col-7 col-xl-8 word-break"><code>{{ p.data.command }}</code></dd>
+
+            <dt class="col-5 col-xl-4">{{ t('Comment') }}</dt>
+            <dd class="col-7 col-xl-8 word-break">{{ p.data.comment }}</dd>
+
+            <dt class="col-5 col-xl-4">{{ t('Author') }}</dt>
+            <dd class="col-7 col-xl-8 word-break">{{ p.data.ack_author }}</dd>
+
+            @if (p.data.entry_time > 0) {
+                <dt class="col-5 col-xl-4">{{ t('Set at') }}</dt>
+                <dd class="col-7 col-xl-8 word-break">{{ formatTimestamp(p.data.entry_time) }}</dd>
+            }
+
+            <dt class="col-5 col-xl-4">{{ t('Sticky') }}</dt>
+            <dd class="col-7 col-xl-8 word-break">{{ p.data.sticky ? t('Yes') : t('No') }}</dd>
+
+            @if (p.data.notify !== undefined) {
+                <dt class="col-5 col-xl-4">{{ t('Notify') }}</dt>
+                <dd class="col-7 col-xl-8 word-break">{{ p.data.notify ? t('Yes') : t('No') }}</dd>
+            }
+
+            @if (p.data.source) {
+                <dt class="col-5 col-xl-4">{{ t('Source') }}</dt>
+                <dd class="col-7 col-xl-8 word-break">{{ p.data.source }}</dd>
+            }
+
+            <dt class="col-5 col-xl-4">{{ t('Host UUID') }}</dt>
+            <dd class="col-7 col-xl-8 word-break"><code>{{ p.data.host_uuid }}</code></dd>
+
+            @if (p.shape === 'service_ack_delete') {
+                <dt class="col-5 col-xl-4">{{ t('Service UUID') }}</dt>
+                <dd class="col-7 col-xl-8 word-break"><code>{{ p.data.service_uuid }}</code></dd>
+            }
+
+            @if (p.data.satellite_id) {
+                <dt class="col-5 col-xl-4">{{ t('Satellite') }}</dt>
+                <dd class="col-7 col-xl-8 word-break">{{ p.data.satellite_id }}</dd>
+            }
         } @else {
             <!-- Generic fallback: data does not match its schema or the type is unknown -->
             @for (item of p.data | keyvalue: keepOrder; track item.key) {

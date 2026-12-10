@@ -15,6 +15,27 @@
         @if (p.data.comment) {
             <span class="text-muted ms-1 text-break" title="{{ p.data.comment }}">· „{{ p.data.comment }}“</span>
         }
+    } @else if (p.shape === 'host_ack' || p.shape === 'service_ack' || p.shape === 'host_ack_delete' || p.shape === 'service_ack_delete') {
+        @if (p.shape === 'host_ack' && p.data.host_state === 0) {
+            <span class="badge bg-info me-1"
+                  title="{{ t('Naemon ignores acknowledgements for hosts in state Up') }}">{{ t('Host was Up') }}</span>
+        }
+        @if (p.shape === 'service_ack' && p.data.service_state === 0) {
+            <span class="badge bg-info me-1"
+                  title="{{ t('Naemon ignores acknowledgements for services in state Ok') }}">{{ t('Service was Ok') }}</span>
+        }
+        @if (p.shape === 'host_ack' && p.data.include_services) {
+            <span class="badge bg-secondary me-1">{{ t('Host including services') }}</span>
+        }
+        @if (p.data.sticky) {
+            <span class="badge bg-secondary me-1">{{ t('Sticky') }}</span>
+        }
+        @if (p.data.notify) {
+            <span class="badge bg-secondary me-1">{{ t('Notify') }}</span>
+        }
+        @if (p.data.comment) {
+            <span class="text-muted text-break" title="{{ p.data.comment }}">„{{ p.data.comment }}“</span>
+        }
     }
     <!-- user events and generic fallback: the other columns are sufficient -->
 </ng-container>

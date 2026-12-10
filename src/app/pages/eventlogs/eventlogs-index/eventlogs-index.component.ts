@@ -37,9 +37,10 @@ import { TableLoaderComponent } from '../../../layouts/primeng/loading/table-loa
 import { TranslocoDirective, TranslocoPipe } from '@jsverse/transloco';
 import { XsButtonDirective } from '../../../layouts/coreui/xsbutton-directive/xsbutton.directive';
 import { ActivatedRoute, RouterLink } from '@angular/router';
-import { Subscription } from 'rxjs';
+import { combineLatest, Subscription } from 'rxjs';
 import { PaginatorChangeEvent } from '../../../layouts/coreui/paginator/paginator.interface';
-import { EventlogsIndex, EventlogsIndexParams, getDefaultEventlogsIndexParams } from '../eventlogs.interface';
+import { Eventlog, EventlogsIndex, EventlogsIndexParams, getDefaultEventlogsIndexParams } from '../eventlogs.interface';
+import { PermissionsService } from '../../../permissions/permissions.service';
 import { EventlogsService } from '../eventlogs.service';
 import { HttpParams } from '@angular/common/http';
 import { IndexPage } from '../../../pages.interface';
@@ -96,6 +97,14 @@ import { TimezoneService } from '../../../services/timezone.service';
 export class EventlogsIndexComponent implements OnInit, OnDestroy, IndexPage {
     private EventlogsService: EventlogsService = inject(EventlogsService);
     private TimezoneService: TimezoneService = inject(TimezoneService);
+    private PermissionsService: PermissionsService = inject(PermissionsService);
+
+    // ITC-3897: ACL permissions for the links of the object name
+    private objectLinkPermissions = {
+        hostBrowser: false,
+        serviceBrowser: false,
+        userEdit: false
+    };
 
     // ITC-3897: User timezone for timestamps in the event data
     public userTimezone?: string;
@@ -124,6 +133,15 @@ export class EventlogsIndexComponent implements OnInit, OnDestroy, IndexPage {
     private cdr = inject(ChangeDetectorRef);
 
     public ngOnInit(): void {
+        this.subscriptions.add(combineLatest([
+            this.PermissionsService.hasPermissionObservable(['hosts', 'browser']),
+            this.PermissionsService.hasPermissionObservable(['services', 'browser']),
+            this.PermissionsService.hasPermissionObservable(['users', 'edit'])
+        ]).subscribe(([hostBrowser, serviceBrowser, userEdit]) => {
+            this.objectLinkPermissions = {hostBrowser, serviceBrowser, userEdit};
+            this.cdr.markForCheck();
+        }));
+
         this.subscriptions.add(this.TimezoneService.getTimezoneConfiguration().subscribe(timezone => {
             this.userTimezone = timezone.user_timezone;
             this.cdr.markForCheck();
@@ -163,6 +181,28 @@ export class EventlogsIndexComponent implements OnInit, OnDestroy, IndexPage {
                 this.cdr.markForCheck();
             })
         );
+    }
+
+    /**
+     * ITC-3897
+     * Link to the object of the event, or null if the object does not exist (anymore)
+     * or the user has no permission to open it.
+     */
+    public getObjectLink(event: Eventlog): (string | number)[] | null {
+        if (!event.recordExists) {
+            return null;
+        }
+
+        switch (event.model) {
+            case 'Host':
+                return this.objectLinkPermissions.hostBrowser ? ['/', 'hosts', 'browser', event.object_id] : null;
+            case 'Service':
+                return this.objectLinkPermissions.serviceBrowser ? ['/', 'services', 'browser', event.object_id] : null;
+            case 'User':
+                return this.objectLinkPermissions.userEdit && event.allow_edit ? ['/', 'users', 'edit', event.object_id] : null;
+            default:
+                return null;
+        }
     }
 
     public toggleEventDetails(id: number): void {

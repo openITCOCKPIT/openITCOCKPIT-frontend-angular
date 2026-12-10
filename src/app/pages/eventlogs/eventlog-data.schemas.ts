@@ -64,12 +64,73 @@ export const serviceDowntimeDeleteDataSchema = downtimeDeleteBaseSchema.extend({
 });
 export type ServiceDowntimeDeleteData = z.infer<typeof serviceDowntimeDeleteDataSchema>;
 
+// host_ack_create
+export const hostAckDataSchema = z.object({
+    command: z.string(),
+    source: z.string().optional(),
+    host_uuid: z.string(),
+    satellite_id: z.number().int().optional(),
+    author_input: z.string().optional(),
+    comment: z.string(),
+    sticky: z.boolean(),
+    notify: z.boolean(),
+    include_services: z.boolean(),
+    // Host state when the command was sent, null if unknown, missing in older entries.
+    // Naemon ignores the acknowledgement if the host is Up.
+    host_state: z.number().int().nullable().optional()
+});
+export type HostAckData = z.infer<typeof hostAckDataSchema>;
+
+// service_ack_create
+export const serviceAckDataSchema = z.object({
+    command: z.string(),
+    source: z.string().optional(),
+    host_uuid: z.string(),
+    service_uuid: z.string(),
+    satellite_id: z.number().int().optional(),
+    author_input: z.string().optional(),
+    comment: z.string(),
+    sticky: z.boolean(),
+    notify: z.boolean(),
+    // Service state when the command was sent, null if unknown.
+    // Naemon ignores the acknowledgement if the service is Ok.
+    service_state: z.number().int().nullable().optional()
+});
+export type ServiceAckData = z.infer<typeof serviceAckDataSchema>;
+
+// Fields every deleted acknowledgement has
+const ackDeleteBaseSchema = z.object({
+    command: z.string(),
+    source: z.string().optional(),
+    host_uuid: z.string(),
+    satellite_id: z.number().int().optional(),
+    ack_author: z.string(),        // Author of the deleted acknowledgement, not the user who deleted it
+    comment: z.string(),
+    entry_time: z.number().int(),  // Unix timestamp, 0 if the acknowledgement was not found
+    sticky: z.boolean(),
+    notify: z.boolean().optional()  // missing in older entries
+});
+
+// host_ack_delete
+export const hostAckDeleteDataSchema = ackDeleteBaseSchema;
+export type HostAckDeleteData = z.infer<typeof hostAckDeleteDataSchema>;
+
+// service_ack_delete
+export const serviceAckDeleteDataSchema = ackDeleteBaseSchema.extend({
+    service_uuid: z.string()
+});
+export type ServiceAckDeleteData = z.infer<typeof serviceAckDeleteDataSchema>;
+
 export type EventlogDataShape =
     'user'
     | 'host_downtime'
     | 'service_downtime'
     | 'host_downtime_delete'
-    | 'service_downtime_delete';
+    | 'service_downtime_delete'
+    | 'host_ack'
+    | 'service_ack'
+    | 'host_ack_delete'
+    | 'service_ack_delete';
 
 /**
  * Event type => data shape
@@ -81,7 +142,11 @@ export const EVENTLOG_TYPE_SHAPES: Record<string, EventlogDataShape> = {
     host_downtime_create: 'host_downtime',
     service_downtime_create: 'service_downtime',
     host_downtime_delete: 'host_downtime_delete',
-    service_downtime_delete: 'service_downtime_delete'
+    service_downtime_delete: 'service_downtime_delete',
+    host_ack_create: 'host_ack',
+    host_ack_delete: 'host_ack_delete',
+    service_ack_create: 'service_ack',
+    service_ack_delete: 'service_ack_delete'
 };
 
 export type ParsedEventlogData =
@@ -90,6 +155,10 @@ export type ParsedEventlogData =
     | { shape: 'service_downtime', data: ServiceDowntimeData }
     | { shape: 'host_downtime_delete', data: HostDowntimeDeleteData }
     | { shape: 'service_downtime_delete', data: ServiceDowntimeDeleteData }
+    | { shape: 'host_ack', data: HostAckData }
+    | { shape: 'service_ack', data: ServiceAckData }
+    | { shape: 'host_ack_delete', data: HostAckDeleteData }
+    | { shape: 'service_ack_delete', data: ServiceAckDeleteData }
     | { shape: 'generic', data: Record<string, unknown> };
 
 /**
@@ -132,6 +201,34 @@ export function parseEventlogData(type: string, data: unknown): ParsedEventlogDa
             const result = serviceDowntimeDeleteDataSchema.safeParse(data);
             if (result.success) {
                 return {shape: 'service_downtime_delete', data: result.data};
+            }
+            break;
+        }
+        case 'host_ack': {
+            const result = hostAckDataSchema.safeParse(data);
+            if (result.success) {
+                return {shape: 'host_ack', data: result.data};
+            }
+            break;
+        }
+        case 'service_ack': {
+            const result = serviceAckDataSchema.safeParse(data);
+            if (result.success) {
+                return {shape: 'service_ack', data: result.data};
+            }
+            break;
+        }
+        case 'host_ack_delete': {
+            const result = hostAckDeleteDataSchema.safeParse(data);
+            if (result.success) {
+                return {shape: 'host_ack_delete', data: result.data};
+            }
+            break;
+        }
+        case 'service_ack_delete': {
+            const result = serviceAckDeleteDataSchema.safeParse(data);
+            if (result.success) {
+                return {shape: 'service_ack_delete', data: result.data};
             }
             break;
         }

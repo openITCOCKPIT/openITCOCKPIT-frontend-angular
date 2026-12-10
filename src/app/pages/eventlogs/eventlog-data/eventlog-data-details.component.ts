@@ -5,6 +5,8 @@ import { Eventlog } from '../eventlogs.interface';
 import { parseEventlogData } from '../eventlog-data.schemas';
 import {
     DOWNTIME_TYPE_LABELS,
+    HOST_STATES,
+    SERVICE_STATES,
     formatEventlogDuration,
     formatEventlogGenericValue,
     formatEventlogTimestamp
@@ -31,6 +33,8 @@ export class EventlogDataDetailsComponent {
     public readonly parsed = computed(() => parseEventlogData(this.event().type, this.event().data));
 
     public readonly downtimeTypeLabels = DOWNTIME_TYPE_LABELS;
+    public readonly hostStates = HOST_STATES;
+    public readonly serviceStates = SERVICE_STATES;
 
     public formatTimestamp(timestamp: number): string {
         return formatEventlogTimestamp(timestamp, this.timezone());

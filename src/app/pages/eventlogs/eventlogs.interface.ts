@@ -60,6 +60,8 @@ export interface Eventlog {
     containers: EventlogContainer[]
     time: string
     recordExists: boolean
+    // ITC-3897: User may edit the object (write rights on the containers of the event), used for links to users/edit
+    allow_edit: boolean
 }
 
 export interface EventlogContainer extends Container {

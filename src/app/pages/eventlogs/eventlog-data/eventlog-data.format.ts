@@ -29,6 +29,25 @@ export function formatEventlogTimestamp(timestamp: number, timezone?: string): s
 }
 
 /**
+ * Host states: label (translation key) and CSS class
+ */
+export const HOST_STATES: Record<number, { label: string, className: string }> = {
+    0: {label: 'Up', className: 'bg-up'},
+    1: {label: 'Down', className: 'bg-down'},
+    2: {label: 'Unreachable', className: 'bg-unreachable'}
+};
+
+/**
+ * Service states: label (translation key) and CSS class
+ */
+export const SERVICE_STATES: Record<number, { label: string, className: string }> = {
+    0: {label: 'Ok', className: 'bg-ok'},
+    1: {label: 'Warning', className: 'bg-warning'},
+    2: {label: 'Critical', className: 'bg-critical'},
+    3: {label: 'Unknown', className: 'bg-unknown'}
+};
+
+/**
  * Formats a duration in seconds, e.g. "1 d 2 h 30 min"
  */
 export function formatEventlogDuration(seconds: number): string {
