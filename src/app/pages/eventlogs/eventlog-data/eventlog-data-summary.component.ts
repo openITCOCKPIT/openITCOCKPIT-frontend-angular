@@ -47,6 +47,12 @@ export class EventlogDataSummaryComponent {
                 return p.data.include_services || p.data.notifications_enabled_before === this.isEnableEvent();
             case 'service_notifications':
                 return p.data.notifications_enabled_before === this.isEnableEvent();
+            case 'host_custom_notification':
+            case 'service_custom_notification':
+                return p.data.forced || p.data.broadcast || !!p.data.comment;
+            case 'host_flapdetection':
+            case 'service_flapdetection':
+                return p.data.flap_detection_enabled_before === this.isEnableEvent();
             default:
                 return false;
         }

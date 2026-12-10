@@ -45,6 +45,22 @@
                 {{ isEnableEvent() ? t('Already enabled') : t('Already disabled') }}
             </span>
         }
+    } @else if (p.shape === 'host_flapdetection' || p.shape === 'service_flapdetection') {
+        @if (p.data.flap_detection_enabled_before === isEnableEvent()) {
+            <span class="badge bg-info me-1">
+                {{ isEnableEvent() ? t('Already enabled') : t('Already disabled') }}
+            </span>
+        }
+    } @else if (p.shape === 'host_custom_notification' || p.shape === 'service_custom_notification') {
+        @if (p.data.forced) {
+            <span class="badge bg-secondary me-1">{{ t('Force') }}</span>
+        }
+        @if (p.data.broadcast) {
+            <span class="badge bg-secondary me-1">{{ t('Broadcast') }}</span>
+        }
+        @if (p.data.comment) {
+            <span class="text-muted text-break" title="{{ p.data.comment }}">„{{ p.data.comment }}“</span>
+        }
     }
     <!-- Nothing to summarize (e.g. user events, no badges and no comment): point to the expandable details -->
     @if (!hasSummary() && hasDetails()) {

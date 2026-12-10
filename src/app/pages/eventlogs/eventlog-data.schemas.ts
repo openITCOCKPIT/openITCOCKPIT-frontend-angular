@@ -145,6 +145,43 @@ export const serviceNotificationsDataSchema = z.object({
 });
 export type ServiceNotificationsData = z.infer<typeof serviceNotificationsDataSchema>;
 
+// host_flapdetection_enable, host_flapdetection_disable
+export const hostFlapDetectionDataSchema = z.object({
+    command: z.string(),
+    source: z.string().optional(),
+    host_uuid: z.string(),
+    satellite_id: z.number().int().optional(),
+    // Flap detection state of the host when the command was sent, null if unknown
+    flap_detection_enabled_before: z.boolean().nullable()
+});
+export type HostFlapDetectionData = z.infer<typeof hostFlapDetectionDataSchema>;
+
+// service_flapdetection_enable, service_flapdetection_disable
+export const serviceFlapDetectionDataSchema = hostFlapDetectionDataSchema.extend({
+    service_uuid: z.string()
+});
+export type ServiceFlapDetectionData = z.infer<typeof serviceFlapDetectionDataSchema>;
+
+// host_custom_notification
+export const hostCustomNotificationDataSchema = z.object({
+    command: z.string(),
+    source: z.string().optional(),
+    host_uuid: z.string(),
+    satellite_id: z.number().int().optional(),
+    author_input: z.string().optional(),
+    comment: z.string(),
+    options: z.number().int(),   // As set by the modal: 1 = forced, 2 = broadcast (see ExternalCommandEventlogger)
+    broadcast: z.boolean(),
+    forced: z.boolean()
+});
+export type HostCustomNotificationData = z.infer<typeof hostCustomNotificationDataSchema>;
+
+// service_custom_notification
+export const serviceCustomNotificationDataSchema = hostCustomNotificationDataSchema.extend({
+    service_uuid: z.string()
+});
+export type ServiceCustomNotificationData = z.infer<typeof serviceCustomNotificationDataSchema>;
+
 export type EventlogDataShape =
     'user'
     | 'host_downtime'
@@ -156,7 +193,11 @@ export type EventlogDataShape =
     | 'host_ack_delete'
     | 'service_ack_delete'
     | 'host_notifications'
-    | 'service_notifications';
+    | 'service_notifications'
+    | 'host_flapdetection'
+    | 'service_flapdetection'
+    | 'host_custom_notification'
+    | 'service_custom_notification';
 
 /**
  * Event type => data shape
@@ -176,7 +217,13 @@ export const EVENTLOG_TYPE_SHAPES: Record<string, EventlogDataShape> = {
     host_notifications_enable: 'host_notifications',
     host_notifications_disable: 'host_notifications',
     service_notifications_enable: 'service_notifications',
-    service_notifications_disable: 'service_notifications'
+    service_notifications_disable: 'service_notifications',
+    host_flapdetection_enable: 'host_flapdetection',
+    host_flapdetection_disable: 'host_flapdetection',
+    service_flapdetection_enable: 'service_flapdetection',
+    service_flapdetection_disable: 'service_flapdetection',
+    host_custom_notification: 'host_custom_notification',
+    service_custom_notification: 'service_custom_notification'
 };
 
 export type ParsedEventlogData =
@@ -191,6 +238,10 @@ export type ParsedEventlogData =
     | { shape: 'service_ack_delete', data: ServiceAckDeleteData }
     | { shape: 'host_notifications', data: HostNotificationsData }
     | { shape: 'service_notifications', data: ServiceNotificationsData }
+    | { shape: 'host_flapdetection', data: HostFlapDetectionData }
+    | { shape: 'service_flapdetection', data: ServiceFlapDetectionData }
+    | { shape: 'host_custom_notification', data: HostCustomNotificationData }
+    | { shape: 'service_custom_notification', data: ServiceCustomNotificationData }
     | { shape: 'generic', data: Record<string, unknown> };
 
 /**
@@ -275,6 +326,34 @@ export function parseEventlogData(type: string, data: unknown): ParsedEventlogDa
             const result = serviceNotificationsDataSchema.safeParse(data);
             if (result.success) {
                 return {shape: 'service_notifications', data: result.data};
+            }
+            break;
+        }
+        case 'host_flapdetection': {
+            const result = hostFlapDetectionDataSchema.safeParse(data);
+            if (result.success) {
+                return {shape: 'host_flapdetection', data: result.data};
+            }
+            break;
+        }
+        case 'service_flapdetection': {
+            const result = serviceFlapDetectionDataSchema.safeParse(data);
+            if (result.success) {
+                return {shape: 'service_flapdetection', data: result.data};
+            }
+            break;
+        }
+        case 'host_custom_notification': {
+            const result = hostCustomNotificationDataSchema.safeParse(data);
+            if (result.success) {
+                return {shape: 'host_custom_notification', data: result.data};
+            }
+            break;
+        }
+        case 'service_custom_notification': {
+            const result = serviceCustomNotificationDataSchema.safeParse(data);
+            if (result.success) {
+                return {shape: 'service_custom_notification', data: result.data};
             }
             break;
         }
