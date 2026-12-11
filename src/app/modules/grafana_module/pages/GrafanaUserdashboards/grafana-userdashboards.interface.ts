@@ -1,6 +1,7 @@
 import { PaginateOrScroll } from '../../../../layouts/coreui/paginator/paginator.interface';
 import { ContainerParentCanBeNull } from '../../../../pages/containers/containers.interface';
 import { GenericValidationError } from '../../../../generic-responses';
+import { GrafanaTooltip } from '../../grafana-tooltip.enum';
 
 
 /**********************
@@ -102,5 +103,6 @@ export interface GrafanaUserdashboardPost {
         name: string
         refresh: string    // 1m
         range: string         // now-3h
+        tooltip: GrafanaTooltip
     }
 }
