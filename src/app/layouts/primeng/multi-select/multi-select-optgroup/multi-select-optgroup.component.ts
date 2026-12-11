@@ -236,13 +236,22 @@ export class MultiSelectOptgroupComponent implements ControlValueAccessor, OnIni
         this.disabled = isDisabled;
     }
 
+    /**
+     * Click on a group label: selects all items of the group,
+     * or deselects them if all of them are selected already.
+     */
     public onClickSetSelected(group: any) {
-        group.items.forEach((item: any) => {
-            this.ngModel = this.ngModel ? [...this.ngModel] : [];
-            if (!this.ngModel.includes(item.value) && !item.disabled) {
-                this.ngModel.push(item.value);
-            }
-        });
+        const values = group.items
+            .filter((item: any) => !item.disabled)
+            .map((item: any) => item.value);
+        const selected: any[] = this.ngModel ? [...this.ngModel] : [];
+        const allSelected = values.length > 0 && values.every((value: any) => selected.includes(value));
+
+        if (allSelected) {
+            this.ngModel = selected.filter(value => !values.includes(value));
+        } else {
+            this.ngModel = [...selected, ...values.filter((value: any) => !selected.includes(value))];
+        }
         this.ngModelChange.emit(this.ngModel);
     }
 

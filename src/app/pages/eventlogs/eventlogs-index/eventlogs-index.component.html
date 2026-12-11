@@ -55,18 +55,19 @@
                     </c-col>
                 </c-row>
                 <form cForm>
+                    <!-- ITC-3897: Who (user, e-mail), what (object, object type), when, which event types -->
                     <c-row>
                         <c-col md="6" class="mb-2">
                             <c-input-group>
                                 <span cInputGroupText>
-                                    <fa-icon [icon]="['fas', 'filter']"></fa-icon>
+                                    <fa-icon [icon]="['fas', 'user']"></fa-icon>
                                 </span>
                                 <input (debouncedValue)="onFilterChange($event)"
-                                       [(ngModel)]="params['filter[name]']"
-                                       [placeholder]="'Filter by name' | transloco"
-                                       aria-label="name"
+                                       [(ngModel)]="params['filter[user_name]']"
+                                       [placeholder]="'Filter by user' | transloco"
+                                       aria-label="user_name"
                                        cFormControl
-                                       name="name"
+                                       name="user_name"
                                        oitcDebounce
                                        type="text"
                                 />
@@ -80,19 +81,49 @@
                                 <input (debouncedValue)="onFilterChange($event)"
                                        [(ngModel)]="params['filter[user_email]']"
                                        [placeholder]="'Filter by email' | transloco"
-                                       aria-label="name"
+                                       aria-label="user_email"
                                        cFormControl
                                        name="user_email"
                                        oitcDebounce
                                        type="text"
                                 />
                             </c-input-group>
-                            <c-row class="my-1">
-                                <c-col class="text-info small">
-                                    <fa-icon [icon]="['fas', 'info-circle']" class="text-info"></fa-icon>
-                                    {{ t('E-mail filter does not search for deleted users!') }}
-                                </c-col>
-                            </c-row>
+                        </c-col>
+                        <c-col md="6" class="mb-2">
+                            <c-input-group>
+                                <span cInputGroupText>
+                                    <fa-icon [icon]="['fas', 'filter']"></fa-icon>
+                                </span>
+                                <input (debouncedValue)="onFilterChange($event)"
+                                       [(ngModel)]="params['filter[name]']"
+                                       [placeholder]="'Filter by object' | transloco"
+                                       aria-label="name"
+                                       cFormControl
+                                       name="name"
+                                       oitcDebounce
+                                       type="text"
+                                />
+                            </c-input-group>
+                        </c-col>
+                        <c-col md="6" class="mb-2">
+                            <c-input-group class="flex-nowrap">
+                                <span cInputGroupText>
+                                    {{ t('Object type') }}
+                                </span>
+                                <oitc-multi-select
+                                    name="objectTypes"
+                                    id="objectTypes"
+                                    optionValue="key"
+                                    optionLabel="value"
+                                    [ngModel]="params['filter[Eventlogs.model][]']"
+                                    (ngModelChange)="onObjectTypeFilterChange($event)"
+                                    [options]="objectTypeOptions"
+                                    [debounce]="true"
+                                    [showClear]="false"
+                                    [placeholder]="t('All object types')"
+                                    class="flex-1">
+                                </oitc-multi-select>
+                            </c-input-group>
                         </c-col>
                         <c-col md="6" class="mb-2">
                             <c-input-group>
@@ -126,50 +157,27 @@
                                 />
                             </c-input-group>
                         </c-col>
-                    </c-row>
-                    <c-row>
-                        <c-col md="6">
-                            <fieldset>
-                                <h5>
-                                    {{ t('Log type') }}
-                                </h5>
-                                <c-form-check>
-                                    <input (debouncedValue)="onFilterChange($event)"
-                                           [(ngModel)]="tmpFilter.Types.login" cFormCheckInput
-                                           class="checkbox-lg checkbox-primary"
-                                           id="login"
-                                           name="login"
-                                           oitcDebounce
-                                           type="checkbox"/>
-                                    <label cFormCheckLabel for="login" class="ms-1 mt-1">
-                                        {{ t('User Login') }}
-                                    </label>
-                                </c-form-check>
-                                <c-form-check>
-                                    <input (debouncedValue)="onFilterChange($event)"
-                                           [(ngModel)]="tmpFilter.Types.user_delete" cFormCheckInput
-                                           class="checkbox-lg checkbox-primary"
-                                           id="userDelete"
-                                           name="userDelete"
-                                           oitcDebounce
-                                           type="checkbox"/>
-                                    <label cFormCheckLabel for="userDelete" class="ms-1 mt-1">
-                                        {{ t('User Delete') }}
-                                    </label>
-                                </c-form-check>
-                                <c-form-check>
-                                    <input (debouncedValue)="onFilterChange($event)"
-                                           [(ngModel)]="tmpFilter.Types.user_password_change" cFormCheckInput
-                                           class="checkbox-lg checkbox-primary"
-                                           id="userPasswordChange"
-                                           name="userPAsswordChange"
-                                           oitcDebounce
-                                           type="checkbox"/>
-                                    <label cFormCheckLabel for="userPasswordChange" class="ms-1 mt-1">
-                                        {{ t('User Password Change') }}
-                                    </label>
-                                </c-form-check>
-                            </fieldset>
+                        <c-col md="6" class="mb-2">
+                            <!-- ITC-3897: Event types grouped by category, a click on a category selects all its types -->
+                            <c-input-group class="flex-nowrap">
+                                <span cInputGroupText>
+                                    {{ t('Event types') }}
+                                </span>
+                                <oitc-multi-select-optgroup
+                                    name="eventTypes"
+                                    id="eventTypes"
+                                    optionValue="value"
+                                    optionLabel="label"
+                                    [ngModel]="selectedTypes"
+                                    (ngModelChange)="onTypeFilterChange($event)"
+                                    [options]="typeOptions"
+                                    [debounce]="true"
+                                    [group]="true"
+                                    [showClear]="false"
+                                    [placeholder]="t('All event types')"
+                                    class="flex-1">
+                                </oitc-multi-select-optgroup>
+                            </c-input-group>
                         </c-col>
                     </c-row>
                     <c-row class="mt-2">

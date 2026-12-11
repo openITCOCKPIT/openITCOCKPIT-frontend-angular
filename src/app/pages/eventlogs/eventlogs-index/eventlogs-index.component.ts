@@ -11,9 +11,6 @@ import {
     DropdownItemDirective,
     DropdownMenuDirective,
     DropdownToggleDirective,
-    FormCheckComponent,
-    FormCheckInputDirective,
-    FormCheckLabelDirective,
     FormControlDirective,
     FormDirective,
     InputGroupComponent,
@@ -37,7 +34,7 @@ import { TableLoaderComponent } from '../../../layouts/primeng/loading/table-loa
 import { TranslocoDirective, TranslocoPipe } from '@jsverse/transloco';
 import { XsButtonDirective } from '../../../layouts/coreui/xsbutton-directive/xsbutton.directive';
 import { ActivatedRoute, RouterLink } from '@angular/router';
-import { combineLatest, Subscription } from 'rxjs';
+import { combineLatest, debounceTime, Subject, Subscription } from 'rxjs';
 import { PaginatorChangeEvent } from '../../../layouts/coreui/paginator/paginator.interface';
 import { Eventlog, EventlogsIndex, EventlogsIndexParams, getDefaultEventlogsIndexParams } from '../eventlogs.interface';
 import { PermissionsService } from '../../../permissions/permissions.service';
@@ -47,11 +44,16 @@ import { IndexPage } from '../../../pages.interface';
 import { EventlogDataSummaryComponent } from '../eventlog-data/eventlog-data-summary.component';
 import { EventlogDataDetailsComponent } from '../eventlog-data/eventlog-data-details.component';
 import { TimezoneService } from '../../../services/timezone.service';
+import { MultiSelectOptgroupComponent } from '../../../layouts/primeng/multi-select/multi-select-optgroup/multi-select-optgroup.component';
+import { SelectItemOptionGroup, SelectKeyValueString } from '../../../layouts/primeng/select.interface';
+import { MultiSelectComponent } from '../../../layouts/primeng/multi-select/multi-select/multi-select.component';
 
 
 @Component({
     selector: 'oitc-eventlogs-index',
     imports: [
+        MultiSelectOptgroupComponent,
+        MultiSelectComponent,
         CardBodyComponent,
         CardComponent,
         CardHeaderComponent,
@@ -79,9 +81,6 @@ import { TimezoneService } from '../../../services/timezone.service';
         TranslocoPipe,
         XsButtonDirective,
         RouterLink,
-        FormCheckComponent,
-        FormCheckInputDirective,
-        FormCheckLabelDirective,
         DropdownComponent,
         DropdownToggleDirective,
         DropdownMenuDirective,
@@ -124,14 +123,17 @@ export class EventlogsIndexComponent implements OnInit, OnDestroy, IndexPage {
     public from = formatDate(this.params['filter[from]'], 'yyyy-MM-ddTHH:mm', 'en-US');
     public to = formatDate(this.params['filter[to]'], 'yyyy-MM-ddTHH:mm', 'en-US');
 
-    // ITC-3897: No type selected by default = all event types
-    public tmpFilter = {
-        Types: {
-            login: false,
-            user_delete: false,
-            user_password_change: false
-        }
-    }
+    // ITC-3897: Type filter, grouped by category. No type selected = all event types.
+    public selectedTypes: string[] = [];
+    public typeOptions: SelectItemOptionGroup[] = [];
+    private typeCategories: Record<string, string> = {};
+    // ITC-3897: Options of the filter "Object type"
+    public objectTypeOptions: SelectKeyValueString[] = [];
+    // ITC-3897: Both multi selects emit on every click (and null when cleared via the X), so reload debounced
+    private readonly selectFilterChange$ = new Subject<void>();
+    private lastSelectFilterKey: string = '';
+    // ITC-3897: Request of the last loadEventlogs(), cancelled by the next one so an older response never overwrites a newer one
+    private loadSubscription?: Subscription;
 
     private cdr = inject(ChangeDetectorRef);
 
@@ -153,6 +155,14 @@ export class EventlogsIndexComponent implements OnInit, OnDestroy, IndexPage {
             this.cdr.markForCheck();
         }));
 
+        this.subscriptions.add(this.selectFilterChange$.pipe(debounceTime(500)).subscribe(() => {
+            if (this.getSelectFilterKey() === this.lastSelectFilterKey) {
+                return;
+            }
+            this.params.page = 1;
+            this.loadEventlogs();
+        }));
+
         this.subscriptions.add(this.route.queryParams.subscribe(params => {
             // Here, params is an object containing the current query parameters.
             // You can do something with these parameters here.
@@ -162,31 +172,33 @@ export class EventlogsIndexComponent implements OnInit, OnDestroy, IndexPage {
 
     public ngOnDestroy(): void {
         this.subscriptions.unsubscribe();
+        this.loadSubscription?.unsubscribe();
     }
 
     public loadEventlogs() {
 
-        this.params['filter[Eventlogs.type][]'] = [];
-        this.params['types[]'] = [];
-        for (let type in this.tmpFilter.Types) {
-            if (this.tmpFilter.Types[type as keyof typeof this.tmpFilter.Types]) {
-                this.params['filter[Eventlogs.type][]'].push(type);
-                this.params['types[]'].push(type);
-            }
-        }
-
-        // ITC-3897: No type selected -> send types[] empty, the backend returns all event types
+        const {types, categories} = this.getTypeParams();
+        this.params['types[]'] = types;
+        this.params['categories[]'] = categories;
+        this.lastSelectFilterKey = this.getSelectFilterKey();
 
         this.params['filter[from]'] = formatDate(new Date(this.from), 'dd.MM.y HH:mm', 'en-US');
         this.params['filter[to]'] = formatDate(new Date(this.to), 'dd.MM.y HH:mm', 'en-US');
 
         this.cdr.markForCheck();
-        this.subscriptions.add(this.EventlogsService.getIndex(this.params)
+        this.loadSubscription?.unsubscribe();
+        this.loadSubscription = this.EventlogsService.getIndex(this.params)
             .subscribe((result: EventlogsIndex) => {
                 this.eventlogs = result;
+                if (this.typeOptions.length === 0) {
+                    this.buildTypeOptions(result);
+                }
+                if (this.objectTypeOptions.length === 0 && result.objectTypes) {
+                    this.objectTypeOptions = Object.entries(result.objectTypes)
+                        .map(([key, value]): SelectKeyValueString => ({key, value}));
+                }
                 this.cdr.markForCheck();
-            })
-        );
+            });
     }
 
     /**
@@ -235,19 +247,90 @@ export class EventlogsIndexComponent implements OnInit, OnDestroy, IndexPage {
         this.hideFilter = !this.hideFilter;
     }
 
+    /**
+     * ITC-3897
+     * Options of the type filter: one group per category (in the order of the backend), types sorted by label.
+     * Clicking on a group label selects all types of the category.
+     */
+    private buildTypeOptions(result: EventlogsIndex): void {
+        this.typeCategories = result.typeCategories ?? {};
+        const categoryTranslations = result.categoryTranslations ?? {};
+
+        const groups: Record<string, SelectItemOptionGroup> = {};
+        for (const category of Object.keys(categoryTranslations)) {
+            groups[category] = {label: categoryTranslations[category], value: category, items: []};
+        }
+        for (const [type, category] of Object.entries(this.typeCategories)) {
+            if (!groups[category]) {
+                groups[category] = {label: category, value: category, items: []};
+            }
+            groups[category].items.push({
+                value: type,
+                label: result.typeTranslations[type] ?? type
+            });
+        }
+
+        this.typeOptions = Object.values(groups)
+            .filter(group => group.items.length > 0)
+            .map(group => {
+                group.items.sort((a, b) => String(a.label).localeCompare(String(b.label)));
+                return group;
+            });
+    }
+
+    /**
+     * ITC-3897
+     * Completely selected categories go to categories[], the other selected types to types[].
+     * Nothing selected = both empty = all event types.
+     */
+    private getTypeParams(): { types: string[], categories: string[] } {
+        const types: string[] = [];
+        const categories: string[] = [];
+
+        for (const group of this.typeOptions) {
+            const groupTypes = group.items.map(item => item.value as string);
+            const selected = groupTypes.filter(type => this.selectedTypes.includes(type));
+            if (selected.length === 0) {
+                continue;
+            }
+            if (selected.length === groupTypes.length) {
+                categories.push(group.value);
+            } else {
+                types.push(...selected);
+            }
+        }
+
+        return {types, categories};
+    }
+
+    /**
+     * ITC-3897
+     * Current selection of the type and object type filters, to skip reloads if nothing has changed
+     */
+    private getSelectFilterKey(): string {
+        const {types, categories} = this.getTypeParams();
+        return JSON.stringify([types, categories, this.params['filter[Eventlogs.model][]']]);
+    }
+
+    // ITC-3897: Callback of the type filter. The X of the multi select sets null.
+    public onTypeFilterChange(selected: string[] | null): void {
+        this.selectedTypes = selected ?? [];
+        this.selectFilterChange$.next();
+    }
+
+    // ITC-3897: Callback of the object type filter. The X of the multi select sets null.
+    public onObjectTypeFilterChange(selected: string[] | null): void {
+        this.params['filter[Eventlogs.model][]'] = selected ?? [];
+        this.selectFilterChange$.next();
+    }
+
     public resetFilter() {
         this.params = getDefaultEventlogsIndexParams();
 
         this.from = formatDate(this.params['filter[from]'], 'yyyy-MM-ddTHH:mm', 'en-US');
         this.to = formatDate(this.params['filter[to]'], 'yyyy-MM-ddTHH:mm', 'en-US');
 
-        this.tmpFilter = {
-            Types: {
-                login: false,
-                user_delete: false,
-                user_password_change: false
-            }
-        }
+        this.selectedTypes = [];
         this.loadEventlogs();
     }
 
@@ -286,9 +369,11 @@ export class EventlogsIndexComponent implements OnInit, OnDestroy, IndexPage {
             'page': this.params.page,
             'direction': this.params.direction,
             'types[]': this.params['types[]'],
-            'filter[Eventlogs.type][]': this.params['filter[Eventlogs.type][]'],
+            'categories[]': this.params['categories[]'],
             'filter[name]': this.params['filter[name]'],
+            'filter[user_name]': this.params['filter[user_name]'],
             'filter[user_email]': this.params['filter[user_email]'],
+            'filter[Eventlogs.model][]': this.params['filter[Eventlogs.model][]'],
             'filter[from]': formatDate(new Date(this.from), 'dd.MM.y HH:mm', 'en-US'),
             'filter[to]': formatDate(new Date(this.to), 'dd.MM.y HH:mm', 'en-US')
         };

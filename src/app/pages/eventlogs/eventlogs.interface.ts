@@ -8,6 +8,9 @@ export interface EventlogsIndex extends PaginateOrScroll {
     logTypes: string[]
     typeTranslations: TypeTranslations
     typeIconClasses: TypeIconClasses
+    typeCategories: Record<string, string>        // ITC-3897: type => category
+    categoryTranslations: Record<string, string>  // ITC-3897: category => label, in display order
+    objectTypes: Record<string, string>           // ITC-3897: Eventlogs.model => label
     _csrfToken: string
     scroll: Scroll
 }
@@ -18,12 +21,16 @@ export interface EventlogsIndexParams {
     sort: string,
     page: number,
     direction: 'asc' | 'desc' | '', // asc or desc
+    // ITC-3897: Selected event types. A completely selected category is sent as categories[] to keep the URL short.
+    // Both empty = all event types.
     'types[]': string[],
-    'filter[name]': string,
+    'categories[]': string[],
+    'filter[name]': string,                // Object (host, "host/service", host group, container, user, ...)
+    'filter[user_name]': string,           // User who triggered the event
     'filter[user_email]': string,
+    'filter[Eventlogs.model][]': string[], // Object types
     'filter[from]': Date | string,
     'filter[to]': Date | string,
-    'filter[Eventlogs.type][]': string[],
 }
 
 export function getDefaultEventlogsIndexParams(): EventlogsIndexParams {
@@ -35,9 +42,11 @@ export function getDefaultEventlogsIndexParams(): EventlogsIndexParams {
         page: 1,
         direction: 'desc',
         'types[]': [],
+        'categories[]': [],
         'filter[name]': '',
+        'filter[user_name]': '',
         'filter[user_email]': '',
-        'filter[Eventlogs.type][]': [],
+        'filter[Eventlogs.model][]': [],
         'filter[from]': new Date(now.getTime() - (3600 * 24 * 30 * 4 * 1000)),
         'filter[to]': new Date(now.getTime() + (3600 * 24 * 5 * 1000)),
     }

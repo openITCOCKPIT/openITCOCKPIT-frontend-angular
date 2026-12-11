@@ -40,7 +40,8 @@ appendPreviouslySelected is provided by our custom patched multi select componen
     <ng-template let-item pTemplate="item">
         <div [innerHTML]="item | highlightSearch : this.searchText:this.optionLabel"></div>
     </ng-template>
-    <ng-template let-group pTemplate="group" class="py-0">
+    <!-- optimus-ui only renders the group template as template reference (#group), not as pTemplate="group" -->
+    <ng-template let-group #group>
         <div class="border-bottom border-primary border-opacity-25 py-1 cursor-pointer small"
              (click)="onClickSetSelected(group)">
             {{ group.label }}
