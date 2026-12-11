@@ -56,12 +56,12 @@ export class PermissionsService {
      * `@if (PermissionsService.hasPermissionObservable(['hosts', 'browser']) | async)`.
      * Angular calls such expressions on *every* change detection run. Without this cache a new
      * Observable instance gets created on each run, the async pipe detects a new reference
-     * (`obj !== this._obj`), unsubscribes and subscribes again. Because the source is a
-     * BehaviorSubject the new subscription emits synchronously, which calls
-     * `ChangeDetectorRef.markForCheck()` again -> the application marks itself dirty during
-     * change detection and runs up to MAXIMUM_REFRESH_RERUNS (10) full passes per tick.
-     * Inside of `@for` loops this happens once per row and per permission check, which brings
-     * the browser to its knees on pages with a few hundred rows.
+     * (`obj !== this._obj`), throws away the old subscription and subscribes to the new Observable
+     * (which builds the whole filter/map/take chain again).
+     * Inside of `@for` loops this happens once per row and per permission check on every change
+     * detection run, e.g. 150 rows with 10 permission checks = 1500 resubscriptions per run.
+     * This makes pages with many rows (hosts/services index) very slow, for example while typing
+     * into an input field.
      *
      * Returning the same Observable instance for the same permission makes the async pipe a no-op
      * after the first subscription.
