@@ -103,7 +103,10 @@ export class EventlogsIndexComponent implements OnInit, OnDestroy, IndexPage {
     private objectLinkPermissions = {
         hostBrowser: false,
         serviceBrowser: false,
-        userEdit: false
+        userEdit: false,
+        hostgroupExtended: false,
+        containerDetails: false,
+        satelliteEdit: false
     };
 
     // ITC-3897: User timezone for timestamps in the event data
@@ -136,9 +139,12 @@ export class EventlogsIndexComponent implements OnInit, OnDestroy, IndexPage {
         this.subscriptions.add(combineLatest([
             this.PermissionsService.hasPermissionObservable(['hosts', 'browser']),
             this.PermissionsService.hasPermissionObservable(['services', 'browser']),
-            this.PermissionsService.hasPermissionObservable(['users', 'edit'])
-        ]).subscribe(([hostBrowser, serviceBrowser, userEdit]) => {
-            this.objectLinkPermissions = {hostBrowser, serviceBrowser, userEdit};
+            this.PermissionsService.hasPermissionObservable(['users', 'edit']),
+            this.PermissionsService.hasPermissionObservable(['hostgroups', 'extended']),
+            this.PermissionsService.hasPermissionObservable(['containers', 'showDetails']),
+            this.PermissionsService.hasPermissionObservable(['distributemodule', 'satellites', 'edit'])
+        ]).subscribe(([hostBrowser, serviceBrowser, userEdit, hostgroupExtended, containerDetails, satelliteEdit]) => {
+            this.objectLinkPermissions = {hostBrowser, serviceBrowser, userEdit, hostgroupExtended, containerDetails, satelliteEdit};
             this.cdr.markForCheck();
         }));
 
@@ -200,6 +206,13 @@ export class EventlogsIndexComponent implements OnInit, OnDestroy, IndexPage {
                 return this.objectLinkPermissions.serviceBrowser ? ['/', 'services', 'browser', event.object_id] : null;
             case 'User':
                 return this.objectLinkPermissions.userEdit && event.allow_edit ? ['/', 'users', 'edit', event.object_id] : null;
+            case 'Hostgroup':
+                return this.objectLinkPermissions.hostgroupExtended ? ['/', 'hostgroups', 'extended', event.object_id] : null;
+            case 'Container':
+                return this.objectLinkPermissions.containerDetails ? ['/', 'containers', 'showDetails', event.object_id] : null;
+            case 'Satellite':
+                // The satellite edit page needs write permissions to the container of the satellite
+                return this.objectLinkPermissions.satelliteEdit && event.allow_edit ? ['/', 'distribute_module', 'satellites', 'edit', event.object_id] : null;
             default:
                 return null;
         }

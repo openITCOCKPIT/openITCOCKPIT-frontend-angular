@@ -2,7 +2,14 @@ import { ChangeDetectionStrategy, Component, computed, input } from '@angular/co
 import { TranslocoDirective } from '@jsverse/transloco';
 import { Eventlog } from '../eventlogs.interface';
 import { parseEventlogData } from '../eventlog-data.schemas';
-import { DOWNTIME_TYPE_LABELS, formatEventlogTimestamp, HOST_STATES, SERVICE_STATES } from './eventlog-data.format';
+import {
+    DOWNTIME_TYPE_LABELS,
+    formatEventlogTimestamp,
+    formatRecurringDowntimeTime,
+    HOST_STATES,
+    SERVICE_STATES,
+    WEEKDAY_LABELS
+} from './eventlog-data.format';
 
 /**
  * ITC-3897
@@ -23,6 +30,7 @@ export class EventlogDataSummaryComponent {
     public readonly parsed = computed(() => parseEventlogData(this.event().type, this.event().data));
 
     public readonly downtimeTypeLabels = DOWNTIME_TYPE_LABELS;
+    public readonly weekdayLabels = WEEKDAY_LABELS;
     public readonly hostStates = HOST_STATES;
     public readonly serviceStates = SERVICE_STATES;
 
@@ -36,7 +44,11 @@ export class EventlogDataSummaryComponent {
             case 'service_downtime':
             case 'host_downtime_delete':
             case 'service_downtime_delete':
-                // Time range is always shown
+            case 'hostgroup_downtime':
+            case 'container_downtime':
+            case 'satellite_downtime':
+            case 'recurring_downtime':
+                // Time range or schedule is always shown
                 return true;
             case 'host_ack':
                 return p.data.host_state === 0 || p.data.include_services || p.data.sticky || p.data.notify || !!p.data.comment;
@@ -81,6 +93,13 @@ export class EventlogDataSummaryComponent {
      */
     public isEnableEvent(): boolean {
         return this.event().type.endsWith('_enable');
+    }
+
+    /**
+     * Start time of a recurring downtime in the user timezone
+     */
+    public formatRecurringTime(fromTime: string, serverTimezone: string): string {
+        return formatRecurringDowntimeTime(fromTime, serverTimezone, this.timezone());
     }
 
     public formatTimestamp(timestamp: number): string {

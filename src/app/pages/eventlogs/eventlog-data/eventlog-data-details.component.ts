@@ -10,7 +10,9 @@ import {
     SERVICE_STATES,
     formatEventlogDuration,
     formatEventlogGenericValue,
-    formatEventlogTimestamp
+    formatEventlogTimestamp,
+    formatRecurringDowntimeTime,
+    WEEKDAY_LABELS
 } from './eventlog-data.format';
 
 /**
@@ -34,9 +36,17 @@ export class EventlogDataDetailsComponent {
     public readonly parsed = computed(() => parseEventlogData(this.event().type, this.event().data));
 
     public readonly downtimeTypeLabels = DOWNTIME_TYPE_LABELS;
+    public readonly weekdayLabels = WEEKDAY_LABELS;
     public readonly hostStates = HOST_STATES;
     public readonly includeServicesCommands = INCLUDE_SERVICES_COMMANDS;
     public readonly serviceStates = SERVICE_STATES;
+
+    /**
+     * Start time of a recurring downtime in the user timezone
+     */
+    public formatRecurringTime(fromTime: string, serverTimezone: string): string {
+        return formatRecurringDowntimeTime(fromTime, serverTimezone, this.timezone());
+    }
 
     public formatTimestamp(timestamp: number): string {
         return formatEventlogTimestamp(timestamp, this.timezone());

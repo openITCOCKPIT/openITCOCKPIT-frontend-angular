@@ -53,6 +53,130 @@
                 <dt class="col-5 col-xl-4">{{ t('Satellite') }}</dt>
                 <dd class="col-7 col-xl-8 word-break">{{ p.data.satellite_id }}</dd>
             }
+        } @else if (p.shape === 'hostgroup_downtime' || p.shape === 'container_downtime' || p.shape === 'satellite_downtime') {
+            <dt class="col-5 col-xl-4">{{ t('Command') }}</dt>
+            <dd class="col-7 col-xl-8 word-break">
+                <code>{{ p.data.command }}</code>
+                @if (p.data.include_services && includeServicesCommands[p.data.command]) {
+                    <br><code>{{ includeServicesCommands[p.data.command] }}</code>
+                }
+                ({{ t('per host') }})
+            </dd>
+
+            <dt class="col-5 col-xl-4">{{ t('Downtime type') }}</dt>
+            <dd class="col-7 col-xl-8 word-break">{{ t(downtimeTypeLabels[p.data.downtimetype]) }}</dd>
+
+            <dt class="col-5 col-xl-4">{{ t('Start') }}</dt>
+            <dd class="col-7 col-xl-8 word-break">{{ formatTimestamp(p.data.start) }}</dd>
+
+            <dt class="col-5 col-xl-4">{{ t('End') }}</dt>
+            <dd class="col-7 col-xl-8 word-break">{{ formatTimestamp(p.data.end) }}</dd>
+
+            <dt class="col-5 col-xl-4">{{ t('Duration') }}</dt>
+            <dd class="col-7 col-xl-8 word-break">{{ formatDuration(p.data.end - p.data.start) }}</dd>
+
+            <dt class="col-5 col-xl-4">{{ t('Comment') }}</dt>
+            <dd class="col-7 col-xl-8 word-break">{{ p.data.comment }}</dd>
+
+            @if (showAuthorInput(p.data.author_input)) {
+                <dt class="col-5 col-xl-4">{{ t('Author (input)') }}</dt>
+                <dd class="col-7 col-xl-8 word-break">{{ p.data.author_input }}</dd>
+            }
+
+            @if (p.data.source) {
+                <dt class="col-5 col-xl-4">{{ t('Source') }}</dt>
+                <dd class="col-7 col-xl-8 word-break">{{ p.data.source }}</dd>
+            }
+
+            <!-- Same order as host downtimes, the object specific fields follow at the end -->
+            <dt class="col-5 col-xl-4">{{ t('Number of hosts') }}</dt>
+            <dd class="col-7 col-xl-8 word-break">{{ p.data.host_count }}</dd>
+
+            @if (p.shape === 'container_downtime') {
+                <dt class="col-5 col-xl-4">{{ t('Recursive') }}</dt>
+                <dd class="col-7 col-xl-8 word-break">{{ p.data.is_recursive ? t('Yes') : t('No') }}</dd>
+            }
+
+            @if (p.shape === 'hostgroup_downtime') {
+                <dt class="col-5 col-xl-4">{{ t('Host group UUID') }}</dt>
+                <dd class="col-7 col-xl-8 word-break"><code>{{ p.data.hostgroup_uuid }}</code></dd>
+            }
+        } @else if (p.shape === 'recurring_downtime') {
+            @if (p.data.weekdays.length > 0) {
+                <dt class="col-5 col-xl-4">{{ t('Weekdays') }}</dt>
+                <dd class="col-7 col-xl-8 word-break">
+                    @for (weekday of p.data.weekdays; track weekday; let last = $last) {
+                        {{ t(weekdayLabels[weekday]) }}{{ last ? '' : ', ' }}
+                    }
+                </dd>
+            }
+
+            @if (p.data.day_of_month) {
+                <dt class="col-5 col-xl-4">{{ t('Days of month') }}</dt>
+                <dd class="col-7 col-xl-8 word-break">{{ p.data.day_of_month }}</dd>
+            }
+
+            <dt class="col-5 col-xl-4">{{ t('Start time') }}</dt>
+            <dd class="col-7 col-xl-8 word-break">
+                {{ formatRecurringTime(p.data.from_time, p.data.timezone) }}
+                @if (formatRecurringTime(p.data.from_time, p.data.timezone) !== p.data.from_time) {
+                    <span class="text-muted">({{ p.data.from_time }} {{ p.data.timezone }})</span>
+                }
+            </dd>
+
+            <dt class="col-5 col-xl-4">{{ t('Duration') }}</dt>
+            <dd class="col-7 col-xl-8 word-break">{{ formatDuration(p.data.duration * 60) }}</dd>
+
+            @if (p.data.downtimetype !== undefined) {
+                <dt class="col-5 col-xl-4">{{ t('Downtime type') }}</dt>
+                <dd class="col-7 col-xl-8 word-break">{{ t(downtimeTypeLabels[p.data.downtimetype]) }}</dd>
+            }
+
+            @if (p.data.is_recursive !== undefined) {
+                <dt class="col-5 col-xl-4">{{ t('Recursive') }}</dt>
+                <dd class="col-7 col-xl-8 word-break">{{ p.data.is_recursive ? t('Yes') : t('No') }}</dd>
+            }
+
+            <dt class="col-5 col-xl-4">{{ t('Comment') }}</dt>
+            <dd class="col-7 col-xl-8 word-break">{{ p.data.comment }}</dd>
+
+            @if (p.data.downtime_author !== undefined) {
+                <dt class="col-5 col-xl-4">{{ t('Author') }}</dt>
+                <dd class="col-7 col-xl-8 word-break">{{ p.data.downtime_author }}</dd>
+            } @else if (showAuthorInput(p.data.author_input)) {
+                <dt class="col-5 col-xl-4">{{ t('Author (input)') }}</dt>
+                <dd class="col-7 col-xl-8 word-break">{{ p.data.author_input }}</dd>
+            }
+
+            @if (p.data.source) {
+                <dt class="col-5 col-xl-4">{{ t('Source') }}</dt>
+                <dd class="col-7 col-xl-8 word-break">{{ p.data.source }}</dd>
+            }
+
+            @if (p.data.systemdowntime_id) {
+                <dt class="col-5 col-xl-4">{{ t('Recurring downtime') }} ID</dt>
+                <dd class="col-7 col-xl-8 word-break">{{ p.data.systemdowntime_id }}</dd>
+            }
+
+            @if (p.data.host_uuid) {
+                <dt class="col-5 col-xl-4">{{ t('Host UUID') }}</dt>
+                <dd class="col-7 col-xl-8 word-break"><code>{{ p.data.host_uuid }}</code></dd>
+            }
+
+            @if (p.data.service_uuid) {
+                <dt class="col-5 col-xl-4">{{ t('Service UUID') }}</dt>
+                <dd class="col-7 col-xl-8 word-break"><code>{{ p.data.service_uuid }}</code></dd>
+            }
+
+            @if (p.data.hostgroup_uuid) {
+                <dt class="col-5 col-xl-4">{{ t('Host group UUID') }}</dt>
+                <dd class="col-7 col-xl-8 word-break"><code>{{ p.data.hostgroup_uuid }}</code></dd>
+            }
+
+            @if (p.data.satellite_id) {
+                <dt class="col-5 col-xl-4">{{ t('Satellite') }}</dt>
+                <dd class="col-7 col-xl-8 word-break">{{ p.data.satellite_id }}</dd>
+            }
         } @else if (p.shape === 'host_downtime' || p.shape === 'service_downtime') {
             <dt class="col-5 col-xl-4">{{ t('Command') }}</dt>
             <dd class="col-7 col-xl-8 word-break">
