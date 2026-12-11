@@ -34,6 +34,7 @@ import { NotyService } from '../../../../../layouts/coreui/noty.service';
 import { GrafanaTimepickerChange } from '../../../components/grafana-timepicker/grafana-timepicker.interface';
 import { GrafanaUserdashboardsService } from '../grafana-userdashboards.service';
 import { HistoryService } from '../../../../../history.service';
+import { GrafanaTooltip } from '../../../grafana-tooltip.enum';
 
 @Component({
     selector: 'oitc-grafana-userdashboards-edit',
@@ -84,6 +85,12 @@ export class GrafanaUserdashboardsEditComponent implements OnInit, OnDestroy {
     private readonly router: Router = inject(Router);
     private readonly route: ActivatedRoute = inject(ActivatedRoute);
     private cdr = inject(ChangeDetectorRef);
+
+    public tooltipOptions: SelectKeyValue[] = [
+        {key: GrafanaTooltip.DEFAULT, value: this.TranslocoService.translate('Default')},
+        {key: GrafanaTooltip.SHARED_CROSSHAIR, value: this.TranslocoService.translate('Shared crosshair')},
+        {key: GrafanaTooltip.SHARED_TOOLTIP, value: this.TranslocoService.translate('Shared tooltip')}
+    ];
 
     public ngOnInit() {
         this.route.queryParams.subscribe(params => {

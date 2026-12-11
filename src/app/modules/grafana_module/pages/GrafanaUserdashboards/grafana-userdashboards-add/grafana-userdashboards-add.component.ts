@@ -34,6 +34,7 @@ import { GrafanaTimepickerComponent } from '../../../components/grafana-timepick
 import { SelectKeyValue } from '../../../../../layouts/primeng/select.interface';
 import { OitcAlertComponent } from '../../../../../components/alert/alert.component';
 import { GrafanaTimepickerChange } from '../../../components/grafana-timepicker/grafana-timepicker.interface';
+import { GrafanaTooltip } from '../../../grafana-tooltip.enum';
 
 @Component({
     selector: 'oitc-grafana-userdashboards-add',
@@ -85,6 +86,12 @@ export class GrafanaUserdashboardsAddComponent implements OnInit, OnDestroy {
     private readonly router = inject(Router);
     private cdr = inject(ChangeDetectorRef);
 
+    public tooltipOptions: SelectKeyValue[] = [
+        {key: GrafanaTooltip.DEFAULT, value: this.TranslocoService.translate('Default')},
+        {key: GrafanaTooltip.SHARED_CROSSHAIR, value: this.TranslocoService.translate('Shared crosshair')},
+        {key: GrafanaTooltip.SHARED_TOOLTIP, value: this.TranslocoService.translate('Shared tooltip')}
+    ];
+
     public ngOnInit(): void {
         this.loadContainers();
     }
@@ -99,7 +106,8 @@ export class GrafanaUserdashboardsAddComponent implements OnInit, OnDestroy {
                 name: '',
                 container_id: 0,
                 range: 'now-3h',
-                refresh: '1m'
+                refresh: '1m',
+                tooltip: GrafanaTooltip.DEFAULT
             }
         };
     }
