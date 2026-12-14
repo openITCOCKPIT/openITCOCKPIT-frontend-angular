@@ -114,11 +114,10 @@
                                     id="objectTypes"
                                     optionValue="key"
                                     optionLabel="value"
-                                    [ngModel]="params['filter[Eventlogs.model][]']"
-                                    (ngModelChange)="onObjectTypeFilterChange($event)"
+                                    [(ngModel)]="params['filter[Eventlogs.model][]']"
+                                    (onChange)="onFilterChange($event)"
                                     [options]="objectTypeOptions"
                                     [debounce]="true"
-                                    [showClear]="false"
                                     [placeholder]="t('All object types')"
                                     class="flex-1">
                                 </oitc-multi-select>
@@ -157,7 +156,7 @@
                             </c-input-group>
                         </c-col>
                         <c-col md="6" class="mb-2">
-                            <!-- ITC-3897: Event types grouped by category, a click on a category selects all its types -->
+                            <!-- ITC-3897: Event types grouped by category -->
                             <c-input-group class="flex-nowrap">
                                 <span cInputGroupText>
                                     {{ t('Event types') }}
@@ -167,12 +166,11 @@
                                     id="eventTypes"
                                     optionValue="value"
                                     optionLabel="label"
-                                    [ngModel]="selectedTypes"
-                                    (ngModelChange)="onTypeFilterChange($event)"
+                                    [(ngModel)]="selectedTypes"
+                                    (onChange)="onFilterChange($event)"
                                     [options]="typeOptions"
                                     [debounce]="true"
                                     [group]="true"
-                                    [showClear]="false"
                                     [placeholder]="t('All event types')"
                                     class="flex-1">
                                 </oitc-multi-select-optgroup>

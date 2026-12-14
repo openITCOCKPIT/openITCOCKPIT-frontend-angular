@@ -1,7 +1,6 @@
 import { z } from 'zod';
 
 /**
- * ITC-3897
  * zod schemas for the `data` field of an event log entry.
  * One schema per data shape, several event types can share the same shape.
  * If `data` does not match its schema (old entries, unknown types), the generic fallback is used.

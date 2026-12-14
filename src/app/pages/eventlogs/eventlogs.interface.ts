@@ -21,10 +21,8 @@ export interface EventlogsIndexParams {
     sort: string,
     page: number,
     direction: 'asc' | 'desc' | '', // asc or desc
-    // ITC-3897: Selected event types. A completely selected category is sent as categories[] to keep the URL short.
-    // Both empty = all event types.
+    // ITC-3897: Selected event types. Empty = all event types.
     'types[]': string[],
-    'categories[]': string[],
     'filter[name]': string,                // Object (host, "host/service", host group, container, user, ...)
     'filter[user_name]': string,           // User who triggered the event
     'filter[user_email]': string,
@@ -42,7 +40,6 @@ export function getDefaultEventlogsIndexParams(): EventlogsIndexParams {
         page: 1,
         direction: 'desc',
         'types[]': [],
-        'categories[]': [],
         'filter[name]': '',
         'filter[user_name]': '',
         'filter[user_email]': '',
