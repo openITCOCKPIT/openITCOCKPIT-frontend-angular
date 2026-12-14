@@ -26,8 +26,10 @@
                     {{ recipient.name || recipient.email }}
                 }
                 @if (recipient.is_visible && recipient.name) {
-                    <small class="text-muted ms-1">&lt;<ng-container
-                        *ngTemplateOutlet="email; context: {$implicit: recipient}"></ng-container>&gt;</small>
+                    <!-- inline-block: the email address is wrapped as a whole into the next line, if there is not enough space -->
+                    <small class="text-muted d-inline-block ms-1">
+                        <ng-container *ngTemplateOutlet="email; context: {$implicit: recipient}"></ng-container>
+                    </small>
                 }
             </li>
         }
