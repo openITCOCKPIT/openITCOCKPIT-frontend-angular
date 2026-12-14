@@ -36,7 +36,7 @@ import { XsButtonDirective } from '../../../layouts/coreui/xsbutton-directive/xs
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { combineLatest, debounceTime, Subject, Subscription } from 'rxjs';
 import { PaginatorChangeEvent } from '../../../layouts/coreui/paginator/paginator.interface';
-import { Eventlog, EventlogsIndex, EventlogsIndexParams, getDefaultEventlogsIndexParams } from '../eventlogs.interface';
+import { EventlogsIndex, EventlogsIndexParams, getDefaultEventlogsIndexParams } from '../eventlogs.interface';
 import { PermissionsService } from '../../../permissions/permissions.service';
 import { EventlogsService } from '../eventlogs.service';
 import { HttpParams } from '@angular/common/http';
@@ -47,7 +47,6 @@ import { TimezoneService } from '../../../services/timezone.service';
 import { MultiSelectOptgroupComponent } from '../../../layouts/primeng/multi-select/multi-select-optgroup/multi-select-optgroup.component';
 import { SelectItemOptionGroup, SelectKeyValueString } from '../../../layouts/primeng/select.interface';
 import { MultiSelectComponent } from '../../../layouts/primeng/multi-select/multi-select/multi-select.component';
-
 
 @Component({
     selector: 'oitc-eventlogs-index',
@@ -98,8 +97,8 @@ export class EventlogsIndexComponent implements OnInit, OnDestroy, IndexPage {
     private TimezoneService: TimezoneService = inject(TimezoneService);
     private PermissionsService: PermissionsService = inject(PermissionsService);
 
-    // ITC-3897: ACL permissions for the links of the object name
-    private objectLinkPermissions = {
+    // ACL permissions for the links of the object name
+    protected objectLinkPermissions = {
         hostBrowser: false,
         serviceBrowser: false,
         userEdit: false,
@@ -108,10 +107,10 @@ export class EventlogsIndexComponent implements OnInit, OnDestroy, IndexPage {
         satelliteEdit: false
     };
 
-    // ITC-3897: User timezone for timestamps in the event data
+    // User timezone for timestamps in the event data
     public userTimezone?: string;
 
-    // ITC-3897: Ids of the events with an expanded detail row
+    // Ids of the events with an expanded detail row
     public expandedEvents: Set<number> = new Set<number>();
 
     public readonly route = inject(ActivatedRoute);
@@ -126,10 +125,10 @@ export class EventlogsIndexComponent implements OnInit, OnDestroy, IndexPage {
     // ITC-3897: Type filter, grouped by category. No type selected = all event types.
     public selectedTypes: string[] = [];
     public typeOptions: SelectItemOptionGroup[] = [];
-    private typeCategories: Record<string, string> = {};
-    // ITC-3897: Options of the filter "Object type"
+    private typeCategories: Record<string, string> = {}; // categories are the groups of event-types: Users, Downtimes, Acknowledgements...
+    // Options of the filter "Object type"
     public objectTypeOptions: SelectKeyValueString[] = [];
-    // ITC-3897: Both multi selects emit on every click (and null when cleared via the X), so reload debounced
+    // Both multi selects emit on every click (and null when cleared via the X), so reload debounced
     private readonly selectFilterChange$ = new Subject<void>();
     private lastSelectFilterKey: string = '';
     // ITC-3897: Request of the last loadEventlogs(), cancelled by the next one so an older response never overwrites a newer one
@@ -164,8 +163,6 @@ export class EventlogsIndexComponent implements OnInit, OnDestroy, IndexPage {
         }));
 
         this.subscriptions.add(this.route.queryParams.subscribe(params => {
-            // Here, params is an object containing the current query parameters.
-            // You can do something with these parameters here.
             this.loadEventlogs();
         }));
     }
@@ -199,35 +196,6 @@ export class EventlogsIndexComponent implements OnInit, OnDestroy, IndexPage {
                 }
                 this.cdr.markForCheck();
             });
-    }
-
-    /**
-     * ITC-3897
-     * Link to the object of the event, or null if the object does not exist (anymore)
-     * or the user has no permission to open it.
-     */
-    public getObjectLink(event: Eventlog): (string | number)[] | null {
-        if (!event.recordExists) {
-            return null;
-        }
-
-        switch (event.model) {
-            case 'Host':
-                return this.objectLinkPermissions.hostBrowser ? ['/', 'hosts', 'browser', event.object_id] : null;
-            case 'Service':
-                return this.objectLinkPermissions.serviceBrowser ? ['/', 'services', 'browser', event.object_id] : null;
-            case 'User':
-                return this.objectLinkPermissions.userEdit && event.allow_edit ? ['/', 'users', 'edit', event.object_id] : null;
-            case 'Hostgroup':
-                return this.objectLinkPermissions.hostgroupExtended ? ['/', 'hostgroups', 'extended', event.object_id] : null;
-            case 'Container':
-                return this.objectLinkPermissions.containerDetails ? ['/', 'containers', 'showDetails', event.object_id] : null;
-            case 'Satellite':
-                // The satellite edit page needs write permissions to the container of the satellite
-                return this.objectLinkPermissions.satelliteEdit && event.allow_edit ? ['/', 'distribute_module', 'satellites', 'edit', event.object_id] : null;
-            default:
-                return null;
-        }
     }
 
     public toggleEventDetails(id: number): void {
@@ -340,7 +308,6 @@ export class EventlogsIndexComponent implements OnInit, OnDestroy, IndexPage {
         this.params.scroll = change.scroll;
         this.loadEventlogs();
     }
-
 
     // Callback when a filter has changed
     public onFilterChange(event: Event) {

@@ -55,7 +55,6 @@
                     </c-col>
                 </c-row>
                 <form cForm>
-                    <!-- ITC-3897: Who (user, e-mail), what (object, object type), when, which event types -->
                     <c-row>
                         <c-col md="6" class="mb-2">
                             <c-input-group>
@@ -227,13 +226,58 @@
                                 </td>
                                 <td>{{ eventlogs.typeTranslations[event.type] }}</td>
                                 <td class="word-break">
-                                    @let objectLink = getObjectLink(event);
-                                    @if (objectLink) {
-                                        <a [routerLink]="objectLink">{{ event.name }}</a>
-                                    } @else if (event.recordExists) {
-                                        <span>{{ event.name }}</span>
-                                    } @else {
+                                    <!-- Link to the object if it still exists and the user is allowed to open it -->
+                                    @if (!event.recordExists) {
                                         <span><s>{{ event.name }}</s></span>
+                                    } @else {
+                                        @switch (event.model) {
+                                            @case ('Host') {
+                                                @if (objectLinkPermissions.hostBrowser) {
+                                                    <a [routerLink]="['/', 'hosts', 'browser', event.object_id]">{{ event.name }}</a>
+                                                } @else {
+                                                    <span>{{ event.name }}</span>
+                                                }
+                                            }
+                                            @case ('Service') {
+                                                @if (objectLinkPermissions.serviceBrowser) {
+                                                    <a [routerLink]="['/', 'services', 'browser', event.object_id]">{{ event.name }}</a>
+                                                } @else {
+                                                    <span>{{ event.name }}</span>
+                                                }
+                                            }
+                                            @case ('User') {
+                                                @if (objectLinkPermissions.userEdit && event.allow_edit) {
+                                                    <a [routerLink]="['/', 'users', 'edit', event.object_id]">{{ event.name }}</a>
+                                                } @else {
+                                                    <span>{{ event.name }}</span>
+                                                }
+                                            }
+                                            @case ('Hostgroup') {
+                                                @if (objectLinkPermissions.hostgroupExtended) {
+                                                    <a [routerLink]="['/', 'hostgroups', 'extended', event.object_id]">{{ event.name }}</a>
+                                                } @else {
+                                                    <span>{{ event.name }}</span>
+                                                }
+                                            }
+                                            @case ('Container') {
+                                                @if (objectLinkPermissions.containerDetails) {
+                                                    <a [routerLink]="['/', 'containers', 'showDetails', event.object_id]">{{ event.name }}</a>
+                                                } @else {
+                                                    <span>{{ event.name }}</span>
+                                                }
+                                            }
+                                            @case ('Satellite') {
+                                                <!-- The satellite edit page needs write permissions to the container of the satellite -->
+                                                @if (objectLinkPermissions.satelliteEdit && event.allow_edit) {
+                                                    <a [routerLink]="['/', 'distribute_module', 'satellites', 'edit', event.object_id]">{{ event.name }}</a>
+                                                } @else {
+                                                    <span>{{ event.name }}</span>
+                                                }
+                                            }
+                                            @default {
+                                                <span>{{ event.name }}</span>
+                                            }
+                                        }
                                     }
                                 </td>
                                 <td class="word-break">
