@@ -129,7 +129,7 @@ export class DesignsEditComponent implements OnInit, OnDestroy {
 
     public errors: GenericValidationError | null = null;
     private cdr = inject(ChangeDetectorRef);
-    protected post!: Design;
+    protected post?: Design;
     protected manipulations!: Manipulations;
     private showExportButton: boolean = true;
     protected maxUploadLimit: MaxUploadLimit | null = null;
@@ -170,6 +170,9 @@ export class DesignsEditComponent implements OnInit, OnDestroy {
     }
 
     protected setManipulatorValue(name: string, value: string): void {
+        if (!this.post) {
+            return;
+        }
         this.post[name] = value;
     }
 
@@ -433,6 +436,9 @@ export class DesignsEditComponent implements OnInit, OnDestroy {
     }
 
     protected setMode(mode: string): void {
+        if (!this.post) {
+            return;
+        }
         this.post.mode = mode;
         this.cdr.markForCheck();
     }
@@ -495,6 +501,9 @@ export class DesignsEditComponent implements OnInit, OnDestroy {
     };
 
     public saveDesign() {
+        if (!this.post) {
+            return;
+        }
         this.subscriptions.add(this.DesignsService.saveDesign(this.post)
             .subscribe((result) => {
                 this.cdr.markForCheck();

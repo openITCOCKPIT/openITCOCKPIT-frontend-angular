@@ -184,6 +184,10 @@ export class StatuspagesIndexComponent implements OnInit, OnDestroy, IndexPage {
     }
 
     public resetFilter(): void {
+        this.is_public = false;
+        this.not_public = false;
+        this.params = getDefaultStatuspagesIndexParams();
+        this.load();
     }
 
     public onFilterChange(event: Event): void {

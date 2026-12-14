@@ -92,7 +92,7 @@ export class ServiceStatusComponent extends WizardsAbstractComponent {
         this.cdr.markForCheck();
         this.WizardService.executeServiceDiscovery(this.post).subscribe((data: any) => {
             this.post.services = [];
-            this.errors = {} as GenericValidationError;
+            this.errors = {};
 //            this.accordionClosed = true;
             this.cdr.markForCheck();
             // Error

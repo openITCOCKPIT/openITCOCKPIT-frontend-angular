@@ -113,7 +113,7 @@ export class ServicetemplatesEditComponent implements OnInit, OnDestroy {
     public commands: SelectKeyValue[] = [];
     public eventhandlerCommands: SelectKeyValue[] = [];
     public tagsForSelect: string[] = [];
-    public post!: ServicetemplatePost;
+    public post?: ServicetemplatePost;
     public typeDetails: HostOrServiceType | undefined;
 
     public timeperiods: SelectKeyValue[] = [];
@@ -177,11 +177,18 @@ export class ServicetemplatesEditComponent implements OnInit, OnDestroy {
     }
 
     private setDetailsForType() {
-        this.typeDetails = this.servicetemplateTypes.find(type => type.key === this.post.servicetemplatetype_id)?.value;
+        if (!this.post) {
+            return;
+        }
+        const post = this.post;
+        this.typeDetails = this.servicetemplateTypes.find(type => type.key === post.servicetemplatetype_id)?.value;
         this.cdr.markForCheck();
     };
 
     private loadElements() {
+        if (!this.post) {
+            return;
+        }
         const containerId = this.post.container_id;
 
         if (!containerId) {
@@ -202,8 +209,12 @@ export class ServicetemplatesEditComponent implements OnInit, OnDestroy {
     }
 
     private loadCommandArguments() {
-        const commandId = this.post.command_id;
-        const servicetemplateId = this.post.id;
+        if (!this.post) {
+            return;
+        }
+        const post = this.post;
+        const commandId = post.command_id;
+        const servicetemplateId = post.id;
 
 
         if (!commandId || !servicetemplateId) {
@@ -212,7 +223,7 @@ export class ServicetemplatesEditComponent implements OnInit, OnDestroy {
 
         this.subscriptions.add(this.ServicetemplatesService.loadCommandArguments(commandId, servicetemplateId)
             .subscribe((result) => {
-                this.post.servicetemplatecommandargumentvalues = result;
+                post.servicetemplatecommandargumentvalues = result;
                 this.cdr.markForCheck();
             })
         );
@@ -220,19 +231,23 @@ export class ServicetemplatesEditComponent implements OnInit, OnDestroy {
     }
 
     private loadEventHandlerCommandArguments() {
-        const eventHandlerCommandId = this.post.eventhandler_command_id;
-        const servicetemplateId = this.post.id;
+        if (!this.post) {
+            return;
+        }
+        const post = this.post;
+        const eventHandlerCommandId = post.eventhandler_command_id;
+        const servicetemplateId = post.id;
 
         if (!eventHandlerCommandId || !servicetemplateId) {
             //"None" selected
             this.cdr.markForCheck();
-            this.post.servicetemplateeventcommandargumentvalues = [];
+            post.servicetemplateeventcommandargumentvalues = [];
             return;
         }
 
         this.subscriptions.add(this.ServicetemplatesService.loadEventHandlerCommandArguments(eventHandlerCommandId, servicetemplateId)
             .subscribe((result) => {
-                this.post.servicetemplateeventcommandargumentvalues = result;
+                post.servicetemplateeventcommandargumentvalues = result;
                 this.cdr.markForCheck();
             })
         );
@@ -259,6 +274,9 @@ export class ServicetemplatesEditComponent implements OnInit, OnDestroy {
      * MACRO functions *
      *******************/
     public addMacro() {
+        if (!this.post) {
+            return;
+        }
         this.post.customvariables.push({
             name: '',
             objecttype_id: ObjectTypesEnum["SERVICETEMPLATE"],
@@ -269,11 +287,17 @@ export class ServicetemplatesEditComponent implements OnInit, OnDestroy {
     }
 
     protected deleteMacro = (index: number) => {
+        if (!this.post) {
+            return;
+        }
         this.post.customvariables.splice(index, 1);
         this.cdr.markForCheck();
     }
 
     public submit() {
+        if (!this.post) {
+            return;
+        }
         this.post.tags = this.tagsForSelect.join(',');
 
 

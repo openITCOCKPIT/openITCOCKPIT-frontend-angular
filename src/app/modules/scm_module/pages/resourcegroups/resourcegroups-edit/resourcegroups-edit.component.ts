@@ -37,7 +37,6 @@ import { HistoryService } from '../../../../../history.service';
 import { PermissionsService } from '../../../../../permissions/permissions.service';
 import { ResourcegroupsService } from '../resourcegroups.service';
 import { ResourcegroupsPost } from '../resourcegroups.interface';
-import { ContainersLoadContainersByStringParams } from '../../../../../pages/containers/containers.interface';
 import { SelectKeyValue } from '../../../../../layouts/primeng/select.interface';
 import { GenericIdResponse, GenericValidationError } from '../../../../../generic-responses';
 import { ROOT_CONTAINER } from '../../../../../pages/changelogs/object-types.enum';
@@ -105,7 +104,7 @@ export class ResourcegroupsEditComponent implements OnInit, OnDestroy {
     private readonly TimezoneService = inject(TimezoneService);
     private readonly notyService = inject(NotyService);
     private readonly HistoryService: HistoryService = inject(HistoryService);
-    public post!: ResourcegroupsPost;
+    public post?: ResourcegroupsPost;
     public createAnother: boolean = false;
     public PermissionsService: PermissionsService = inject(PermissionsService);
     private ResourcegroupsService = inject(ResourcegroupsService);
@@ -156,7 +155,7 @@ export class ResourcegroupsEditComponent implements OnInit, OnDestroy {
     }
 
     public loadContainers = (): void => {
-        this.subscriptions.add(this.ContainersService.loadContainersByString({} as ContainersLoadContainersByStringParams)
+        this.subscriptions.add(this.ContainersService.loadContainersByString({})
             .subscribe((result: SelectKeyValue[]) => {
                 this.containers = result;
                 this.cdr.markForCheck();
@@ -164,6 +163,9 @@ export class ResourcegroupsEditComponent implements OnInit, OnDestroy {
     }
 
     private loadUsers() {
+        if (!this.post) {
+            return;
+        }
         if (this.post.container.parent_id === null) {
             return;
         }
@@ -176,6 +178,9 @@ export class ResourcegroupsEditComponent implements OnInit, OnDestroy {
     }
 
     private loadMailinglists() {
+        if (!this.post) {
+            return;
+        }
         if (this.post.container.parent_id === null) {
             return;
         }
@@ -188,6 +193,9 @@ export class ResourcegroupsEditComponent implements OnInit, OnDestroy {
     }
 
     private loadTimeperiods() {
+        if (!this.post) {
+            return;
+        }
         if (this.post.container.parent_id === null) {
             return;
         }
@@ -242,6 +250,10 @@ export class ResourcegroupsEditComponent implements OnInit, OnDestroy {
     }
 
     public submit(submitType: ResourcegroupsSubmitType) {
+        if (!this.post) {
+            return;
+        }
+
         this.subscriptions.add(this.ResourcegroupsService.edit(this.post)
             .subscribe((result) => {
                 this.cdr.markForCheck();

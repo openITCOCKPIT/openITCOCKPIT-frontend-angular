@@ -94,7 +94,7 @@ import { NgSelectModule } from '@ng-select/ng-select';
 })
 export class ImportedHostsEditComponent implements OnInit, OnDestroy {
 
-    public post!: ImportedHostPost;
+    public post?: ImportedHostPost;
     public tagsForSelect: string[] = [];
     public errors: GenericValidationError | null = null;
 
@@ -176,6 +176,9 @@ export class ImportedHostsEditComponent implements OnInit, OnDestroy {
     }
 
     public submit() {
+        if (!this.post) {
+            return;
+        }
         this.post.tags = this.tagsForSelect.join(',');
         this.subscriptions.add(this.ImportedhostsService.saveImportedHostEdit(this.post)
             .subscribe((result) => {

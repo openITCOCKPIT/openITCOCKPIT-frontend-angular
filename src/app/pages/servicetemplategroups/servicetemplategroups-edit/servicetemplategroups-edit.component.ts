@@ -83,7 +83,7 @@ export class ServicetemplategroupsEditComponent implements OnInit, OnDestroy {
 
     protected servicetemplates: SelectKeyValue[] = [];
     protected containers: SelectKeyValue[] = [];
-    protected errors: GenericValidationError = {} as GenericValidationError;
+    protected errors: GenericValidationError | null = null;
     protected post: ServiceTemplateGroupssGetEditPostServicetemplategroup = {
         container: {
             containertype_id: 0,

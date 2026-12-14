@@ -30,6 +30,7 @@ import {
     AllocateToHostGetServicetemplatesForDeploy,
     AllocateToHostPost,
     LoadHostsByStringResponse,
+    getDefaultServicetemplategroupsIndexParams,
     LoadServicetemplategroupsByString,
     ServiceTemplateGroupsIndexParams
 } from '../servicetemplategroups.interface';
@@ -87,8 +88,8 @@ export class ServicetemplategroupsAllocateToHostComponent implements OnInit, OnD
     private readonly notyService: NotyService = inject(NotyService);
     private readonly cdr = inject(ChangeDetectorRef);
 
-    protected errors: GenericValidationError = {} as GenericValidationError;
-    protected params: ServiceTemplateGroupsIndexParams = {} as ServiceTemplateGroupsIndexParams;
+    protected errors: GenericValidationError | null = null;
+    protected params: ServiceTemplateGroupsIndexParams = getDefaultServicetemplategroupsIndexParams();
     protected selectedItems: DeleteAllItem[] = [];
     protected hideFilter: boolean = true;
     protected servicetemplategroups: SelectKeyValue[] = [];

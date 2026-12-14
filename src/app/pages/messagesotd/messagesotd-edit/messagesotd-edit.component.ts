@@ -46,7 +46,12 @@ import { EditableMessageOfTheDay } from '../messagesotd.interface';
 import { MessagesOfTheDayService } from '../messagesotd.service';
 import { HistoryService } from '../../../history.service';
 import { UsergroupsService } from '../../usergroups/usergroups.service';
-import { UsergroupIndex, UsergroupsIndexParams, UsergroupsIndexRoot } from '../../usergroups/usergroups.interface';
+import {
+    getdefaultUsergroupsIndexParams,
+    UsergroupIndex,
+    UsergroupsIndexParams,
+    UsergroupsIndexRoot
+} from '../../usergroups/usergroups.interface';
 import { FormLoaderComponent } from '../../../layouts/primeng/loading/form-loader/form-loader.component';
 import { TrueFalseDirective } from '../../../directives/true-false.directive';
 
@@ -134,7 +139,7 @@ export class MessagesotdEditComponent implements OnInit, OnDestroy {
         {key: 'warning', value: 'Warning'} as SelectKeyValueString,
         {key: 'danger', value: 'Danger'} as SelectKeyValueString
     ] as SelectKeyValueString[];
-    protected errors: GenericValidationError = {} as GenericValidationError;
+    protected errors: GenericValidationError | null = null;
     protected html: string = '';
     protected placeholder: string = '';
 
@@ -187,7 +192,7 @@ export class MessagesotdEditComponent implements OnInit, OnDestroy {
     }
 
     private loadUsergroups(): void {
-        this.subscriptions.add(this.UsergroupsService.getIndex({} as UsergroupsIndexParams)
+        this.subscriptions.add(this.UsergroupsService.getIndex(getdefaultUsergroupsIndexParams())
             .subscribe((result: UsergroupsIndexRoot): void => {
                 this.usergroups = [];
 

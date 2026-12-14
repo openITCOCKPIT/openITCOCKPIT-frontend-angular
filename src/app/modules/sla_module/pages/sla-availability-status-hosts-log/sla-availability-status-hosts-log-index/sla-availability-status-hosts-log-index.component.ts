@@ -108,7 +108,7 @@ export class SlaAvailabilityStatusHostsLogIndexComponent implements OnInit, OnDe
     private fromParam: number | null = null;
     private toParam: number | null = null;
 
-    public slaHostAndStatusLog: SlaAvailabilityStatusHostsLogIndexRoot = {} as SlaAvailabilityStatusHostsLogIndexRoot;
+    public slaHostAndStatusLog: SlaAvailabilityStatusHostsLogIndexRoot | null = null;
     public params: SlaAvailabilityStatusLogIndexParams = getDefaultSlaAvailabilityStatusHostsLogIndexParams(this.fromParam, this.toParam);
     public declineValues: number[] = [];
 
@@ -189,12 +189,18 @@ export class SlaAvailabilityStatusHostsLogIndexComponent implements OnInit, OnDe
     }
 
     private createDeclineValues() {
+        if (!this.slaHostAndStatusLog) {
+            return;
+        }
         for (let i = 0; i < this.slaHostAndStatusLog.slaHostStatusLog.length; i++) {
             this.declineValues[i] = this.getDeclineValue(i);
         }
     }
 
     private getDeclineValue(index: number): number {
+        if (!this.slaHostAndStatusLog) {
+            return 0;
+        }
         if (index < this.slaHostAndStatusLog.slaHostStatusLog.length - 1) {
             return this.slaHostAndStatusLog.slaHostStatusLog[index + 1].determined_availability_percent - this.slaHostAndStatusLog.slaHostStatusLog[index].determined_availability_percent;
         }

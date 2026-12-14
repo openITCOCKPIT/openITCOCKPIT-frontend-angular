@@ -119,7 +119,7 @@ export class StatuspagesEditComponent implements OnInit, OnDestroy {
     public hosts: SelectKeyValueExtended[] = [];
     public services: SelectKeyValueExtended[] = [];
     public servicegroups: SelectKeyValueExtended[] = [];
-    public post: StatuspagePostEdit = {} as StatuspagePostEdit;
+    public post: StatuspagePostEdit = this.getDefaultPost();
     public errors: GenericValidationError | null = null;
     public noItemsSelected: boolean = false;
 

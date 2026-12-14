@@ -77,7 +77,7 @@ export class RotationsAddComponent implements OnInit, OnDestroy {
 
     public readonly route = inject(ActivatedRoute);
     public errors: GenericValidationError | null = null;
-    public post: RotationPost = {} as RotationPost;
+    public post: RotationPost = this.getDefaultPost();
     protected containers: SelectKeyValue[] = [];
     protected maps: SelectKeyValue[] = [];
 

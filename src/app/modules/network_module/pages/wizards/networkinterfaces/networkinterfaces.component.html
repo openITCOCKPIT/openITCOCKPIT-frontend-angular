@@ -220,7 +220,7 @@
 
             <fieldset>
                 <legend class="fs-md fieldset-legend-border-bottom">
-                    <h4 [ngClass]="{'text-danger': errors.hasOwnProperty('interfaces') }">
+                    <h4 [ngClass]="{'text-danger': errors?.hasOwnProperty('interfaces') }">
                         {{ t('Network Interfaces') }}
                     </h4>
                     <span class="help-block italic text-primary small">

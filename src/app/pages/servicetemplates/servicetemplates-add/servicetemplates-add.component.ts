@@ -108,7 +108,7 @@ export class ServicetemplatesAddComponent implements OnInit, OnDestroy {
     public commands: SelectKeyValue[] = [];
     public eventhandlerCommands: SelectKeyValue[] = [];
     public tagsForSelect: string[] = [];
-    public post: ServicetemplatePost = {} as ServicetemplatePost;
+    public post: ServicetemplatePost = this.getDefaultPost(0);
     public typeDetails: HostOrServiceType | undefined;
 
     public timeperiods: SelectKeyValue[] = [];

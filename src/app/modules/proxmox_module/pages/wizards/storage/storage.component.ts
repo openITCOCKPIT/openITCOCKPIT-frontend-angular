@@ -103,7 +103,7 @@ export class StorageComponent extends WizardsAbstractComponent {
         this.cdr.markForCheck();
         this.WizardService.executeStorageDiscovery(this.post).subscribe((data: any) => {
             this.post.services = [];
-            this.errors = {} as GenericValidationError;
+            this.errors = {};
 //            this.accordionClosed = true;
             this.cdr.markForCheck();
             // Error

@@ -70,7 +70,7 @@ export class ResourcesEditComponent implements OnInit, OnDestroy {
     private readonly TranslocoService = inject(TranslocoService);
     private readonly notyService = inject(NotyService);
     private readonly HistoryService: HistoryService = inject(HistoryService);
-    public post!: ResourcesPost;
+    public post?: ResourcesPost;
     public PermissionsService: PermissionsService = inject(PermissionsService);
     private ResourcesService = inject(ResourcesService);
     public resourcegroups: SelectKeyValue[] = [];
@@ -111,6 +111,9 @@ export class ResourcesEditComponent implements OnInit, OnDestroy {
 
 
     public submit() {
+        if (!this.post) {
+            return;
+        }
         this.subscriptions.add(this.ResourcesService.edit(this.post)
             .subscribe((result) => {
                 this.cdr.markForCheck();

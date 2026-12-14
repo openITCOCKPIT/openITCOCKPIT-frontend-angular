@@ -77,7 +77,7 @@ export class LocationsEditComponent implements OnInit, OnDestroy {
 
     public containers: SelectKeyValue[] = [];
     public timezones: UserTimezonesSelect[] = [];
-    public post!: LocationPost;
+    public post?: LocationPost;
     public errors: GenericValidationError | null = null;
 
     // For the map only
@@ -130,6 +130,9 @@ export class LocationsEditComponent implements OnInit, OnDestroy {
     }
 
     public submit() {
+        if (!this.post) {
+            return;
+        }
         this.subscriptions.add(this.LocationsService.saveLocationEdit(this.post)
             .subscribe((result) => {
                 this.cdr.markForCheck();
@@ -154,6 +157,9 @@ export class LocationsEditComponent implements OnInit, OnDestroy {
     }
 
     public updateMarker() {
+        if (!this.post) {
+            return;
+        }
         const latitude = Number(this.post.latitude);
         const longitude = Number(this.post.longitude);
 

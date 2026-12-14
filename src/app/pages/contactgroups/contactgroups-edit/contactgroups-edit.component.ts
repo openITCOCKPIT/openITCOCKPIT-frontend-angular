@@ -76,9 +76,9 @@ export class ContactgroupsEditComponent implements OnInit, OnDestroy {
     private router: Router = inject(Router);
     private readonly TranslocoService = inject(TranslocoService);
     private readonly notyService = inject(NotyService);
-    public errors: GenericValidationError = {} as GenericValidationError;
+    public errors: GenericValidationError | null = null;
 
-    public post!: ContactgroupEditPostContactgroup;
+    public post?: ContactgroupEditPostContactgroup;
     protected containers: SelectKeyValue[] = [];
     private route = inject(ActivatedRoute);
     private readonly HistoryService: HistoryService = inject(HistoryService);
@@ -103,6 +103,9 @@ export class ContactgroupsEditComponent implements OnInit, OnDestroy {
     }
 
     public updateContactgroup(): void {
+        if (!this.post) {
+            return;
+        }
 
         this.subscriptions.add(this.ContactgroupsService.updateContactgroup(this.post)
             .subscribe((result: GenericResponseWrapper) => {
@@ -139,6 +142,9 @@ export class ContactgroupsEditComponent implements OnInit, OnDestroy {
     }
 
     private loadContacts() {
+        if (!this.post) {
+            return;
+        }
         if (this.post.container.parent_id === 0) {
             this.contacts = [];
             this.cdr.markForCheck();
@@ -153,6 +159,9 @@ export class ContactgroupsEditComponent implements OnInit, OnDestroy {
 
 
     public onContainerChange(): void {
+        if (!this.post) {
+            return;
+        }
         if (this.post.container.parent_id === 0) {
             this.contacts = [];
             this.cdr.markForCheck();

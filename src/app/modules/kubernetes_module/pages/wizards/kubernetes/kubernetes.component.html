@@ -191,7 +191,7 @@ kubectl get secret $SECRET -n monitoring -o jsonpath='&#123;.data.token&#125;' |
             </c-row>
             <fieldset>
                 <legend class="fs-md fieldset-legend-border-bottom">
-                    <h4 [ngClass]="{'text-danger': errors.hasOwnProperty('endpointservices') }">
+                    <h4 [ngClass]="{'text-danger': errors?.hasOwnProperty('endpointservices') }">
                         {{ t('Kubernetes Endpoint Services') }}
                     </h4>
                     <span class="help-block italic text-primary small">

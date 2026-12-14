@@ -75,7 +75,7 @@ export class BackgrounduploadsEditContainersComponent implements OnInit, OnDestr
     protected selectedContainers: number[] = [];
     protected areContainersChangeable: boolean = true;
     protected containers: SelectKeyValue[] = [];
-    public post!: MapUploadItem;
+    public post?: MapUploadItem;
 
     protected containersSelection: number[] = [];
     public errors: GenericValidationError | null = null;
@@ -125,13 +125,17 @@ export class BackgrounduploadsEditContainersComponent implements OnInit, OnDestr
     }
 
     private loadContainers(): void {
+        if (!this.post) {
+            return;
+        }
+        const post = this.post;
         this.subscriptions.add(this.BackgrounduploadsService.loadContainers()
             .subscribe((result: LoadContainersRoot) => {
                 this.containersSelection = [];
                 this.requiredContainersList = [];
                 this.containers = result.containers;
 
-                this.post.containers._ids.forEach(value => {
+                post.containers._ids.forEach(value => {
                     let permittetCheck = this.containers.find(({key}) => key === value);
                     if (permittetCheck && this.requiredContainers.indexOf(value) === -1) {
                         this.containersSelection.push(value);
@@ -163,9 +167,13 @@ export class BackgrounduploadsEditContainersComponent implements OnInit, OnDestr
     }
 
     public updateMapUpload() {
+        if (!this.post) {
+            return;
+        }
+        const post = this.post;
         //update container ids if it was edited
         if (this.areContainersChangeable) {
-            this.post.containers._ids = this.post.containers._ids.filter((containerId) => {
+            post.containers._ids = post.containers._ids.filter((containerId) => {
                 this.containersSelection.forEach((selectedContainerId) => {
                     return containerId !== selectedContainerId;
                 });
@@ -173,10 +181,10 @@ export class BackgrounduploadsEditContainersComponent implements OnInit, OnDestr
             });
         }
 
-        this.post.containers._ids = _.uniq(
-            this.post.containers._ids.concat(this.containersSelection).concat(this.requiredContainers)
+        post.containers._ids = _.uniq(
+            post.containers._ids.concat(this.containersSelection).concat(this.requiredContainers)
         );
-        this.subscriptions.add(this.BackgrounduploadsService.updateUploadedFile(this.post)
+        this.subscriptions.add(this.BackgrounduploadsService.updateUploadedFile(post)
             .subscribe((result: GenericResponseWrapper) => {
                 this.cdr.markForCheck();
                 if (result.success) {

@@ -82,10 +82,10 @@ export class ServicetemplategroupsAddComponent implements OnInit, OnDestroy {
     private readonly HistoryService: HistoryService = inject(HistoryService);
     private readonly cdr = inject(ChangeDetectorRef);
 
-    protected errors: GenericValidationError = {} as GenericValidationError;
+    protected errors: GenericValidationError | null = null;
     protected createAnother: boolean = false;
     protected servicetemplates: SelectKeyValue[] = [];
-    protected post: ServiceTemplateGroupsAddPostServicetemplategroup = {} as ServiceTemplateGroupsAddPostServicetemplategroup;
+    protected post: ServiceTemplateGroupsAddPostServicetemplategroup = this.getDefaultPost();
     protected containers: SelectKeyValue[] = [];
 
     private preSelectedIds: number[] = [];
@@ -137,7 +137,7 @@ export class ServicetemplategroupsAddComponent implements OnInit, OnDestroy {
                     this.post = this.getDefaultPost();
                     this.ngOnInit();
                     this.notyService.scrollContentDivToTop();
-                    this.errors = {} as GenericValidationError;
+                    this.errors = {};
                     return;
                 }
 

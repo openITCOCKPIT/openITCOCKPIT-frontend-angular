@@ -46,8 +46,8 @@ export interface ContainerWithContactJoinData extends Container {
  **********************/
 
 export interface ContainersLoadContainersByStringParams {
-    'angular': true,
-    'filter[Containers.name]': string,
+    'angular'?: true,
+    'filter[Containers.name]'?: string,
     onlyWritePermissions?: true
 }
 

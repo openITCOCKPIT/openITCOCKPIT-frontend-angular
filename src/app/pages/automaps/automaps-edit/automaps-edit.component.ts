@@ -92,7 +92,7 @@ export class AutomapsEditComponent implements OnInit, OnDestroy {
         '7': 'xx-large'
     };
     public currentHtmlFontsize: string = 'normal';
-    public post!: AutomapEntity;
+    public post?: AutomapEntity;
     public errors: GenericValidationError | null = null;
     public hostAndServiceCount: AutomapsMatchingHostAndServiceCounts = {
         hostCount: 0,
@@ -145,6 +145,9 @@ export class AutomapsEditComponent implements OnInit, OnDestroy {
     }
 
     public getMatchingHostAndServices(event: any): void {
+        if (!this.post) {
+            return;
+        }
         if (this.post.container_id > 0) {
             if (this.post.host_regex != '' || this.post.hostgroup_regex != '' || this.post.service_regex != '') {
                 this.subscriptions.add(this.AutomapsService.getMatchingHostAndServices(this.post).subscribe((data) => {
@@ -156,6 +159,9 @@ export class AutomapsEditComponent implements OnInit, OnDestroy {
     }
 
     public onFontsizeChange() {
+        if (!this.post) {
+            return;
+        }
         this.currentHtmlFontsize = 'normal';
         if (this.fontSizesHtml.hasOwnProperty(this.post.font_size)) {
             // @ts-ignore
@@ -165,6 +171,9 @@ export class AutomapsEditComponent implements OnInit, OnDestroy {
     }
 
     public submit(): void {
+        if (!this.post) {
+            return;
+        }
         this.subscriptions.add(this.AutomapsService.saveAutomapEdit(this.post)
             .subscribe((result) => {
                 this.cdr.markForCheck();

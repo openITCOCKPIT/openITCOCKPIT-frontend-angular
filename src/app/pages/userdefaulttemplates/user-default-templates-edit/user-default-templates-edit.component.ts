@@ -106,7 +106,7 @@ export class UserDefaultTemplatesEditComponent implements OnInit, OnDestroy {
     public notPermittedUserContainerIds: number[] = [];
     public containerIdsWithWritePermissions: number[] = [];
 
-    public post!: UserDefaultTemplatesPost;
+    public post?: UserDefaultTemplatesPost;
     public errors: GenericValidationError | null = null;
 
     public usergroups: SelectKeyValue[] = [];
@@ -286,6 +286,9 @@ export class UserDefaultTemplatesEditComponent implements OnInit, OnDestroy {
     }
 
     public onContainerChange(): void {
+        if (!this.post) {
+            return;
+        }
         this.loadContainersByContainerIds(this.post.containers._ids);
     }
 
@@ -316,8 +319,12 @@ export class UserDefaultTemplatesEditComponent implements OnInit, OnDestroy {
     }
 
     public onSelectedContainerIdsChange(values: number[]) {
+        if (!this.post) {
+            return;
+        }
+        const post = this.post;
         // Called when a container is selected or unselected
-        if (this.post.usercontainers._ids.length === 0) {
+        if (post.usercontainers._ids.length === 0) {
             // No user containers selected
             this.selectedUserContainerWithPermission = [];
             this.cdr.markForCheck();
@@ -325,7 +332,7 @@ export class UserDefaultTemplatesEditComponent implements OnInit, OnDestroy {
         }
 
         // Add new selected containers to the list
-        this.post.usercontainers._ids.forEach(selectedContainerId => {
+        post.usercontainers._ids.forEach(selectedContainerId => {
             const containerWithPermission = this.selectedUserContainerWithPermission.find(container => container.container_id === selectedContainerId);
             if (!containerWithPermission) {
                 let permission_level: PermissionLevel = PermissionLevel.READ_RIGHT;
@@ -346,7 +353,7 @@ export class UserDefaultTemplatesEditComponent implements OnInit, OnDestroy {
         const selectedUserContainerWithPermission: UserContainerPermission[] = [];
 
         this.selectedUserContainerWithPermission.forEach((container, index) => {
-            if (this.post.usercontainers._ids.indexOf(container.container_id) !== -1) {
+            if (post.usercontainers._ids.indexOf(container.container_id) !== -1) {
                 // Container is still selected
                 selectedUserContainerWithPermission.push(container);
             }

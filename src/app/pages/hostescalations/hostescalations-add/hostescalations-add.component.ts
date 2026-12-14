@@ -88,7 +88,7 @@ import { KeyValuePipe } from '@angular/common';
 })
 export class HostescalationsAddComponent implements OnInit, OnDestroy {
     public containers: HostescalationContainerResult | undefined;
-    public post: HostescalationPost = {} as HostescalationPost;
+    public post: HostescalationPost = this.getDefaultPost();
     public hosts: SelectKeyValueWithDisabled[] = [];
     public hosts_excluded: SelectKeyValueWithDisabled[] = [];
     public hostgroups: SelectKeyValueWithDisabled[] = [];

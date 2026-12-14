@@ -107,7 +107,7 @@ export class HosttemplatesEditComponent implements OnInit, OnDestroy {
     public containers: HosttemplateContainerResult | undefined;
     public commands: SelectKeyValue[] = [];
     public tagsForSelect: string[] = [];
-    public post!: HosttemplatePost;
+    public post?: HosttemplatePost;
     public typeDetails: HostOrServiceType | undefined;
 
     public timeperiods: SelectKeyValue[] = [];
@@ -168,11 +168,18 @@ export class HosttemplatesEditComponent implements OnInit, OnDestroy {
     }
 
     private setDetailsForType() {
-        this.typeDetails = this.hosttemplateTypes.find(type => type.key === this.post.hosttemplatetype_id)?.value;
+        if (!this.post) {
+            return;
+        }
+        const post = this.post;
+        this.typeDetails = this.hosttemplateTypes.find(type => type.key === post.hosttemplatetype_id)?.value;
         this.cdr.markForCheck();
     };
 
     private loadElements() {
+        if (!this.post) {
+            return;
+        }
         const containerId = this.post.container_id;
 
         if (!containerId) {
@@ -195,8 +202,12 @@ export class HosttemplatesEditComponent implements OnInit, OnDestroy {
     }
 
     private loadCommandArguments() {
-        const commandId = this.post.command_id;
-        const hosttemplateId = this.post.id;
+        if (!this.post) {
+            return;
+        }
+        const post = this.post;
+        const commandId = post.command_id;
+        const hosttemplateId = post.id;
 
         if (!commandId || !hosttemplateId) {
             return;
@@ -204,7 +215,7 @@ export class HosttemplatesEditComponent implements OnInit, OnDestroy {
 
         this.subscriptions.add(this.HosttemplatesService.loadCommandArgumentsForEdit(commandId, hosttemplateId)
             .subscribe((result) => {
-                this.post.hosttemplatecommandargumentvalues = result;
+                post.hosttemplatecommandargumentvalues = result;
                 this.cdr.markForCheck();
             })
         );
@@ -227,6 +238,9 @@ export class HosttemplatesEditComponent implements OnInit, OnDestroy {
      * MACRO functions *
      *******************/
     public addMacro() {
+        if (!this.post) {
+            return;
+        }
         this.post.customvariables.push({
             name: '',
             objecttype_id: ObjectTypesEnum["HOSTTEMPLATE"],
@@ -237,12 +251,18 @@ export class HosttemplatesEditComponent implements OnInit, OnDestroy {
     }
 
     protected deleteMacro = (index: number) => {
+        if (!this.post) {
+            return;
+        }
         this.post.customvariables.splice(index, 1);
         this.cdr.markForCheck();
     }
 
 
     public submit() {
+        if (!this.post) {
+            return;
+        }
         this.post.tags = this.tagsForSelect.join(',');
 
 

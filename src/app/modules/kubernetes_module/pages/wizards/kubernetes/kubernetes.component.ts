@@ -149,7 +149,7 @@ export class KubernetesComponent extends WizardsAbstractComponent {
 
         this.subscriptions.add(this.WizardService.submit(request)
             .subscribe((result: GenericResponseWrapper) => {
-                this.errors = {} as GenericValidationError;
+                this.errors = {};
                 if (result.success) {
                     const title: string = this.TranslocoService.translate('Success');
                     const msg: string = this.TranslocoService.translate('Data saved successfully');
@@ -178,7 +178,7 @@ export class KubernetesComponent extends WizardsAbstractComponent {
         this.cdr.markForCheck();
         this.WizardService.executeEndpointDiscovery(this.post).subscribe((data: any) => {
             this.post.endpointservices = [];
-            this.errors = {} as GenericValidationError;
+            this.errors = {};
             this.cdr.markForCheck();
             this.post.TOKEN_FILE_EXISTS = data.TOKEN_FILE_EXISTS;
             // Error

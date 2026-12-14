@@ -34,7 +34,6 @@ import { ContainersService } from '../../../../../pages/containers/containers.se
 import { GenericResponseWrapper, GenericValidationError } from '../../../../../generic-responses';
 import { NotyService } from '../../../../../layouts/coreui/noty.service';
 import { HistoryService } from '../../../../../history.service';
-import { ContainersLoadContainersByStringParams } from '../../../../../pages/containers/containers.interface';
 import { SelectKeyValue } from '../../../../../layouts/primeng/select.interface';
 import { TrueFalseDirective } from '../../../../../directives/true-false.directive';
 
@@ -100,14 +99,14 @@ export class CustomalertRulesAddComponent implements OnInit, OnDestroy {
     protected result?: CustomAlertRulesIndex;
     protected hideFilter: boolean = true;
     protected selectedItems: DeleteAllItem[] = [];
-    protected errors: GenericValidationError = {} as GenericValidationError;
+    protected errors: GenericValidationError | null = null;
 
     protected post: CustomAlertRule = this.getDefaultPost();
 
 
     public ngOnInit() {
         this.post = this.getDefaultPost();
-        this.errors = {} as GenericValidationError;
+        this.errors = {};
         this.hostTags = [];
         this.hostTagsExcluded = [];
         this.serviceTags = [];
@@ -121,7 +120,7 @@ export class CustomalertRulesAddComponent implements OnInit, OnDestroy {
     }
 
     public loadContainers = (): void => {
-        this.subscriptions.add(this.ContainersService.loadContainersByString({} as ContainersLoadContainersByStringParams)
+        this.subscriptions.add(this.ContainersService.loadContainersByString({})
             .subscribe((result: SelectKeyValue[]) => {
                 this.containers = result;
                 this.cdr.markForCheck();

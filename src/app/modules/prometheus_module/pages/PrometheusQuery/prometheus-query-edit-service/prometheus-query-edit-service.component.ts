@@ -117,8 +117,8 @@ export class PrometheusQueryEditServiceComponent implements OnInit, OnDestroy {
     } as PrometheusEditService;
     protected thresholdType: string = 'scalar';
     protected executeResult: string = '';
-    protected errors: GenericValidationError = {} as GenericValidationError;
-    protected promqlErrors: GenericValidationError = {} as GenericValidationError;
+    protected errors: GenericValidationError | null = null;
+    protected promqlErrors: GenericValidationError | null = null;
     protected selectedMetrics: string[] = [];
     protected index: PrometheusQueryIndexRoot = {
         targets: {data: [] as PrometheusQueryIndexTargetDatum[]},
@@ -268,7 +268,7 @@ export class PrometheusQueryEditServiceComponent implements OnInit, OnDestroy {
                 }
                 let a: Ramsch = result.data.metricValue.data.result[0] as Ramsch;
                 this.executeResult = '';
-                this.promqlErrors = {} as GenericValidationError;
+                this.promqlErrors = {};
                 if (typeof (a) !== "undefined") {
                     this.executeResult = a.value[1];
                 }

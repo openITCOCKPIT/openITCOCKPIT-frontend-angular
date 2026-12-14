@@ -70,7 +70,7 @@ export class PrometheusExportersService {
                     // Return true on 200 Ok
                     return {
                         success: true,
-                        data: data as GenericIdResponse
+                        data: data.PrometheusExporter as GenericIdResponse
                     };
                 }),
                 catchError((error: any) => {

@@ -32,7 +32,6 @@ import { Subscription } from 'rxjs';
 import { SelectComponent } from '../../../../../layouts/primeng/select/select/select.component';
 import { ContainersService } from '../../../../../pages/containers/containers.service';
 import { SelectKeyValue } from '../../../../../layouts/primeng/select.interface';
-import { ContainersLoadContainersByStringParams } from '../../../../../pages/containers/containers.interface';
 import {
     ExternalMonitoringConfig,
     ExternalMonitoringConfigFlowChief,
@@ -155,7 +154,7 @@ export class ExternalMonitoringsAddComponent implements OnInit, OnDestroy {
     }
 
     public loadContainers = (): void => {
-        this.subscriptions.add(this.ContainersService.loadContainersByString({} as ContainersLoadContainersByStringParams)
+        this.subscriptions.add(this.ContainersService.loadContainersByString({})
             .subscribe((result: SelectKeyValue[]) => {
                 this.containers = result;
                 this.cdr.markForCheck();
@@ -245,6 +244,12 @@ export class ExternalMonitoringsAddComponent implements OnInit, OnDestroy {
     }
 
     public checkConnection() {
+
+        if (this.post.system_type !== ExternalMonitoringSystems.FlowChief) {
+            // Currently only FlowChief supports connection testing, so we will skip the test for other systems
+            return;
+        }
+
         this.subscriptions.add(this.ExternalMonitoringsService.testConnection(this.post)
             .subscribe((result: ExternalMonitoringConnect) => {
                 this.connectStatus = result.status.status;

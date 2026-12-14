@@ -135,7 +135,7 @@ export class HostsEditComponent implements OnInit, OnDestroy {
     public containers: SelectKeyValue[] | undefined;
     public commands: SelectKeyValue[] = [];
     public tagsForSelect: string[] = [];
-    public post!: HostPost;
+    public post?: HostPost;
     public typeDetails: HostOrServiceType | undefined;
 
     public data = {
@@ -232,7 +232,8 @@ export class HostsEditComponent implements OnInit, OnDestroy {
                 this.data.disableInheritance = !this.data.areContactsInheritedFromHosttemplate
 
                 // Remove primary container from sharing containers list as it would break the gui (empty select option)
-                this.post.hosts_to_containers_sharing._ids = this.post.hosts_to_containers_sharing._ids.filter(id => id !== this.post.container_id);
+                const containerId = this.post.container_id;
+                this.post.hosts_to_containers_sharing._ids = this.post.hosts_to_containers_sharing._ids.filter(id => id !== containerId);
 
                 if (this.post.tags) {
                     this.tagsForSelect = this.post.tags.split(',');
@@ -251,7 +252,11 @@ export class HostsEditComponent implements OnInit, OnDestroy {
     }
 
     private loadElements() {
-        const containerId = this.post.container_id;
+        if (!this.post) {
+            return;
+        }
+        const post = this.post;
+        const containerId = post.container_id;
 
         if (!containerId) {
             return;
@@ -272,8 +277,8 @@ export class HostsEditComponent implements OnInit, OnDestroy {
 
                 // Do we need to create an automatic shared container for parent hosts?
                 if (this.oldPrimaryContainerId !== containerId && this.oldPrimaryContainerId !== ROOT_CONTAINER) {
-                    if (!this.post.hosts_to_containers_sharing._ids.includes(this.oldPrimaryContainerId)) {
-                        this.post.hosts_to_containers_sharing._ids.push(this.oldPrimaryContainerId);
+                    if (!post.hosts_to_containers_sharing._ids.includes(this.oldPrimaryContainerId)) {
+                        post.hosts_to_containers_sharing._ids.push(this.oldPrimaryContainerId);
                     }
                 }
                 this.cdr.markForCheck();
@@ -282,6 +287,9 @@ export class HostsEditComponent implements OnInit, OnDestroy {
     }
 
     public loadParentHosts = (searchString: string) => {
+        if (!this.post) {
+            return;
+        }
         if (!this.post.container_id) {
             return;
         }
@@ -295,7 +303,11 @@ export class HostsEditComponent implements OnInit, OnDestroy {
     };
 
     private loadCommandArguments() {
-        const commandId = this.post.command_id;
+        if (!this.post) {
+            return;
+        }
+        const post = this.post;
+        const commandId = post.command_id;
 
         if (!commandId) {
             return;
@@ -303,7 +315,7 @@ export class HostsEditComponent implements OnInit, OnDestroy {
 
         this.subscriptions.add(this.HostsService.loadCommandArguments(commandId, this.id)
             .subscribe((result) => {
-                this.post.hostcommandargumentvalues = result;
+                post.hostcommandargumentvalues = result;
                 this.cdr.markForCheck();
             })
         );
@@ -319,6 +331,9 @@ export class HostsEditComponent implements OnInit, OnDestroy {
     }
 
     public onHosttemplateChange() {
+        if (!this.post) {
+            return;
+        }
         const hosttemplateId = this.post.hosttemplate_id;
         if (!hosttemplateId) {
             return;
@@ -338,6 +353,9 @@ export class HostsEditComponent implements OnInit, OnDestroy {
     }
 
     public onDnsLookupChange() {
+        if (!this.post) {
+            return;
+        }
         if (this.post.host_type === HostTypesEnum.EVK_HOST) {
             // EVC Hosts use "127.0.0.1" as address
             return;
@@ -354,10 +372,14 @@ export class HostsEditComponent implements OnInit, OnDestroy {
     }
 
     public runDnsLookup(lookupByHostname: boolean) {
+        if (!this.post) {
+            return;
+        }
+        const post = this.post;
         if (!this.data.dnsLookUp) {
             return;
         }
-        if (this.post.host_type === HostTypesEnum.EVK_HOST) {
+        if (post.host_type === HostTypesEnum.EVK_HOST) {
             // EVC Hosts use "127.0.0.1" as address
             return;
         }
@@ -369,15 +391,15 @@ export class HostsEditComponent implements OnInit, OnDestroy {
 
 
         if (lookupByHostname) {
-            if (this.post.name == '') {
+            if (post.name == '') {
                 return;
             }
-            data.hostname = this.post.name;
+            data.hostname = post.name;
         } else {
-            if (this.post.address == '') {
+            if (post.address == '') {
                 return;
             }
-            data.address = this.post.address;
+            data.address = post.address;
         }
 
         this.subscriptions.add(this.HostsService.runDnsLookup(data)
@@ -389,7 +411,7 @@ export class HostsEditComponent implements OnInit, OnDestroy {
                         this.data.dnsHostnameNotFound = true;
                     } else {
                         this.data.dnsHostnameNotFound = false;
-                        this.post.address = address;
+                        post.address = address;
                         this.AnimateCssService.animateCSS('#HostAddress', 'headShake');
                     }
                 } else {
@@ -398,7 +420,7 @@ export class HostsEditComponent implements OnInit, OnDestroy {
                         this.data.dnsAddressNotFound = true;
                     } else {
                         this.data.dnsAddressNotFound = false;
-                        this.post.name = hostname;
+                        post.name = hostname;
                         this.checkForDuplicateHostname();
                         this.AnimateCssService.animateCSS('#HostName', 'headShake');
                     }
@@ -408,17 +430,24 @@ export class HostsEditComponent implements OnInit, OnDestroy {
     }
 
     public checkForDuplicateHostname() {
-        this.subscriptions.add(this.HostsService.checkForDuplicateHostname(this.post.name, [this.id])
+        if (!this.post) {
+            return;
+        }
+        const post = this.post;
+        this.subscriptions.add(this.HostsService.checkForDuplicateHostname(post.name, [this.id])
             .subscribe((result) => {
                 this.data.isHostnameInUse = result;
                 // Ensure that the host name in the warning box will not change until the user changes the name again
-                this.hostnameCheckedForDuplicates = this.post.name;
+                this.hostnameCheckedForDuplicates = post.name;
                 this.cdr.markForCheck();
             })
         );
     }
 
     private setValuesFromHosttemplate() {
+        if (!this.post) {
+            return;
+        }
         if (!this.hosttemplate) {
             return;
         }
@@ -511,6 +540,9 @@ export class HostsEditComponent implements OnInit, OnDestroy {
     }
 
     public onDisableInheritanceChange() {
+        if (!this.post) {
+            return;
+        }
         if (this.data.areContactsInheritedFromHosttemplate === false) {
             return;
         }
@@ -529,6 +561,9 @@ export class HostsEditComponent implements OnInit, OnDestroy {
      * MACRO functions *
      *******************/
     public addMacro() {
+        if (!this.post) {
+            return;
+        }
         this.post.customvariables.push({
             name: '',
             objecttype_id: ObjectTypesEnum["HOST"],
@@ -539,11 +574,17 @@ export class HostsEditComponent implements OnInit, OnDestroy {
     }
 
     protected deleteMacro = (index: number) => {
+        if (!this.post) {
+            return;
+        }
         this.post.customvariables.splice(index, 1);
         this.cdr.markForCheck();
     }
 
     public submit(submitType: HostSubmitType) {
+        if (!this.post) {
+            return;
+        }
         this.post.tags = this.tagsForSelect.join(',');
 
 

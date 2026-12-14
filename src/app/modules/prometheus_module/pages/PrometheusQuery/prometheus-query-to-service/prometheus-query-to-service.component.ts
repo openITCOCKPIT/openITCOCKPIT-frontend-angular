@@ -117,8 +117,8 @@ export class PrometheusQueryToServiceComponent implements OnInit, OnDestroy {
     protected createAnother: boolean = false;
     protected thresholdType: string = 'scalar';
     protected executeResult: string = '';
-    protected errors: GenericValidationError = {} as GenericValidationError;
-    protected promqlErrors: GenericValidationError = {} as GenericValidationError;
+    protected errors: GenericValidationError | null = null;
+    protected promqlErrors: GenericValidationError | null = null;
     protected selectedMetrics: string[] = [];
     protected index: PrometheusQueryIndexRoot = {
         targets: {data: [] as PrometheusQueryIndexTargetDatum[]},
@@ -278,7 +278,7 @@ export class PrometheusQueryToServiceComponent implements OnInit, OnDestroy {
                     return;
                 }
                 let a: Ramsch = result.data.metricValue.data.result[0] as Ramsch;
-                this.promqlErrors = {} as GenericValidationError;
+                this.promqlErrors = {};
                 this.executeResult = '';
                 if (typeof (a) !== "undefined") {
                     this.executeResult = a.value[1];
@@ -345,7 +345,7 @@ export class PrometheusQueryToServiceComponent implements OnInit, OnDestroy {
 
                 this.createServicesArray.push(createService);
 
-                this.errors = {} as GenericValidationError;
+                this.errors = {};
 
                 if (!this.createAnother) {
                     this.ValidateService = this.createDefaultValidateService();

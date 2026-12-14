@@ -7,7 +7,6 @@ import { HistoryService } from '../../../../../history.service';
 import { ImporterConfig, ImporterHostDefaultsResponse, ImportersPost } from '../importers.interface';
 import { ROOT_CONTAINER } from '../../../../../pages/changelogs/object-types.enum';
 import { GenericIdResponse, GenericValidationError } from '../../../../../generic-responses';
-import { ContainersLoadContainersByStringParams } from '../../../../../pages/containers/containers.interface';
 import { SelectKeyValue, SelectKeyValueString } from '../../../../../layouts/primeng/select.interface';
 import { PermissionsService } from '../../../../../permissions/permissions.service';
 import { BackButtonDirective } from '../../../../../directives/back-button.directive';
@@ -189,7 +188,7 @@ export class ImportersAddComponent implements OnInit, OnDestroy {
     }
 
     public loadContainers = (): void => {
-        this.subscriptions.add(this.ContainersService.loadContainersByString({} as ContainersLoadContainersByStringParams)
+        this.subscriptions.add(this.ContainersService.loadContainersByString({})
             .subscribe((result: SelectKeyValue[]) => {
                 this.containers = result;
                 this.cdr.markForCheck();

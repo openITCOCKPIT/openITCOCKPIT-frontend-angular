@@ -544,10 +544,10 @@ export class ServiceHeatmapEchartComponent implements OnDestroy, AfterViewInit {
                 // Otherwise ECharts overrides the custom gradients of the heatmap.
                 seriesIndex: 1,
                 // Keep the toggled legend entries after a re-render
-                selected: ServiceHeatmapEchartComponent.PIECES.reduce((acc, piece, index) => {
+                selected: ServiceHeatmapEchartComponent.PIECES.reduce<{ [index: number]: boolean }>((acc, piece, index) => {
                     acc[index] = selection[piece.state];
                     return acc;
-                }, {} as { [index: number]: boolean }),
+                }, {}),
                 pieces: ServiceHeatmapEchartComponent.PIECES.map(piece => ({
                     value: piece.state,
                     label: this.TranslocoService.translate(piece.label),

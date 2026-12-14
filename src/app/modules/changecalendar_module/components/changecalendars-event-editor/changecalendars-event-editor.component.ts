@@ -81,7 +81,7 @@ export class ChangecalendarsEventEditorComponent implements OnInit, OnChanges {
     @Output() onEventCreate = new EventEmitter<ChangecalendarEvent>();
 
     protected html: string = '';
-    protected _errors?: GenericValidationError;
+    protected _errors?: GenericValidationError | null;
 
     @Input()
     public set event(event: ChangecalendarEvent) {
@@ -93,7 +93,7 @@ export class ChangecalendarsEventEditorComponent implements OnInit, OnChanges {
     }
 
     @Input()
-    public set errors(errors: GenericValidationError) {
+    public set errors(errors: GenericValidationError | null) {
         this._errors = errors;
     }
 

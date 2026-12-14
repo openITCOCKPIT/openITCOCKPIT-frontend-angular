@@ -242,6 +242,7 @@
                                                          [permission]="'hostgroups.edit'"
                                                          [url]="'/hostgroups/edit/' + hostgroup.id">
                                         <oitc-actions-button-element [permission]="'hostgroups.edit'"
+                                                                     [allow]="hostgroup.allowEdit"
                                                                      [url]="'/hostgroups/edit/' + hostgroup.id">
                                             <fa-icon [icon]="['fas', 'gear']"></fa-icon>
                                             {{ t('Edit') }}
@@ -281,13 +282,13 @@
                                             <fa-icon [icon]="['fas', 'reply-all']" flip="horizontal"></fa-icon>
                                             {{ t('Used By') }}
                                         </oitc-actions-button-element>
-                                        <li cDropdownDivider></li>
+                                        <li cDropdownDivider *oitcPermission="['hostgroups', 'copy']"></li>
                                         <oitc-actions-button-element [permission]="'hostgroups.copy'"
                                                                      [url]="'/hostgroups/copy/' + hostgroup.id">
                                             <fa-icon [icon]="['fas', 'copy']"></fa-icon>
                                             {{ t('Copy') }}
                                         </oitc-actions-button-element>
-                                        <li cDropdownDivider></li>
+                                        <li cDropdownDivider *oitcPermission="['hostgroups', 'delete']"></li>
                                         <oitc-actions-button-element (click)="toggleDeleteAllModal(hostgroup)"
                                                                      [permission]="'hostgroups.delete'">
                                             <span class="text-danger">

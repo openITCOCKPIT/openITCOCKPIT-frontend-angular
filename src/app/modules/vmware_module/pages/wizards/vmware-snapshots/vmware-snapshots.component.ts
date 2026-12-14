@@ -141,6 +141,7 @@ export class VmwareSnapshotsComponent extends WizardsAbstractComponent {
         }
 
         this.notyService.genericError();
+        this.errors ??= {};
         this.errors['serviceName'] = {
             '_empty': this.TranslocoService.translate('This field cannot be left empty')
         };
@@ -150,7 +151,7 @@ export class VmwareSnapshotsComponent extends WizardsAbstractComponent {
 
     public openAddSnapshotServiceModal() {
 
-        if (this.errors['serviceName']) {
+        if (this.errors?.['serviceName']) {
             delete this.errors['serviceName'];
         }
 

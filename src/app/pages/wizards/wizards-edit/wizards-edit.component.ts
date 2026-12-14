@@ -77,7 +77,7 @@ export class WizardsEditComponent implements OnDestroy, OnInit {
         }
     } as WizardAssignments;
     protected serviceTemplates: SelectKeyValue[] = [];
-    protected errors: GenericValidationError = {} as GenericValidationError;
+    protected errors: GenericValidationError | null = null;
 
 
     public submit(): void {

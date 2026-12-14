@@ -93,7 +93,7 @@
                                                 </c-form-check>
                                             </div>
                                         }
-                                        @if (setting.key === 'AUTOREPORTS_ERROR_NOTIFICATION') {
+                                        @if (post && setting.key === 'AUTOREPORTS_ERROR_NOTIFICATION') {
                                             <div>
                                                 <input cFormControl
                                                        name="{{setting.key}}"
@@ -106,7 +106,7 @@
                                                                     errorField="notification_emails"></oitc-form-feedback>
                                             </div>
                                         }
-                                        @if (setting.key === 'AUTOREPORTS_STORE_PATH') {
+                                        @if (post && setting.key === 'AUTOREPORTS_STORE_PATH') {
                                             <div>
                                                 <input cFormControl
                                                        name="{{setting.key}}"

@@ -87,7 +87,7 @@ import { ObjectUuidComponent } from '../../../layouts/coreui/object-uuid/object-
 })
 export class HostdependenciesEditComponent implements OnInit, OnDestroy {
     public containers: HostdependencyContainerResult | undefined;
-    public post!: HostdependencyPost;
+    public post?: HostdependencyPost;
     public get!: HostdependencyGet;
     public hosts: SelectKeyValueWithDisabled[] = [];
     public hosts_dependent: SelectKeyValueWithDisabled[] = [];
@@ -162,6 +162,9 @@ export class HostdependenciesEditComponent implements OnInit, OnDestroy {
     }
 
     private loadElements() {
+        if (!this.post) {
+            return;
+        }
         const containerId = this.post.container_id;
 
         if (!containerId) {
@@ -186,37 +189,44 @@ export class HostdependenciesEditComponent implements OnInit, OnDestroy {
     }
 
     public loadHosts = (searchString: string) => {
-        const containerId = this.post.container_id;
+        if (!this.post) {
+            return;
+        }
+        const post = this.post;
+        const containerId = post.container_id;
         if (!containerId) {
             return;
         }
-        this.subscriptions.add(this.HostdependenciesService.loadHosts(containerId, searchString, this.post.hosts._ids)
+        this.subscriptions.add(this.HostdependenciesService.loadHosts(containerId, searchString, post.hosts._ids)
             .subscribe((result) => {
-                +
-                    this.cdr.markForCheck();
+                this.cdr.markForCheck();
                 this.hosts = result.hosts;
                 this.hosts = this.hosts.map(obj => ({
                     ...obj,
-                    disabled: this.post.hosts_dependent._ids.includes(obj.key)
+                    disabled: post.hosts_dependent._ids.includes(obj.key)
                 }));
             })
         );
     }
 
     public loadDependentHosts = (searchString: string) => {
-        const containerId = this.post.container_id;
+        if (!this.post) {
+            return;
+        }
+        const post = this.post;
+        const containerId = post.container_id;
         if (!containerId) {
             return;
         }
 
-        this.subscriptions.add(this.HostdependenciesService.loadDependentHosts(containerId, searchString, this.post.hosts_dependent._ids)
+        this.subscriptions.add(this.HostdependenciesService.loadDependentHosts(containerId, searchString, post.hosts_dependent._ids)
             .subscribe((result) => {
                 this.cdr.markForCheck();
                 this.hosts_dependent = result.hosts;
                 this.hosts_dependent = this.hosts_dependent.map(obj => {
                     return {
                         ...obj,
-                        disabled: this.post.hosts._ids.includes(obj.key)
+                        disabled: post.hosts._ids.includes(obj.key)
                     }
                 });
             }));
@@ -227,6 +237,9 @@ export class HostdependenciesEditComponent implements OnInit, OnDestroy {
     }
 
     public processChosenHosts() {
+        if (!this.post) {
+            return;
+        }
         this.cdr.markForCheck();
         if (this.hosts.length === 0) {
             return;
@@ -237,6 +250,9 @@ export class HostdependenciesEditComponent implements OnInit, OnDestroy {
     }
 
     public processChosenDependentHosts() {
+        if (!this.post) {
+            return;
+        }
         this.cdr.markForCheck();
         if (this.hosts_dependent.length === 0) {
             return;
@@ -248,6 +264,9 @@ export class HostdependenciesEditComponent implements OnInit, OnDestroy {
     }
 
     public processChosenHostgroups() {
+        if (!this.post) {
+            return;
+        }
         this.cdr.markForCheck();
         if (this.hostgroups.length === 0) {
             return;
@@ -258,6 +277,9 @@ export class HostdependenciesEditComponent implements OnInit, OnDestroy {
     }
 
     public processChosenDependentHostgroups() {
+        if (!this.post) {
+            return;
+        }
         this.cdr.markForCheck();
         if (this.hostgroups_dependent.length === 0) {
             return;
@@ -298,6 +320,9 @@ export class HostdependenciesEditComponent implements OnInit, OnDestroy {
     }
 
     public submit() {
+        if (!this.post) {
+            return;
+        }
         this.subscriptions.add(this.HostdependenciesService.edit(this.post)
             .subscribe((result) => {
                 this.cdr.markForCheck();
@@ -328,11 +353,17 @@ export class HostdependenciesEditComponent implements OnInit, OnDestroy {
     }
 
     public checkExecutionFailureCriteria() {
+        if (!this.post) {
+            return;
+        }
         this.post.execution_none = (this.post.execution_fail_on_up | this.post.execution_fail_on_down | this.post.execution_fail_on_unreachable |
             this.post.execution_fail_on_pending) ? 0 : 1;
     }
 
     public resetExecutionOnFailureCriteria() {
+        if (!this.post) {
+            return;
+        }
         if (this.post.execution_none === 1) {
             this.post.execution_fail_on_up = 0;
             this.post.execution_fail_on_down = 0;
@@ -347,11 +378,17 @@ export class HostdependenciesEditComponent implements OnInit, OnDestroy {
     }
 
     public checkNotificationFailureCriteria() {
+        if (!this.post) {
+            return;
+        }
         this.post.notification_none = (this.post.notification_fail_on_up | this.post.notification_fail_on_down | this.post.notification_fail_on_unreachable |
             this.post.notification_fail_on_pending) ? 0 : 1;
     }
 
     public resetNotificationOnFailureCriteria() {
+        if (!this.post) {
+            return;
+        }
         if (this.post.notification_none === 1) {
             this.post.notification_fail_on_up = 0;
             this.post.notification_fail_on_down = 0;

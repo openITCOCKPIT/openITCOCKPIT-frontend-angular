@@ -89,7 +89,7 @@ import { DebounceDirective } from '../../../directives/debounce.directive';
     changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class InstantreportsEditComponent {
-    public post!: InstantreportPost;
+    public post?: InstantreportPost;
     public errors: GenericValidationError | null = null;
     public containers: SelectKeyValue[] = [];
     public hosts: SelectKeyValue[] = [];
@@ -209,6 +209,9 @@ export class InstantreportsEditComponent {
     }
 
     private loadTimeperiods() {
+        if (!this.post) {
+            return;
+        }
         this.subscriptions.add(this.TimeperiodsService.loadTimeperiodsByContainerId(this.post.container_id).subscribe((result) => {
             this.timeperiods = result;
             this.cdr.markForCheck();
@@ -216,6 +219,9 @@ export class InstantreportsEditComponent {
     }
 
     private loadUsers() {
+        if (!this.post) {
+            return;
+        }
         this.subscriptions.add(this.UsersService.loadUsersByContainerId(this.post.container_id, this.post.users._ids).subscribe((result) => {
             this.users = result;
             this.cdr.markForCheck();
@@ -223,6 +229,9 @@ export class InstantreportsEditComponent {
     }
 
     public loadHosts = (searchString: string) => {
+        if (!this.post) {
+            return;
+        }
         this.subscriptions.add(this.HostsService.loadHostsByContainerId(this.post.container_id, searchString, this.post.hosts._ids)
             .subscribe((result) => {
                 this.hosts = result;
@@ -232,6 +241,9 @@ export class InstantreportsEditComponent {
     }
 
     public loadServices = (searchString: string) => {
+        if (!this.post) {
+            return;
+        }
         const params: ServicesLoadServicesByStringParams = {
             'angular': true,
             'filter[servicename]': searchString,
@@ -250,6 +262,9 @@ export class InstantreportsEditComponent {
     }
 
     public loadHostgroups() {
+        if (!this.post) {
+            return;
+        }
         this.subscriptions.add(this.HostgroupsService.loadHostgroupsByContainerId(this.post.container_id, this.post.hostgroups._ids)
             .subscribe((result) => {
                 this.hostgroups = result;
@@ -259,6 +274,9 @@ export class InstantreportsEditComponent {
     }
 
     public loadServicegroups() {
+        if (!this.post) {
+            return;
+        }
         this.subscriptions.add(this.ServicegroupsService.loadServicegroupsByContainerId(this.post.container_id, this.post.servicegroups._ids)
             .subscribe((result) => {
                 this.servicegroups = result;
@@ -268,6 +286,9 @@ export class InstantreportsEditComponent {
     }
 
     public onContainerChange() {
+        if (!this.post) {
+            return;
+        }
         this.loadTimeperiods();
         this.loadUsers();
 
@@ -289,6 +310,9 @@ export class InstantreportsEditComponent {
     }
 
     public onTypeChange() {
+        if (!this.post) {
+            return;
+        }
         // Clear old selection
         this.post.hostgroups._ids = [];
         this.post.hosts._ids = [];
@@ -312,6 +336,9 @@ export class InstantreportsEditComponent {
     }
 
     public onSendCheckboxChange(event: any) {
+        if (!this.post) {
+            return;
+        }
         if (event === 1 && this.post.send_interval === 0) {
             this.post.send_interval = 1; // Day
             this.cdr.markForCheck();
@@ -319,6 +346,9 @@ export class InstantreportsEditComponent {
     }
 
     public submit() {
+        if (!this.post) {
+            return;
+        }
 
         if (this.post.send_email === 0) {
             this.post.send_interval = 0; // Never

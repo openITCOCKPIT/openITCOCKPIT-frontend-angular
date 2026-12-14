@@ -76,7 +76,7 @@ import { FormsModule } from '@angular/forms';
 export class MkagentsEditComponent implements OnInit, OnDestroy {
 
     public createAnother: boolean = false;
-    public post!: MkagentPost;
+    public post?: MkagentPost;
     public errors: GenericValidationError | null = null;
     public containers: SelectKeyValue[] = [];
 
@@ -119,6 +119,9 @@ export class MkagentsEditComponent implements OnInit, OnDestroy {
     }
 
     public submit() {
+        if (!this.post) {
+            return;
+        }
         this.subscriptions.add(this.MkagentsService.saveMkagentEdit(this.post)
             .subscribe((result) => {
                 this.cdr.markForCheck();

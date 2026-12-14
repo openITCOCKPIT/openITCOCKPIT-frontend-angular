@@ -8,7 +8,6 @@ import { TranslocoDirective, TranslocoService } from '@jsverse/transloco';
 import { SelectKeyValue } from '../../../../../layouts/primeng/select.interface';
 import { GenericResponseWrapper, GenericValidationError } from '../../../../../generic-responses';
 import { AddChangeCalendar } from '../changecalendars.interface';
-import { ContainersLoadContainersByStringParams } from '../../../../../pages/containers/containers.interface';
 import { BackButtonDirective } from '../../../../../directives/back-button.directive';
 import {
     CardBodyComponent,
@@ -79,7 +78,7 @@ export class ChangecalendarsAddComponent implements OnInit, OnDestroy {
     protected createAnother: boolean = false;
     protected post: AddChangeCalendar = this.getDefaultPost();
     protected containers: SelectKeyValue[] = [];
-    protected errors: GenericValidationError = {} as GenericValidationError;
+    protected errors: GenericValidationError | null = null;
 
     public addChangeCalendar(): void {
         this.subscriptions.add(this.ChangecalendarsService.addChangeCalendar(this.post)
@@ -99,7 +98,7 @@ export class ChangecalendarsAddComponent implements OnInit, OnDestroy {
                         return;
                     }
                     this.post = this.getDefaultPost();
-                    this.errors = {} as GenericValidationError;
+                    this.errors = {};
                     this.ngOnInit();
                     this.notyService.scrollContentDivToTop();
 
@@ -126,7 +125,7 @@ export class ChangecalendarsAddComponent implements OnInit, OnDestroy {
     }
 
     public loadContainers = (): void => {
-        this.subscriptions.add(this.ContainersService.loadContainersByString({} as ContainersLoadContainersByStringParams)
+        this.subscriptions.add(this.ContainersService.loadContainersByString({})
             .subscribe((result: SelectKeyValue[]) => {
                 this.containers = result;
                 this.cdr.markForCheck();

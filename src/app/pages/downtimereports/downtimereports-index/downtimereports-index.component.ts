@@ -44,7 +44,11 @@ import { SelectKeyValue } from '../../../layouts/primeng/select.interface';
 import { GenericValidationError } from '../../../generic-responses';
 import { Subscription } from 'rxjs';
 import { TimeperiodsService } from '../../timeperiods/timeperiods.service';
-import { TimeperiodIndex, TimeperiodsIndexParams } from '../../timeperiods/timeperiods.interface';
+import {
+    getDefaultTimeperiodsIndexParams,
+    TimeperiodIndex,
+    TimeperiodsIndexParams
+} from '../../timeperiods/timeperiods.interface';
 import { XsButtonDirective } from '../../../layouts/coreui/xsbutton-directive/xsbutton.directive';
 import { DowntimereportsService } from '../downtimereports.service';
 import { CalendarEvent } from '../../calendars/calendars.interface';
@@ -123,9 +127,9 @@ export class DowntimereportsIndexComponent implements OnInit, OnDestroy {
     protected selectedTab: DowntimereportsEnum = DowntimereportsEnum.Edit;
     protected timeperiods: SelectKeyValue[] = [];
     protected post: DowntimeReportsRequest = getDefaultDowntimeReportsRequest();
-    protected errors: GenericValidationError = {} as GenericValidationError;
+    protected errors: GenericValidationError | null = null;
     protected dynamicColour: boolean = false;
-    protected report: DowntimeReportsResponse = {} as DowntimeReportsResponse;
+    protected report: DowntimeReportsResponse | null = null;
     protected events: CalendarEvent[] = [];
 
     public ngOnInit() {
@@ -171,6 +175,9 @@ export class DowntimereportsIndexComponent implements OnInit, OnDestroy {
     }
 
     private applyColour(): void {
+        if (!this.report) {
+            return;
+        }
         this.report.downtimeReport.hostsWithOutages.forEach((outageHostElement, outageHostIndex) => {
             outageHostElement.hosts.forEach((hostElement, hostIndex) => {
                 // Put colour for all services.
@@ -199,7 +206,7 @@ export class DowntimereportsIndexComponent implements OnInit, OnDestroy {
 
     private fetchReport(): void {
 
-        this.report = {} as DowntimeReportsResponse;
+        this.report = null;
         this.events = [];
 
         this.subscriptions.add(this.DowntimereportsService.getIndex(this.post)
@@ -219,10 +226,14 @@ export class DowntimereportsIndexComponent implements OnInit, OnDestroy {
                     return;
                 }
                 this.report = result.data;
+                const report = this.report;
+                if (!report) {
+                    return;
+                }
 
                 this.applyColour();
 
-                this.report.downtimeReport?.downtimes.Hosts.forEach((element, index) => {
+                report.downtimeReport?.downtimes.Hosts.forEach((element, index) => {
 
                     this.events.push({
                         default_holiday: false,
@@ -237,7 +248,7 @@ export class DowntimereportsIndexComponent implements OnInit, OnDestroy {
                         }
                     });
                 });
-                this.report.downtimeReport?.downtimes.Services?.forEach((element) => {
+                report.downtimeReport?.downtimes.Services?.forEach((element) => {
                     this.events.push({
                         default_holiday: false,
                         className: 'downtime-report-service-event',
@@ -270,12 +281,12 @@ export class DowntimereportsIndexComponent implements OnInit, OnDestroy {
     }
 
     protected submit(): void {
-        this.errors = {} as GenericValidationError;
+        this.errors = {};
         this.fetchReport();
     }
 
     private loadTimeperiods(): void {
-        this.subscriptions.add(this.TimeperiodsService.getIndex({} as TimeperiodsIndexParams).subscribe(data => {
+        this.subscriptions.add(this.TimeperiodsService.getIndex(getDefaultTimeperiodsIndexParams()).subscribe(data => {
             this.timeperiods = [];
             data.all_timeperiods.forEach((element: TimeperiodIndex) => {
                 this.timeperiods.push({

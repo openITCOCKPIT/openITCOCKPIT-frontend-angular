@@ -32,7 +32,6 @@ import { ActivatedRoute, RouterLink } from '@angular/router';
 import { SelectKeyValue } from '../../../../../layouts/primeng/select.interface';
 import { GenericResponseWrapper, GenericValidationError } from '../../../../../generic-responses';
 import { ChangecalendarsService } from '../changecalendars.service';
-import { ContainersLoadContainersByStringParams } from '../../../../../pages/containers/containers.interface';
 import { ChangecalendarEvent, EditChangecalendar, EditChangecalendarRoot } from '../changecalendars.interface';
 import { FormLoaderComponent } from '../../../../../layouts/primeng/loading/form-loader/form-loader.component';
 import { CalendarEvent } from '../../../../../pages/calendars/calendars.interface';
@@ -96,8 +95,8 @@ export class ChangecalendarsEditComponent implements OnInit, OnDestroy {
     protected timezone!: TimezoneObject;
     protected events: CalendarEvent[] = [];
     protected containers: SelectKeyValue[] = [];
-    protected eventErrors: GenericValidationError = {} as GenericValidationError;
-    protected errors: GenericValidationError = {} as GenericValidationError;
+    protected eventErrors: GenericValidationError | null = null;
+    protected errors: GenericValidationError | null = null;
     private startStr: string = '';
     private endStr: string = '';
     private datesSetCalled: boolean = false;
@@ -314,7 +313,7 @@ export class ChangecalendarsEditComponent implements OnInit, OnDestroy {
     public ngOnInit() {
         this.subscriptions.add(this.TimezoneService.getTimezoneConfiguration().subscribe(data => {
             this.timezone = data;
-            this.subscriptions.add(this.ContainersService.loadContainersByString({} as ContainersLoadContainersByStringParams)
+            this.subscriptions.add(this.ContainersService.loadContainersByString({})
                 .subscribe((result: SelectKeyValue[]) => {
                     this.containers = result;
                     const id = Number(this.route.snapshot.paramMap.get('id'));

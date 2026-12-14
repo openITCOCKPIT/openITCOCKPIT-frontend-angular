@@ -99,14 +99,14 @@ export class ContactsAddComponent implements OnInit, OnDestroy {
     private readonly notyService = inject(NotyService);
     protected hasMacroErrors: boolean = false;
 
-    public post: ContactPost = {} as ContactPost;
+    public post: ContactPost = this.getDefaultPost();
     protected containers: SelectKeyValue[] = [];
     protected createAnother: boolean = false;
     protected timeperiods: SelectKeyValue[] = [];
     protected notificationCommands: SelectKeyValue[] = [];
     private hostPushCommandId: number = 0;
     private servicePushCommandId: number = 0;
-    public errors: GenericValidationError = {} as GenericValidationError;
+    public errors: GenericValidationError | null = null;
     private readonly HistoryService: HistoryService = inject(HistoryService);
     private cdr = inject(ChangeDetectorRef);
 

@@ -71,7 +71,7 @@ export class SlaServiceInformationElementComponent implements OnDestroy, OnChang
     private readonly SlaServiceInformationElementService = inject(SlaServiceInformationElementService);
     private cdr = inject(ChangeDetectorRef);
 
-    public sla_information: Response | null = {} as Response;
+    public sla_information: Response | null = null;
     public sla: Sla = {} as Sla;
     public weekDays: WeekDays = {} as WeekDays;
 

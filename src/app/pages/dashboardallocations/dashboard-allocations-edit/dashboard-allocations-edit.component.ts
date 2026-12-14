@@ -37,7 +37,6 @@ import { ContainersService } from '../../containers/containers.service';
 import { DashboardAllocationsService } from '../dashboard-allocations.service';
 import { PermissionsService } from '../../../permissions/permissions.service';
 import { HistoryService } from '../../../history.service';
-import { ContainersLoadContainersByStringParams } from '../../containers/containers.interface';
 import _ from 'lodash';
 import { FormLoaderComponent } from '../../../layouts/primeng/loading/form-loader/form-loader.component';
 
@@ -84,7 +83,7 @@ export class DashboardAllocationsEditComponent implements OnInit, OnDestroy {
     private readonly ContainersService = inject(ContainersService);
     private readonly notyService = inject(NotyService);
     private readonly HistoryService: HistoryService = inject(HistoryService);
-    public post!: DashboardTabAllocationPost;
+    public post?: DashboardTabAllocationPost;
     public PermissionsService: PermissionsService = inject(PermissionsService);
     private DashboardAllocationsService = inject(DashboardAllocationsService);
     public containers: SelectKeyValue[] = [];
@@ -116,7 +115,7 @@ export class DashboardAllocationsEditComponent implements OnInit, OnDestroy {
     }
 
     public loadContainers = (): void => {
-        this.subscriptions.add(this.ContainersService.loadContainersByString({} as ContainersLoadContainersByStringParams)
+        this.subscriptions.add(this.ContainersService.loadContainersByString({})
             .subscribe((result: SelectKeyValue[]) => {
                 this.containers = result;
                 this.cdr.markForCheck();
@@ -124,10 +123,14 @@ export class DashboardAllocationsEditComponent implements OnInit, OnDestroy {
     }
 
     private loadElements() {
-        if (this.post.container_id === null) {
+        if (!this.post) {
             return;
         }
-        this.subscriptions.add(this.DashboardAllocationsService.loadElements(this.post.container_id).subscribe((result) => {
+        const post = this.post;
+        if (post.container_id === null) {
+            return;
+        }
+        this.subscriptions.add(this.DashboardAllocationsService.loadElements(post.container_id).subscribe((result) => {
             this.dashboard_tabs = result.dashboard_tabs;
             this.users = result.users;
             this.usergroups = result.usergroups;
@@ -156,6 +159,9 @@ export class DashboardAllocationsEditComponent implements OnInit, OnDestroy {
     }
 
     public submit() {
+        if (!this.post) {
+            return;
+        }
         this.subscriptions.add(this.DashboardAllocationsService.edit(this.post)
             .subscribe((result) => {
                 this.cdr.markForCheck();
