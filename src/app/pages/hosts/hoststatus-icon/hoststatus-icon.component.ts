@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, ChangeDetectorRef, Component, inject, Input, OnDestroy, OnInit } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject, Input } from '@angular/core';
 import { HoststatusObject } from '../hosts.interface';
 import { TranslocoService } from '@jsverse/transloco';
 import { NgClass } from '@angular/common';
@@ -16,13 +16,11 @@ import { FaIconComponent } from '@fortawesome/angular-fontawesome';
     styleUrl: './hoststatus-icon.component.css',
     changeDetection: ChangeDetectionStrategy.OnPush
 })
-export class HoststatusIconComponent implements OnInit, OnDestroy {
+export class HoststatusIconComponent {
 
     private _hoststatus?: HoststatusObject;
 
     private readonly TranslocoService = inject(TranslocoService);
-
-    private cdr = inject(ChangeDetectorRef);
 
     @Input()
     set hoststatus(value: HoststatusObject | undefined) {
@@ -79,11 +77,6 @@ export class HoststatusIconComponent implements OnInit, OnDestroy {
                     this.opacity = 'opacity-50';
                 }
 
-                this.stopFlapping();
-                if (this.isFlapping) {
-                    this.startFlapping();
-                }
-
             }
         }
     }
@@ -96,37 +89,4 @@ export class HoststatusIconComponent implements OnInit, OnDestroy {
     public currentState: number = -1; //Not found in monitoring
     public humanState: string = this.TranslocoService.translate('not in monitoring');
     public opacity: string = '';
-
-    public flappingState: number = 0;
-
-
-    private interval: any;
-
-    public ngOnInit(): void {
-
-    }
-
-    public ngOnDestroy(): void {
-        this.stopFlapping();
-    }
-
-    public startFlapping() {
-        if (this.interval) {
-            clearInterval(this.interval);
-        }
-
-        // We use a classic setInterval as it is way more constant and needs WAY LESS cpu power as the new RxJS fancy hipster stuff
-        this.interval = setInterval(() => {
-            this.flappingState = this.flappingState === 0 ? 1 : 0;
-            this.cdr.markForCheck();
-        }, 750);
-    }
-
-    public stopFlapping() {
-        if (this.interval) {
-            clearInterval(this.interval);
-            this.cdr.markForCheck();
-        }
-    }
-
 }
