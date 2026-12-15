@@ -17,7 +17,6 @@ const downtimeBaseSchema = z.object({
     command: z.string(),
     source: z.string().optional(),
     host_uuid: z.string(),
-    satellite_id: z.number().int().optional(),
     author_input: z.string().optional(),
     comment: z.string(),
     start: z.number().int(),   // Unix timestamp
@@ -74,7 +73,6 @@ export const recurringDowntimeDataSchema = z.object({
     host_uuid: z.string().optional(),
     service_uuid: z.string().optional(),
     hostgroup_uuid: z.string().optional(),
-    satellite_id: z.number().int().optional(),
     systemdowntime_id: z.number().int().nullable(),
     author_input: z.string().optional(),     // create
     downtime_author: z.string().optional(),  // delete: author of the deleted downtime, not the user who deleted it
@@ -95,7 +93,6 @@ const downtimeDeleteBaseSchema = z.object({
     command: z.string(),
     source: z.string().optional(),
     host_uuid: z.string(),
-    satellite_id: z.number().int().optional(),
     internal_downtime_id: z.number().int(),
     downtime_author: z.string(),   // Author of the deleted downtime, not the user who deleted it
     comment: z.string(),
@@ -121,15 +118,11 @@ export const hostAckDataSchema = z.object({
     command: z.string(),
     source: z.string().optional(),
     host_uuid: z.string(),
-    satellite_id: z.number().int().optional(),
     author_input: z.string().optional(),
     comment: z.string(),
     sticky: z.boolean(),
     notify: z.boolean(),
-    include_services: z.boolean(),
-    // Host state when the command was sent, null if unknown, missing in older entries.
-    // Naemon ignores the acknowledgement if the host is Up.
-    host_state: z.number().int().nullable().optional()
+    include_services: z.boolean()
 });
 export type HostAckData = z.infer<typeof hostAckDataSchema>;
 
@@ -139,14 +132,10 @@ export const serviceAckDataSchema = z.object({
     source: z.string().optional(),
     host_uuid: z.string(),
     service_uuid: z.string(),
-    satellite_id: z.number().int().optional(),
     author_input: z.string().optional(),
     comment: z.string(),
     sticky: z.boolean(),
-    notify: z.boolean(),
-    // Service state when the command was sent, null if unknown.
-    // Naemon ignores the acknowledgement if the service is Ok.
-    service_state: z.number().int().nullable().optional()
+    notify: z.boolean()
 });
 export type ServiceAckData = z.infer<typeof serviceAckDataSchema>;
 
@@ -155,7 +144,6 @@ const ackDeleteBaseSchema = z.object({
     command: z.string(),
     source: z.string().optional(),
     host_uuid: z.string(),
-    satellite_id: z.number().int().optional(),
     ack_author: z.string(),        // Author of the deleted acknowledgement, not the user who deleted it
     comment: z.string(),
     entry_time: z.number().int(),  // Unix timestamp, 0 if the acknowledgement was not found
@@ -178,10 +166,7 @@ export const hostNotificationsDataSchema = z.object({
     command: z.string(),
     source: z.string().optional(),
     host_uuid: z.string(),
-    satellite_id: z.number().int().optional(),
-    include_services: z.boolean(),
-    // Notification state of the host when the command was sent, null if unknown
-    notifications_enabled_before: z.boolean().nullable()
+    include_services: z.boolean()
 });
 export type HostNotificationsData = z.infer<typeof hostNotificationsDataSchema>;
 
@@ -190,10 +175,7 @@ export const serviceNotificationsDataSchema = z.object({
     command: z.string(),
     source: z.string().optional(),
     host_uuid: z.string(),
-    service_uuid: z.string(),
-    satellite_id: z.number().int().optional(),
-    // Notification state of the service when the command was sent, null if unknown
-    notifications_enabled_before: z.boolean().nullable()
+    service_uuid: z.string()
 });
 export type ServiceNotificationsData = z.infer<typeof serviceNotificationsDataSchema>;
 
@@ -201,10 +183,7 @@ export type ServiceNotificationsData = z.infer<typeof serviceNotificationsDataSc
 export const hostFlapDetectionDataSchema = z.object({
     command: z.string(),
     source: z.string().optional(),
-    host_uuid: z.string(),
-    satellite_id: z.number().int().optional(),
-    // Flap detection state of the host when the command was sent, null if unknown
-    flap_detection_enabled_before: z.boolean().nullable()
+    host_uuid: z.string()
 });
 export type HostFlapDetectionData = z.infer<typeof hostFlapDetectionDataSchema>;
 
@@ -214,12 +193,32 @@ export const serviceFlapDetectionDataSchema = hostFlapDetectionDataSchema.extend
 });
 export type ServiceFlapDetectionData = z.infer<typeof serviceFlapDetectionDataSchema>;
 
+// host_active_checks_enable, host_active_checks_disable
+export const hostActiveChecksDataSchema = z.object({
+    command: z.string(),
+    source: z.string().optional(),
+    host_uuid: z.string()
+});
+export type HostActiveChecksData = z.infer<typeof hostActiveChecksDataSchema>;
+
+// service_active_checks_enable, service_active_checks_disable
+export const serviceActiveChecksDataSchema = hostActiveChecksDataSchema.extend({
+    service_uuid: z.string()
+});
+export type ServiceActiveChecksData = z.infer<typeof serviceActiveChecksDataSchema>;
+
+// Instance wide commands without object: system_notifications_*, system_flapdetection_*, system_freshness_checks_*
+export const systemCommandDataSchema = z.object({
+    command: z.string(),
+    source: z.string().optional()
+});
+export type SystemCommandData = z.infer<typeof systemCommandDataSchema>;
+
 // host_custom_notification
 export const hostCustomNotificationDataSchema = z.object({
     command: z.string(),
     source: z.string().optional(),
     host_uuid: z.string(),
-    satellite_id: z.number().int().optional(),
     author_input: z.string().optional(),
     comment: z.string(),
     options: z.number().int(),   // Naemon bitmask: 1 = broadcast, 2 = forced, 4 = increment
@@ -239,7 +238,6 @@ export const hostRescheduleDataSchema = z.object({
     command: z.string(),
     source: z.string().optional(),
     host_uuid: z.string(),
-    satellite_id: z.number().int().optional(),
     include_services: z.boolean()
 });
 export type HostRescheduleData = z.infer<typeof hostRescheduleDataSchema>;
@@ -249,10 +247,7 @@ export const serviceRescheduleDataSchema = z.object({
     command: z.string(),
     source: z.string().optional(),
     host_uuid: z.string(),
-    service_uuid: z.string(),
-    satellite_id: z.number().int().optional(),
-    // openITCOCKPIT only reschedules services with active checks, null if unknown
-    active_checks_enabled: z.boolean().nullable()
+    service_uuid: z.string()
 });
 export type ServiceRescheduleData = z.infer<typeof serviceRescheduleDataSchema>;
 
@@ -261,7 +256,6 @@ export const hostPassiveResultDataSchema = z.object({
     command: z.string(),
     source: z.string().optional(),
     host_uuid: z.string(),
-    satellite_id: z.number().int().optional(),
     state: z.number().int(),        // 0 = Up, 1 = Down, 2 = Unreachable
     output: z.string(),
     force_hardstate: z.boolean(),
@@ -298,7 +292,10 @@ export type EventlogDataShape =
     | 'host_reschedule'
     | 'service_reschedule'
     | 'host_passive_result'
-    | 'service_passive_result';
+    | 'service_passive_result'
+    | 'host_active_checks'
+    | 'service_active_checks'
+    | 'system_command';
 
 /**
  * Event type => data shape
@@ -341,7 +338,17 @@ export const EVENTLOG_TYPE_SHAPES: Record<string, EventlogDataShape> = {
     host_reschedule: 'host_reschedule',
     service_reschedule: 'service_reschedule',
     host_passive_result: 'host_passive_result',
-    service_passive_result: 'service_passive_result'
+    service_passive_result: 'service_passive_result',
+    host_active_checks_enable: 'host_active_checks',
+    host_active_checks_disable: 'host_active_checks',
+    service_active_checks_enable: 'service_active_checks',
+    service_active_checks_disable: 'service_active_checks',
+    system_notifications_enable: 'system_command',
+    system_notifications_disable: 'system_command',
+    system_flapdetection_enable: 'system_command',
+    system_flapdetection_disable: 'system_command',
+    system_freshness_checks_enable: 'system_command',
+    system_freshness_checks_disable: 'system_command'
 };
 
 export type ParsedEventlogData =
@@ -368,6 +375,9 @@ export type ParsedEventlogData =
     | { shape: 'service_reschedule', data: ServiceRescheduleData }
     | { shape: 'host_passive_result', data: HostPassiveResultData }
     | { shape: 'service_passive_result', data: ServicePassiveResultData }
+    | { shape: 'host_active_checks', data: HostActiveChecksData }
+    | { shape: 'service_active_checks', data: ServiceActiveChecksData }
+    | { shape: 'system_command', data: SystemCommandData }
     | { shape: 'generic', data: Record<string, unknown> };
 
 /**
@@ -536,6 +546,27 @@ export function parseEventlogData(type: string, data: unknown): ParsedEventlogDa
             const result = servicePassiveResultDataSchema.safeParse(data);
             if (result.success) {
                 return {shape: 'service_passive_result', data: result.data};
+            }
+            break;
+        }
+        case 'host_active_checks': {
+            const result = hostActiveChecksDataSchema.safeParse(data);
+            if (result.success) {
+                return {shape: 'host_active_checks', data: result.data};
+            }
+            break;
+        }
+        case 'service_active_checks': {
+            const result = serviceActiveChecksDataSchema.safeParse(data);
+            if (result.success) {
+                return {shape: 'service_active_checks', data: result.data};
+            }
+            break;
+        }
+        case 'system_command': {
+            const result = systemCommandDataSchema.safeParse(data);
+            if (result.success) {
+                return {shape: 'system_command', data: result.data};
             }
             break;
         }

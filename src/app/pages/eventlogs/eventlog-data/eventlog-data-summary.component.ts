@@ -51,30 +51,23 @@ export class EventlogDataSummaryComponent {
                 // Time range or schedule is always shown
                 return true;
             case 'host_ack':
-                return p.data.host_state === 0 || p.data.include_services || p.data.sticky || p.data.notify || !!p.data.comment;
+                return p.data.include_services || p.data.sticky || p.data.notify || !!p.data.comment;
             case 'service_ack':
-                return p.data.service_state === 0 || p.data.sticky || p.data.notify || !!p.data.comment;
+                return p.data.sticky || p.data.notify || !!p.data.comment;
             case 'host_ack_delete':
             case 'service_ack_delete':
                 return p.data.sticky || !!p.data.notify || !!p.data.comment;
             case 'host_notifications':
-                return p.data.include_services || p.data.notifications_enabled_before === this.isEnableEvent();
-            case 'service_notifications':
-                return p.data.notifications_enabled_before === this.isEnableEvent();
+                return p.data.include_services;
             case 'host_custom_notification':
             case 'service_custom_notification':
                 return p.data.forced || p.data.broadcast || !!p.data.comment;
             case 'host_reschedule':
                 return p.data.include_services;
-            case 'service_reschedule':
-                return p.data.active_checks_enabled === false;
             case 'host_passive_result':
             case 'service_passive_result':
                 // State badge is always shown
                 return true;
-            case 'host_flapdetection':
-            case 'service_flapdetection':
-                return p.data.flap_detection_enabled_before === this.isEnableEvent();
             default:
                 return false;
         }
@@ -87,13 +80,6 @@ export class EventlogDataSummaryComponent {
         const p = this.parsed();
         return p.shape !== 'generic' || Object.keys(p.data).length > 0;
     });
-
-    /**
-     * Enable or disable event, e.g. host_notifications_enable
-     */
-    public isEnableEvent(): boolean {
-        return this.event().type.endsWith('_enable');
-    }
 
     /**
      * Start time of a recurring downtime in the user timezone

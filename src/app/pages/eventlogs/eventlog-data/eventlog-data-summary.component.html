@@ -44,14 +44,6 @@
             <span class="text-muted ms-1 text-break" title="{{ p.data.comment }}">· „{{ p.data.comment }}“</span>
         }
     } @else if (p.shape === 'host_ack' || p.shape === 'service_ack' || p.shape === 'host_ack_delete' || p.shape === 'service_ack_delete') {
-        @if (p.shape === 'host_ack' && p.data.host_state === 0) {
-            <span class="badge bg-info me-1"
-                  title="{{ t('Naemon ignores acknowledgements for hosts in state Up') }}">{{ t('Host was Up') }}</span>
-        }
-        @if (p.shape === 'service_ack' && p.data.service_state === 0) {
-            <span class="badge bg-info me-1"
-                  title="{{ t('Naemon ignores acknowledgements for services in state Ok') }}">{{ t('Service was Ok') }}</span>
-        }
         @if (p.shape === 'host_ack' && p.data.include_services) {
             <span class="badge bg-secondary me-1">{{ t('Host including services') }}</span>
         }
@@ -68,17 +60,6 @@
         @if (p.shape === 'host_notifications' && p.data.include_services) {
             <span class="badge bg-secondary me-1">{{ t('Host including services') }}</span>
         }
-        @if (p.data.notifications_enabled_before === isEnableEvent()) {
-            <span class="badge bg-info me-1">
-                {{ isEnableEvent() ? t('Already enabled') : t('Already disabled') }}
-            </span>
-        }
-    } @else if (p.shape === 'host_flapdetection' || p.shape === 'service_flapdetection') {
-        @if (p.data.flap_detection_enabled_before === isEnableEvent()) {
-            <span class="badge bg-info me-1">
-                {{ isEnableEvent() ? t('Already enabled') : t('Already disabled') }}
-            </span>
-        }
     } @else if (p.shape === 'host_custom_notification' || p.shape === 'service_custom_notification') {
         @if (p.data.forced) {
             <span class="badge bg-secondary me-1">{{ t('Force') }}</span>
@@ -92,11 +73,6 @@
     } @else if (p.shape === 'host_reschedule') {
         @if (p.data.include_services) {
             <span class="badge bg-secondary me-1">{{ t('Host including services') }}</span>
-        }
-    } @else if (p.shape === 'service_reschedule') {
-        @if (p.data.active_checks_enabled === false) {
-            <span class="badge bg-info me-1"
-                  title="{{ t('Passive services are not rescheduled') }}">{{ t('Passive service') }}</span>
         }
     } @else if (p.shape === 'host_passive_result' || p.shape === 'service_passive_result') {
         @let state = (p.shape === 'host_passive_result' ? hostStates : serviceStates)[p.data.state];

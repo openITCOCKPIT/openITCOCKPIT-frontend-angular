@@ -48,11 +48,6 @@
                 <dt class="col-5 col-xl-4">{{ t('Service UUID') }}</dt>
                 <dd class="col-7 col-xl-8 word-break"><code>{{ p.data.service_uuid }}</code></dd>
             }
-
-            @if (p.data.satellite_id) {
-                <dt class="col-5 col-xl-4">{{ t('Satellite') }}</dt>
-                <dd class="col-7 col-xl-8 word-break">{{ p.data.satellite_id }}</dd>
-            }
         } @else if (p.shape === 'hostgroup_downtime' || p.shape === 'container_downtime' || p.shape === 'satellite_downtime') {
             <dt class="col-5 col-xl-4">{{ t('Command') }}</dt>
             <dd class="col-7 col-xl-8 word-break">
@@ -172,11 +167,6 @@
                 <dt class="col-5 col-xl-4">{{ t('Host group UUID') }}</dt>
                 <dd class="col-7 col-xl-8 word-break"><code>{{ p.data.hostgroup_uuid }}</code></dd>
             }
-
-            @if (p.data.satellite_id) {
-                <dt class="col-5 col-xl-4">{{ t('Satellite') }}</dt>
-                <dd class="col-7 col-xl-8 word-break">{{ p.data.satellite_id }}</dd>
-            }
         } @else if (p.shape === 'host_downtime' || p.shape === 'service_downtime') {
             <dt class="col-5 col-xl-4">{{ t('Command') }}</dt>
             <dd class="col-7 col-xl-8 word-break">
@@ -220,11 +210,6 @@
                 <dt class="col-5 col-xl-4">{{ t('Service UUID') }}</dt>
                 <dd class="col-7 col-xl-8 word-break"><code>{{ p.data.service_uuid }}</code></dd>
             }
-
-            @if (p.data.satellite_id) {
-                <dt class="col-5 col-xl-4">{{ t('Satellite') }}</dt>
-                <dd class="col-7 col-xl-8 word-break">{{ p.data.satellite_id }}</dd>
-            }
         } @else if (p.shape === 'host_ack') {
             <dt class="col-5 col-xl-4">{{ t('Command') }}</dt>
             <dd class="col-7 col-xl-8 word-break">
@@ -236,16 +221,6 @@
 
             <dt class="col-5 col-xl-4">{{ t('Comment') }}</dt>
             <dd class="col-7 col-xl-8 word-break">{{ p.data.comment }}</dd>
-
-            @if (p.data.host_state !== undefined && p.data.host_state !== null && hostStates[p.data.host_state]) {
-                <dt class="col-5 col-xl-4">{{ t('Host state') }}</dt>
-                <dd class="col-7 col-xl-8 word-break">
-                    <span class="badge {{ hostStates[p.data.host_state].className }}">{{ t(hostStates[p.data.host_state].label) }}</span>
-                    @if (p.data.host_state === 0) {
-                        <span class="text-muted ms-1">{{ t('Naemon ignores acknowledgements for hosts in state Up') }}</span>
-                    }
-                </dd>
-            }
 
             <dt class="col-5 col-xl-4">{{ t('Host including services') }}</dt>
             <dd class="col-7 col-xl-8 word-break">{{ p.data.include_services ? t('Yes') : t('No') }}</dd>
@@ -268,27 +243,12 @@
 
             <dt class="col-5 col-xl-4">{{ t('Host UUID') }}</dt>
             <dd class="col-7 col-xl-8 word-break"><code>{{ p.data.host_uuid }}</code></dd>
-
-            @if (p.data.satellite_id) {
-                <dt class="col-5 col-xl-4">{{ t('Satellite') }}</dt>
-                <dd class="col-7 col-xl-8 word-break">{{ p.data.satellite_id }}</dd>
-            }
         } @else if (p.shape === 'service_ack') {
             <dt class="col-5 col-xl-4">{{ t('Command') }}</dt>
             <dd class="col-7 col-xl-8 word-break"><code>{{ p.data.command }}</code></dd>
 
             <dt class="col-5 col-xl-4">{{ t('Comment') }}</dt>
             <dd class="col-7 col-xl-8 word-break">{{ p.data.comment }}</dd>
-
-            @if (p.data.service_state !== undefined && p.data.service_state !== null && serviceStates[p.data.service_state]) {
-                <dt class="col-5 col-xl-4">{{ t('Service status') }}</dt>
-                <dd class="col-7 col-xl-8 word-break">
-                    <span class="badge {{ serviceStates[p.data.service_state].className }}">{{ t(serviceStates[p.data.service_state].label) }}</span>
-                    @if (p.data.service_state === 0) {
-                        <span class="text-muted ms-1">{{ t('Naemon ignores acknowledgements for services in state Ok') }}</span>
-                    }
-                </dd>
-            }
 
             <dt class="col-5 col-xl-4">{{ t('Sticky') }}</dt>
             <dd class="col-7 col-xl-8 word-break">{{ p.data.sticky ? t('Yes') : t('No') }}</dd>
@@ -311,11 +271,6 @@
 
             <dt class="col-5 col-xl-4">{{ t('Service UUID') }}</dt>
             <dd class="col-7 col-xl-8 word-break"><code>{{ p.data.service_uuid }}</code></dd>
-
-            @if (p.data.satellite_id) {
-                <dt class="col-5 col-xl-4">{{ t('Satellite') }}</dt>
-                <dd class="col-7 col-xl-8 word-break">{{ p.data.satellite_id }}</dd>
-            }
         } @else if (p.shape === 'host_notifications' || p.shape === 'service_notifications') {
             <dt class="col-5 col-xl-4">{{ t('Command') }}</dt>
             <dd class="col-7 col-xl-8 word-break">
@@ -330,13 +285,6 @@
                 <dd class="col-7 col-xl-8 word-break">{{ p.data.include_services ? t('Yes') : t('No') }}</dd>
             }
 
-            @if (p.data.notifications_enabled_before !== null) {
-                <dt class="col-5 col-xl-4">{{ t('Notifications before') }}</dt>
-                <dd class="col-7 col-xl-8 word-break">
-                    {{ p.data.notifications_enabled_before ? t('Enabled') : t('Disabled') }}
-                </dd>
-            }
-
             @if (p.data.source) {
                 <dt class="col-5 col-xl-4">{{ t('Source') }}</dt>
                 <dd class="col-7 col-xl-8 word-break">{{ p.data.source }}</dd>
@@ -349,21 +297,10 @@
                 <dt class="col-5 col-xl-4">{{ t('Service UUID') }}</dt>
                 <dd class="col-7 col-xl-8 word-break"><code>{{ p.data.service_uuid }}</code></dd>
             }
-
-            @if (p.data.satellite_id) {
-                <dt class="col-5 col-xl-4">{{ t('Satellite') }}</dt>
-                <dd class="col-7 col-xl-8 word-break">{{ p.data.satellite_id }}</dd>
-            }
-        } @else if (p.shape === 'host_flapdetection' || p.shape === 'service_flapdetection') {
+        } @else if (p.shape === 'host_flapdetection' || p.shape === 'service_flapdetection'
+            || p.shape === 'host_active_checks' || p.shape === 'service_active_checks') {
             <dt class="col-5 col-xl-4">{{ t('Command') }}</dt>
             <dd class="col-7 col-xl-8 word-break"><code>{{ p.data.command }}</code></dd>
-
-            @if (p.data.flap_detection_enabled_before !== null) {
-                <dt class="col-5 col-xl-4">{{ t('Flap detection before') }}</dt>
-                <dd class="col-7 col-xl-8 word-break">
-                    {{ p.data.flap_detection_enabled_before ? t('Enabled') : t('Disabled') }}
-                </dd>
-            }
 
             @if (p.data.source) {
                 <dt class="col-5 col-xl-4">{{ t('Source') }}</dt>
@@ -373,14 +310,17 @@
             <dt class="col-5 col-xl-4">{{ t('Host UUID') }}</dt>
             <dd class="col-7 col-xl-8 word-break"><code>{{ p.data.host_uuid }}</code></dd>
 
-            @if (p.shape === 'service_flapdetection') {
+            @if (p.shape === 'service_flapdetection' || p.shape === 'service_active_checks') {
                 <dt class="col-5 col-xl-4">{{ t('Service UUID') }}</dt>
                 <dd class="col-7 col-xl-8 word-break"><code>{{ p.data.service_uuid }}</code></dd>
             }
+        } @else if (p.shape === 'system_command') {
+            <dt class="col-5 col-xl-4">{{ t('Command') }}</dt>
+            <dd class="col-7 col-xl-8 word-break"><code>{{ p.data.command }}</code></dd>
 
-            @if (p.data.satellite_id) {
-                <dt class="col-5 col-xl-4">{{ t('Satellite') }}</dt>
-                <dd class="col-7 col-xl-8 word-break">{{ p.data.satellite_id }}</dd>
+            @if (p.data.source) {
+                <dt class="col-5 col-xl-4">{{ t('Source') }}</dt>
+                <dd class="col-7 col-xl-8 word-break">{{ p.data.source }}</dd>
             }
         } @else if (p.shape === 'host_custom_notification' || p.shape === 'service_custom_notification') {
             <dt class="col-5 col-xl-4">{{ t('Command') }}</dt>
@@ -412,11 +352,6 @@
                 <dt class="col-5 col-xl-4">{{ t('Service UUID') }}</dt>
                 <dd class="col-7 col-xl-8 word-break"><code>{{ p.data.service_uuid }}</code></dd>
             }
-
-            @if (p.data.satellite_id) {
-                <dt class="col-5 col-xl-4">{{ t('Satellite') }}</dt>
-                <dd class="col-7 col-xl-8 word-break">{{ p.data.satellite_id }}</dd>
-            }
         } @else if (p.shape === 'host_reschedule') {
             <dt class="col-5 col-xl-4">{{ t('Command') }}</dt>
             <dd class="col-7 col-xl-8 word-break">
@@ -436,24 +371,9 @@
 
             <dt class="col-5 col-xl-4">{{ t('Host UUID') }}</dt>
             <dd class="col-7 col-xl-8 word-break"><code>{{ p.data.host_uuid }}</code></dd>
-
-            @if (p.data.satellite_id) {
-                <dt class="col-5 col-xl-4">{{ t('Satellite') }}</dt>
-                <dd class="col-7 col-xl-8 word-break">{{ p.data.satellite_id }}</dd>
-            }
         } @else if (p.shape === 'service_reschedule') {
             <dt class="col-5 col-xl-4">{{ t('Command') }}</dt>
             <dd class="col-7 col-xl-8 word-break"><code>{{ p.data.command }}</code></dd>
-
-            @if (p.data.active_checks_enabled !== null) {
-                <dt class="col-5 col-xl-4">{{ t('Active checks enabled') }}</dt>
-                <dd class="col-7 col-xl-8 word-break">
-                    {{ p.data.active_checks_enabled ? t('Yes') : t('No') }}
-                    @if (!p.data.active_checks_enabled) {
-                        <span class="text-muted ms-1">{{ t('Passive services are not rescheduled') }}</span>
-                    }
-                </dd>
-            }
 
             @if (p.data.source) {
                 <dt class="col-5 col-xl-4">{{ t('Source') }}</dt>
@@ -465,11 +385,6 @@
 
             <dt class="col-5 col-xl-4">{{ t('Service UUID') }}</dt>
             <dd class="col-7 col-xl-8 word-break"><code>{{ p.data.service_uuid }}</code></dd>
-
-            @if (p.data.satellite_id) {
-                <dt class="col-5 col-xl-4">{{ t('Satellite') }}</dt>
-                <dd class="col-7 col-xl-8 word-break">{{ p.data.satellite_id }}</dd>
-            }
         } @else if (p.shape === 'host_passive_result' || p.shape === 'service_passive_result') {
             <dt class="col-5 col-xl-4">{{ t('Command') }}</dt>
             <dd class="col-7 col-xl-8 word-break"><code>{{ p.data.command }}</code></dd>
@@ -507,11 +422,6 @@
                 <dt class="col-5 col-xl-4">{{ t('Service UUID') }}</dt>
                 <dd class="col-7 col-xl-8 word-break"><code>{{ p.data.service_uuid }}</code></dd>
             }
-
-            @if (p.data.satellite_id) {
-                <dt class="col-5 col-xl-4">{{ t('Satellite') }}</dt>
-                <dd class="col-7 col-xl-8 word-break">{{ p.data.satellite_id }}</dd>
-            }
         } @else if (p.shape === 'host_ack_delete' || p.shape === 'service_ack_delete') {
             <dt class="col-5 col-xl-4">{{ t('Command') }}</dt>
             <dd class="col-7 col-xl-8 word-break"><code>{{ p.data.command }}</code></dd>
@@ -546,11 +456,6 @@
             @if (p.shape === 'service_ack_delete') {
                 <dt class="col-5 col-xl-4">{{ t('Service UUID') }}</dt>
                 <dd class="col-7 col-xl-8 word-break"><code>{{ p.data.service_uuid }}</code></dd>
-            }
-
-            @if (p.data.satellite_id) {
-                <dt class="col-5 col-xl-4">{{ t('Satellite') }}</dt>
-                <dd class="col-7 col-xl-8 word-break">{{ p.data.satellite_id }}</dd>
             }
         } @else {
             <!-- Generic fallback: data does not match its schema or the type is unknown -->
