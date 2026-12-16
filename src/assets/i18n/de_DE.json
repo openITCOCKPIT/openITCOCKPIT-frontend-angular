@@ -6376,5 +6376,8 @@
   "GPU usage": "GPU-Auslastung",
   "All": "Alle",
   "Selected": "Ausgewählt",
-  "selected": "ausgewählt"
+  "selected": "ausgewählt",
+  "Hide null values": "Null-Werte ausblenden",
+  "If disabled, the line is interrupted where the check did not deliver any data": "Wenn deaktiviert, wird die Linie dort unterbrochen, wo der Check keine Daten geliefert hat",
+  "No data": "Keine Daten"
 }
