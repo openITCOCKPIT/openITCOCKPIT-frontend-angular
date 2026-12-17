@@ -5,10 +5,8 @@ import { parseEventlogData } from '../eventlog-data.schemas';
 import {
     DOWNTIME_TYPE_LABELS,
     formatEventlogTimestamp,
-    formatRecurringDowntimeTime,
     HOST_STATES,
-    SERVICE_STATES,
-    WEEKDAY_LABELS
+    SERVICE_STATES
 } from './eventlog-data.format';
 
 /**
@@ -30,7 +28,6 @@ export class EventlogDataSummaryComponent {
     public readonly parsed = computed(() => parseEventlogData(this.event().type, this.event().data));
 
     public readonly downtimeTypeLabels = DOWNTIME_TYPE_LABELS;
-    public readonly weekdayLabels = WEEKDAY_LABELS;
     public readonly hostStates = HOST_STATES;
     public readonly serviceStates = SERVICE_STATES;
 
@@ -44,11 +41,7 @@ export class EventlogDataSummaryComponent {
             case 'service_downtime':
             case 'host_downtime_delete':
             case 'service_downtime_delete':
-            case 'hostgroup_downtime':
-            case 'container_downtime':
-            case 'satellite_downtime':
-            case 'recurring_downtime':
-                // Time range or schedule is always shown
+                // Time range is always shown
                 return true;
             case 'host_ack':
                 return p.data.include_services || p.data.sticky || p.data.notify || !!p.data.comment;
@@ -80,13 +73,6 @@ export class EventlogDataSummaryComponent {
         const p = this.parsed();
         return p.shape !== 'generic' || Object.keys(p.data).length > 0;
     });
-
-    /**
-     * Start time of a recurring downtime in the user timezone
-     */
-    public formatRecurringTime(fromTime: string, serverTimezone: string): string {
-        return formatRecurringDowntimeTime(fromTime, serverTimezone, this.timezone());
-    }
 
     public formatTimestamp(timestamp: number): string {
         return formatEventlogTimestamp(timestamp, this.timezone());

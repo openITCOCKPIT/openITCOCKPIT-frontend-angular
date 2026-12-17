@@ -21,12 +21,10 @@ export interface EventlogsIndexParams {
     sort: string,
     page: number,
     direction: 'asc' | 'desc' | '', // asc or desc
-    // ITC-3897: Selected event types. Empty = all event types.
-    'types[]': string[],
     'filter[name]': string,                // Object (host, "host/service", host group, container, user, ...)
     'filter[user_name]': string,           // User who triggered the event
-    'filter[user_email]': string,
     'filter[Eventlogs.model][]': string[], // Object types
+    'filter[Eventlogs.type][]': string[],  // ITC-3897: Selected event types. Empty = all event types.
     'filter[from]': Date | string,
     'filter[to]': Date | string,
 }
@@ -39,11 +37,10 @@ export function getDefaultEventlogsIndexParams(): EventlogsIndexParams {
         sort: 'Eventlogs.id',
         page: 1,
         direction: 'desc',
-        'types[]': [],
         'filter[name]': '',
         'filter[user_name]': '',
-        'filter[user_email]': '',
         'filter[Eventlogs.model][]': [],
+        'filter[Eventlogs.type][]': [],
         'filter[from]': new Date(now.getTime() - (3600 * 24 * 30 * 4 * 1000)),
         'filter[to]': new Date(now.getTime() + (3600 * 24 * 5 * 1000)),
     }

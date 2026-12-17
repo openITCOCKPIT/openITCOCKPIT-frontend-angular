@@ -89,60 +89,6 @@ export function formatEventlogDuration(seconds: number): string {
 }
 
 /**
- * Translation keys of the weekdays of recurring downtimes (1 = Monday ... 7 = Sunday)
- */
-export const WEEKDAY_LABELS: Record<number, string> = {
-    1: 'Monday',
-    2: 'Tuesday',
-    3: 'Wednesday',
-    4: 'Thursday',
-    5: 'Friday',
-    6: 'Saturday',
-    7: 'Sunday'
-};
-
-/**
- * Offset of the timezone to UTC in minutes at the given time
- */
-function getTimezoneOffsetMinutes(date: Date, timezone: string): number {
-    const parts = new Intl.DateTimeFormat('en-US', {
-        timeZone: timezone,
-        hourCycle: 'h23',
-        year: 'numeric', month: '2-digit', day: '2-digit',
-        hour: '2-digit', minute: '2-digit', second: '2-digit'
-    }).formatToParts(date);
-    const get = (type: string): number => Number(parts.find(part => part.type === type)?.value);
-    const asUtc = Date.UTC(get('year'), get('month') - 1, get('day'), get('hour'), get('minute'), get('second'));
-    return Math.round((asUtc - date.getTime()) / 60000);
-}
-
-/**
- * Converts the start time of a recurring downtime ("HH:MM" in server time) to the user timezone,
- * like the list of recurring downtimes does. Uses the offsets of today.
- * Returns the stored time if a timezone is missing or unknown.
- */
-export function formatRecurringDowntimeTime(fromTime: string, serverTimezone: string, userTimezone?: string): string {
-    const match = /^(\d{1,2}):(\d{2})/.exec(fromTime);
-    if (!match || !userTimezone || userTimezone === serverTimezone) {
-        return fromTime;
-    }
-
-    try {
-        const now = new Date();
-        const wallClock = Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate(), Number(match[1]), Number(match[2]));
-        const instant = wallClock - getTimezoneOffsetMinutes(new Date(wallClock), serverTimezone) * 60000;
-        return new Intl.DateTimeFormat(undefined, {
-            timeZone: userTimezone,
-            hour: '2-digit',
-            minute: '2-digit'
-        }).format(new Date(instant));
-    } catch (e) {
-        // Unknown timezone
-        return fromTime;
-    }
-}
-
-/**
  * Translation keys of the downtime types, the same as in the maintenance modal
  */
 export const DOWNTIME_TYPE_LABELS: Record<number, string> = {

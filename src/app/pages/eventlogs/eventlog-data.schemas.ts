@@ -15,7 +15,6 @@ export type UserData = z.infer<typeof userDataSchema>;
 // Fields every downtime has
 const downtimeBaseSchema = z.object({
     command: z.string(),
-    source: z.string().optional(),
     host_uuid: z.string(),
     author_input: z.string().optional(),
     comment: z.string(),
@@ -36,62 +35,9 @@ export const serviceDowntimeDataSchema = downtimeBaseSchema.extend({
 });
 export type ServiceDowntimeData = z.infer<typeof serviceDowntimeDataSchema>;
 
-// Fields every downtime for a group of hosts has (host group, container)
-const groupDowntimeBaseSchema = z.object({
-    command: z.string(),           // Host downtime command sent for every host
-    source: z.string().optional(),
-    author_input: z.string().optional(),
-    comment: z.string(),
-    start: z.number().int(),       // Unix timestamp
-    end: z.number().int(),         // Unix timestamp
-    downtimetype: z.number().int().min(0).max(3),
-    include_services: z.boolean(),
-    host_count: z.number().int()   // Number of hosts that got a downtime
-});
-
-// hostgroup_downtime_create
-export const hostgroupDowntimeDataSchema = groupDowntimeBaseSchema.extend({
-    hostgroup_uuid: z.string()
-});
-export type HostgroupDowntimeData = z.infer<typeof hostgroupDowntimeDataSchema>;
-
-// container_downtime_create
-export const containerDowntimeDataSchema = groupDowntimeBaseSchema.extend({
-    is_recursive: z.boolean()
-});
-export type ContainerDowntimeData = z.infer<typeof containerDowntimeDataSchema>;
-
-// satellite_downtime_create (DistributeModule)
-export const satelliteDowntimeDataSchema = groupDowntimeBaseSchema;
-export type SatelliteDowntimeData = z.infer<typeof satelliteDowntimeDataSchema>;
-
-// host|service|hostgroup|container|satellite_recurring_downtime_create / _delete
-// Recurring downtimes are only stored in openITCOCKPIT, a cronjob sends the downtimes later. So there is no command.
-export const recurringDowntimeDataSchema = z.object({
-    source: z.string().optional(),
-    object_type: z.enum(['host', 'service', 'hostgroup', 'container', 'satellite']),
-    host_uuid: z.string().optional(),
-    service_uuid: z.string().optional(),
-    hostgroup_uuid: z.string().optional(),
-    systemdowntime_id: z.number().int().nullable(),
-    author_input: z.string().optional(),     // create
-    downtime_author: z.string().optional(),  // delete: author of the deleted downtime, not the user who deleted it
-    comment: z.string(),
-    weekdays: z.array(z.number().int().min(1).max(7)),  // 1 = Monday ... 7 = Sunday
-    day_of_month: z.string(),                // e.g. "1,15", empty if not used
-    from_time: z.string(),                   // "HH:MM" in server time, see timezone
-    timezone: z.string(),                    // Server timezone
-    duration: z.number().int(),              // Minutes
-    downtimetype: z.number().int().min(0).max(3).optional(),  // Not for services
-    include_services: z.boolean().optional(),
-    is_recursive: z.boolean().optional()     // Containers only
-});
-export type RecurringDowntimeData = z.infer<typeof recurringDowntimeDataSchema>;
-
 // Fields every deleted downtime has
 const downtimeDeleteBaseSchema = z.object({
     command: z.string(),
-    source: z.string().optional(),
     host_uuid: z.string(),
     internal_downtime_id: z.number().int(),
     downtime_author: z.string(),   // Author of the deleted downtime, not the user who deleted it
@@ -102,8 +48,9 @@ const downtimeDeleteBaseSchema = z.object({
 
 // host_downtime_delete
 export const hostDowntimeDeleteDataSchema = downtimeDeleteBaseSchema.extend({
-    include_services: z.boolean(),
-    deleted_service_downtimes: z.number().int()
+    // Only known for DEL_HOST_DOWNTIME via the API, the GUI deletes every service downtime as its own event
+    include_services: z.boolean().optional(),
+    deleted_service_downtimes: z.number().int().optional()
 });
 export type HostDowntimeDeleteData = z.infer<typeof hostDowntimeDeleteDataSchema>;
 
@@ -116,7 +63,6 @@ export type ServiceDowntimeDeleteData = z.infer<typeof serviceDowntimeDeleteData
 // host_ack_create
 export const hostAckDataSchema = z.object({
     command: z.string(),
-    source: z.string().optional(),
     host_uuid: z.string(),
     author_input: z.string().optional(),
     comment: z.string(),
@@ -129,7 +75,6 @@ export type HostAckData = z.infer<typeof hostAckDataSchema>;
 // service_ack_create
 export const serviceAckDataSchema = z.object({
     command: z.string(),
-    source: z.string().optional(),
     host_uuid: z.string(),
     service_uuid: z.string(),
     author_input: z.string().optional(),
@@ -142,7 +87,6 @@ export type ServiceAckData = z.infer<typeof serviceAckDataSchema>;
 // Fields every deleted acknowledgement has
 const ackDeleteBaseSchema = z.object({
     command: z.string(),
-    source: z.string().optional(),
     host_uuid: z.string(),
     ack_author: z.string(),        // Author of the deleted acknowledgement, not the user who deleted it
     comment: z.string(),
@@ -164,7 +108,6 @@ export type ServiceAckDeleteData = z.infer<typeof serviceAckDeleteDataSchema>;
 // host_notifications_enable, host_notifications_disable
 export const hostNotificationsDataSchema = z.object({
     command: z.string(),
-    source: z.string().optional(),
     host_uuid: z.string(),
     include_services: z.boolean()
 });
@@ -173,7 +116,6 @@ export type HostNotificationsData = z.infer<typeof hostNotificationsDataSchema>;
 // service_notifications_enable, service_notifications_disable
 export const serviceNotificationsDataSchema = z.object({
     command: z.string(),
-    source: z.string().optional(),
     host_uuid: z.string(),
     service_uuid: z.string()
 });
@@ -182,7 +124,6 @@ export type ServiceNotificationsData = z.infer<typeof serviceNotificationsDataSc
 // host_flapdetection_enable, host_flapdetection_disable
 export const hostFlapDetectionDataSchema = z.object({
     command: z.string(),
-    source: z.string().optional(),
     host_uuid: z.string()
 });
 export type HostFlapDetectionData = z.infer<typeof hostFlapDetectionDataSchema>;
@@ -196,7 +137,6 @@ export type ServiceFlapDetectionData = z.infer<typeof serviceFlapDetectionDataSc
 // host_active_checks_enable, host_active_checks_disable
 export const hostActiveChecksDataSchema = z.object({
     command: z.string(),
-    source: z.string().optional(),
     host_uuid: z.string()
 });
 export type HostActiveChecksData = z.infer<typeof hostActiveChecksDataSchema>;
@@ -210,14 +150,12 @@ export type ServiceActiveChecksData = z.infer<typeof serviceActiveChecksDataSche
 // Instance wide commands without object: system_notifications_*, system_flapdetection_*, system_freshness_checks_*
 export const systemCommandDataSchema = z.object({
     command: z.string(),
-    source: z.string().optional()
 });
 export type SystemCommandData = z.infer<typeof systemCommandDataSchema>;
 
 // host_custom_notification
 export const hostCustomNotificationDataSchema = z.object({
     command: z.string(),
-    source: z.string().optional(),
     host_uuid: z.string(),
     author_input: z.string().optional(),
     comment: z.string(),
@@ -236,7 +174,6 @@ export type ServiceCustomNotificationData = z.infer<typeof serviceCustomNotifica
 // host_reschedule
 export const hostRescheduleDataSchema = z.object({
     command: z.string(),
-    source: z.string().optional(),
     host_uuid: z.string(),
     include_services: z.boolean()
 });
@@ -245,7 +182,6 @@ export type HostRescheduleData = z.infer<typeof hostRescheduleDataSchema>;
 // service_reschedule
 export const serviceRescheduleDataSchema = z.object({
     command: z.string(),
-    source: z.string().optional(),
     host_uuid: z.string(),
     service_uuid: z.string()
 });
@@ -254,7 +190,6 @@ export type ServiceRescheduleData = z.infer<typeof serviceRescheduleDataSchema>;
 // host_passive_result
 export const hostPassiveResultDataSchema = z.object({
     command: z.string(),
-    source: z.string().optional(),
     host_uuid: z.string(),
     state: z.number().int(),        // 0 = Up, 1 = Down, 2 = Unreachable
     output: z.string(),
@@ -273,10 +208,6 @@ export type EventlogDataShape =
     'user'
     | 'host_downtime'
     | 'service_downtime'
-    | 'hostgroup_downtime'
-    | 'recurring_downtime'
-    | 'container_downtime'
-    | 'satellite_downtime'
     | 'host_downtime_delete'
     | 'service_downtime_delete'
     | 'host_ack'
@@ -306,19 +237,6 @@ export const EVENTLOG_TYPE_SHAPES: Record<string, EventlogDataShape> = {
     user_password_change: 'user',
     host_downtime_create: 'host_downtime',
     service_downtime_create: 'service_downtime',
-    hostgroup_downtime_create: 'hostgroup_downtime',
-    container_downtime_create: 'container_downtime',
-    satellite_downtime_create: 'satellite_downtime',
-    host_recurring_downtime_create: 'recurring_downtime',
-    host_recurring_downtime_delete: 'recurring_downtime',
-    service_recurring_downtime_create: 'recurring_downtime',
-    service_recurring_downtime_delete: 'recurring_downtime',
-    hostgroup_recurring_downtime_create: 'recurring_downtime',
-    hostgroup_recurring_downtime_delete: 'recurring_downtime',
-    container_recurring_downtime_create: 'recurring_downtime',
-    container_recurring_downtime_delete: 'recurring_downtime',
-    satellite_recurring_downtime_create: 'recurring_downtime',
-    satellite_recurring_downtime_delete: 'recurring_downtime',
     host_downtime_delete: 'host_downtime_delete',
     service_downtime_delete: 'service_downtime_delete',
     host_ack_create: 'host_ack',
@@ -355,10 +273,6 @@ export type ParsedEventlogData =
     | { shape: 'user', data: UserData }
     | { shape: 'host_downtime', data: HostDowntimeData }
     | { shape: 'service_downtime', data: ServiceDowntimeData }
-    | { shape: 'hostgroup_downtime', data: HostgroupDowntimeData }
-    | { shape: 'container_downtime', data: ContainerDowntimeData }
-    | { shape: 'satellite_downtime', data: SatelliteDowntimeData }
-    | { shape: 'recurring_downtime', data: RecurringDowntimeData }
     | { shape: 'host_downtime_delete', data: HostDowntimeDeleteData }
     | { shape: 'service_downtime_delete', data: ServiceDowntimeDeleteData }
     | { shape: 'host_ack', data: HostAckData }
@@ -406,34 +320,6 @@ export function parseEventlogData(type: string, data: unknown): ParsedEventlogDa
             const result = serviceDowntimeDataSchema.safeParse(data);
             if (result.success) {
                 return {shape: 'service_downtime', data: result.data};
-            }
-            break;
-        }
-        case 'hostgroup_downtime': {
-            const result = hostgroupDowntimeDataSchema.safeParse(data);
-            if (result.success) {
-                return {shape: 'hostgroup_downtime', data: result.data};
-            }
-            break;
-        }
-        case 'container_downtime': {
-            const result = containerDowntimeDataSchema.safeParse(data);
-            if (result.success) {
-                return {shape: 'container_downtime', data: result.data};
-            }
-            break;
-        }
-        case 'satellite_downtime': {
-            const result = satelliteDowntimeDataSchema.safeParse(data);
-            if (result.success) {
-                return {shape: 'satellite_downtime', data: result.data};
-            }
-            break;
-        }
-        case 'recurring_downtime': {
-            const result = recurringDowntimeDataSchema.safeParse(data);
-            if (result.success) {
-                return {shape: 'recurring_downtime', data: result.data};
             }
             break;
         }

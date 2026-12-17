@@ -102,10 +102,7 @@ export class EventlogsIndexComponent implements OnInit, OnDestroy, IndexPage {
     protected objectLinkPermissions = {
         hostBrowser: false,
         serviceBrowser: false,
-        userEdit: false,
-        hostgroupExtended: false,
-        containerDetails: false,
-        satelliteEdit: false
+        userEdit: false
     };
 
     // User timezone for timestamps in the event data
@@ -138,12 +135,9 @@ export class EventlogsIndexComponent implements OnInit, OnDestroy, IndexPage {
         this.subscriptions.add(combineLatest([
             this.PermissionsService.hasPermissionObservable(['hosts', 'browser']),
             this.PermissionsService.hasPermissionObservable(['services', 'browser']),
-            this.PermissionsService.hasPermissionObservable(['users', 'edit']),
-            this.PermissionsService.hasPermissionObservable(['hostgroups', 'extended']),
-            this.PermissionsService.hasPermissionObservable(['containers', 'showDetails']),
-            this.PermissionsService.hasPermissionObservable(['distributemodule', 'satellites', 'edit'])
-        ]).subscribe(([hostBrowser, serviceBrowser, userEdit, hostgroupExtended, containerDetails, satelliteEdit]) => {
-            this.objectLinkPermissions = {hostBrowser, serviceBrowser, userEdit, hostgroupExtended, containerDetails, satelliteEdit};
+            this.PermissionsService.hasPermissionObservable(['users', 'edit'])
+        ]).subscribe(([hostBrowser, serviceBrowser, userEdit]) => {
+            this.objectLinkPermissions = {hostBrowser, serviceBrowser, userEdit};
             this.cdr.markForCheck();
         }));
 
@@ -164,7 +158,7 @@ export class EventlogsIndexComponent implements OnInit, OnDestroy, IndexPage {
 
     public loadEventlogs() {
 
-        this.params['types[]'] = this.selectedTypes;
+        this.params['filter[Eventlogs.type][]'] = this.selectedTypes;
 
         this.params['filter[from]'] = formatDate(new Date(this.from), 'dd.MM.y HH:mm', 'en-US');
         this.params['filter[to]'] = formatDate(new Date(this.to), 'dd.MM.y HH:mm', 'en-US');
@@ -271,11 +265,10 @@ export class EventlogsIndexComponent implements OnInit, OnDestroy, IndexPage {
             'sort': this.params.sort,
             'page': this.params.page,
             'direction': this.params.direction,
-            'types[]': this.params['types[]'],
             'filter[name]': this.params['filter[name]'],
             'filter[user_name]': this.params['filter[user_name]'],
-            'filter[user_email]': this.params['filter[user_email]'],
             'filter[Eventlogs.model][]': this.params['filter[Eventlogs.model][]'],
+            'filter[Eventlogs.type][]': this.params['filter[Eventlogs.type][]'],
             'filter[from]': formatDate(new Date(this.from), 'dd.MM.y HH:mm', 'en-US'),
             'filter[to]': formatDate(new Date(this.to), 'dd.MM.y HH:mm', 'en-US')
         };

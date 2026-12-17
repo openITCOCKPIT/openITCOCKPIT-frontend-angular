@@ -75,22 +75,6 @@
                         <c-col md="6" class="mb-2">
                             <c-input-group>
                                 <span cInputGroupText>
-                                    <fa-icon [icon]="['fas', 'envelope']"></fa-icon>
-                                </span>
-                                <input (debouncedValue)="onFilterChange($event)"
-                                       [(ngModel)]="params['filter[user_email]']"
-                                       [placeholder]="'Filter by email' | transloco"
-                                       aria-label="user_email"
-                                       cFormControl
-                                       name="user_email"
-                                       oitcDebounce
-                                       type="text"
-                                />
-                            </c-input-group>
-                        </c-col>
-                        <c-col md="6" class="mb-2">
-                            <c-input-group>
-                                <span cInputGroupText>
                                     <fa-icon [icon]="['fas', 'filter']"></fa-icon>
                                 </span>
                                 <input (debouncedValue)="onFilterChange($event)"
@@ -246,28 +230,6 @@
                                             @case ('User') {
                                                 @if (objectLinkPermissions.userEdit && event.allow_edit) {
                                                     <a [routerLink]="['/', 'users', 'edit', event.object_id]">{{ event.name }}</a>
-                                                } @else {
-                                                    <span>{{ event.name }}</span>
-                                                }
-                                            }
-                                            @case ('Hostgroup') {
-                                                @if (objectLinkPermissions.hostgroupExtended) {
-                                                    <a [routerLink]="['/', 'hostgroups', 'extended', event.object_id]">{{ event.name }}</a>
-                                                } @else {
-                                                    <span>{{ event.name }}</span>
-                                                }
-                                            }
-                                            @case ('Container') {
-                                                @if (objectLinkPermissions.containerDetails) {
-                                                    <a [routerLink]="['/', 'containers', 'showDetails', event.object_id]">{{ event.name }}</a>
-                                                } @else {
-                                                    <span>{{ event.name }}</span>
-                                                }
-                                            }
-                                            @case ('Satellite') {
-                                                <!-- The satellite edit page needs write permissions to the container of the satellite -->
-                                                @if (objectLinkPermissions.satelliteEdit && event.allow_edit) {
-                                                    <a [routerLink]="['/', 'distribute_module', 'satellites', 'edit', event.object_id]">{{ event.name }}</a>
                                                 } @else {
                                                     <span>{{ event.name }}</span>
                                                 }
