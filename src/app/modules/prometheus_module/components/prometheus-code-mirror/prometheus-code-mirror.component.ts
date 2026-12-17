@@ -22,10 +22,21 @@ import { TranslocoService } from '@jsverse/transloco';
 import { oneDark } from '@codemirror/theme-one-dark';
 import { LayoutService } from '../../../../layouts/coreui/layout.service';
 import { CodeMirrorUpdateType } from '../../../../components/code-mirror-container/code-mirror-update-type';
+import { AuthService } from '../../../../auth/auth.service';
+let csrfAuthService: AuthService | null = null;
 
 const promQL = new PromQLExtension()
 promQL.setComplete({
     remote: {
+        // ITC-3958: Codemirror needs CSRF interception manually, or 403 occurs.
+        fetchFn: (input: RequestInfo | URL, init?: RequestInit) => {
+            const headers = new Headers(init?.headers);
+            const csrfToken = csrfAuthService?.csrfToken;
+            if (csrfToken) {
+                headers.set('X-CSRF-Token', csrfToken);
+            }
+            return fetch(input, {...init, headers});
+        },
         apiPrefix: '/prometheus_module/prometheusQuery/proxy'
     }
 });
@@ -49,6 +60,7 @@ export class PrometheusCodeMirrorComponent implements AfterViewInit, OnDestroy {
     private theme: 'light' | 'dark' = 'light';
 
     constructor() {
+        csrfAuthService = inject(AuthService);
         this.subscriptions.add(this.LayoutService.theme$.subscribe((theme) => {
             this.theme = theme;
         }));
