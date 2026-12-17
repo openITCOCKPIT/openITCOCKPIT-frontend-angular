@@ -8,11 +8,14 @@
     </a>
 }
 @if (isFlapping) {
-    <span class="flapping_airport stateClass"
-          [cTooltip]="humanState" cTooltipPlacement="right">
-        <fa-icon [icon]="(flappingState === 1 ? ['fas', 'circle']: ['far', 'circle'])" [ngClass]="flappingColor"
-                 class="flapping-padding"></fa-icon>
-        <fa-icon [icon]="(flappingState === 0 ? ['fas', 'circle']: ['far', 'circle'])"
-                 [ngClass]="flappingColor"></fa-icon>
+    <span class="flapping_airport stateClass" [cTooltip]="humanState" cTooltipPlacement="right">
+        <span class="flap-dot" [ngClass]="flappingColor">
+            <fa-icon class="flap-icon flap-filled" [icon]="['fas', 'circle']"></fa-icon>
+            <fa-icon class="flap-icon flap-outline" [icon]="['far', 'circle']"></fa-icon>
+        </span>
+        <span class="flap-dot flap-dot-2" [ngClass]="flappingColor">
+            <fa-icon class="flap-icon flap-filled" [icon]="['fas', 'circle']"></fa-icon>
+            <fa-icon class="flap-icon flap-outline" [icon]="['far', 'circle']"></fa-icon>
+        </span>
     </span>
 }

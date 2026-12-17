@@ -3,3 +3,76 @@
     height: 20px;
     padding: 0px;
 }
+
+/*
+ * Blinking "flapping" indicator.
+ *
+ * This used to be a setInterval(750) per service that toggled the icon between the solid and the
+ * outlined circle. Every tick called ChangeDetectorRef.detectChanges(), which flushed all
+ * afterRender effects of the whole page. With a few hundred flapping services the main thread was
+ * busy permanently and the filter inputs of the index pages became unusable.
+ *
+ * The animation is now done by the browser: both icons are stacked and fade in antiphase.
+ */
+.flapping_airport {
+    display: inline-flex;
+    align-items: center;
+    vertical-align: middle;
+}
+
+.flap-dot {
+    position: relative;
+    display: inline-block;
+    width: 1em;
+    height: 1em;
+    margin-right: 3px;
+    line-height: 1;
+}
+
+.flap-dot-2 {
+    margin-right: 0;
+}
+
+.flap-icon {
+    position: absolute;
+    left: 0;
+    top: 0;
+}
+
+.flap-filled {
+    animation: oitc-flap-blink 1.5s steps(1, end) infinite;
+}
+
+.flap-outline {
+    animation: oitc-flap-blink 1.5s steps(1, end) infinite reverse;
+}
+
+/* Second circle blinks in antiphase to the first one */
+.flap-dot-2 .flap-filled,
+.flap-dot-2 .flap-outline {
+    animation-delay: -0.75s;
+}
+
+@keyframes oitc-flap-blink {
+    0%,
+    49.99% {
+        opacity: 1;
+    }
+
+    50%,
+    100% {
+        opacity: 0;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .flap-filled {
+        animation: none;
+        opacity: 1;
+    }
+
+    .flap-outline {
+        animation: none;
+        opacity: 0;
+    }
+}
