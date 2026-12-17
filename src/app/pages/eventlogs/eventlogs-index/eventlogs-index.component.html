@@ -108,6 +108,27 @@
                             </c-input-group>
                         </c-col>
                         <c-col md="6" class="mb-2">
+                            <!-- ITC-3897: Event types grouped by category -->
+                            <c-input-group class="flex-nowrap">
+                                <span cInputGroupText>
+                                    {{ t('Event types') }}
+                                </span>
+                                <oitc-multi-select-optgroup
+                                    name="eventTypes"
+                                    id="eventTypes"
+                                    optionValue="value"
+                                    optionLabel="label"
+                                    [(ngModel)]="selectedTypes"
+                                    (onChange)="onFilterChange($event)"
+                                    [options]="typeOptions"
+                                    [debounce]="true"
+                                    [group]="true"
+                                    [placeholder]="t('All event types')"
+                                    class="flex-1">
+                                </oitc-multi-select-optgroup>
+                            </c-input-group>
+                        </c-col>
+                        <c-col md="6" class="mb-2">
                             <c-input-group>
                                 <span cInputGroupText>
                                     {{ t('From') }}
@@ -137,27 +158,6 @@
                                        oitcDebounce
                                        type="datetime-local"
                                 />
-                            </c-input-group>
-                        </c-col>
-                        <c-col md="6" class="mb-2">
-                            <!-- ITC-3897: Event types grouped by category -->
-                            <c-input-group class="flex-nowrap">
-                                <span cInputGroupText>
-                                    {{ t('Event types') }}
-                                </span>
-                                <oitc-multi-select-optgroup
-                                    name="eventTypes"
-                                    id="eventTypes"
-                                    optionValue="value"
-                                    optionLabel="label"
-                                    [(ngModel)]="selectedTypes"
-                                    (onChange)="onFilterChange($event)"
-                                    [options]="typeOptions"
-                                    [debounce]="true"
-                                    [group]="true"
-                                    [placeholder]="t('All event types')"
-                                    class="flex-1">
-                                </oitc-multi-select-optgroup>
                             </c-input-group>
                         </c-col>
                     </c-row>
