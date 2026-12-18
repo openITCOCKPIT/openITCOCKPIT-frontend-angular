@@ -110,7 +110,7 @@ export interface SendCustomNotificationItem {
     command: string,
     hostUuid: string,
     serviceUuid?: string,
-    options: 0 | 1 | 2 | 3, // 1 = force, 2 = broadcast, 3 = force and broadcast
+    options: 0 | 1 | 2 | 3, // Naemon bitmask: 1 = broadcast, 2 = force, 3 = broadcast and force
     author: string,
     comment: string,
 }
@@ -119,7 +119,7 @@ export interface ServiceSendCustomNotificationItem {
     command: string,
     hostUuid: string,
     serviceUuid: string,
-    options: 0 | 1 | 2 | 3, // 1 = force, 2 = broadcast, 3 = force and broadcast
+    options: 0 | 1 | 2 | 3, // Naemon bitmask: 1 = broadcast, 2 = force, 3 = broadcast and force
     author: string,
     comment: string,
 }

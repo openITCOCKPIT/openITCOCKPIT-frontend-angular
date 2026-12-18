@@ -1,0 +1,286 @@
+<ng-container *transloco="let t">
+    @let p = parsed();
+    <dl class="row mb-0 small">
+        @if (p.shape === 'user') {
+            <dt class="col-5 col-xl-4">{{ t('Email') }}</dt>
+            <dd class="col-7 col-xl-8 word-break">{{ p.data.user_email }}</dd>
+        } @else if (p.shape === 'host_downtime_delete' || p.shape === 'service_downtime_delete') {
+            <dt class="col-5 col-xl-4">{{ t('Command') }}</dt>
+            <dd class="col-7 col-xl-8 word-break"><code>{{ p.data.command }}</code></dd>
+
+            <dt class="col-5 col-xl-4">{{ t('Start') }}</dt>
+            <dd class="col-7 col-xl-8 word-break">{{ formatTimestamp(p.data.start) }}</dd>
+
+            <dt class="col-5 col-xl-4">{{ t('End') }}</dt>
+            <dd class="col-7 col-xl-8 word-break">{{ formatTimestamp(p.data.end) }}</dd>
+
+            <dt class="col-5 col-xl-4">{{ t('Duration') }}</dt>
+            <dd class="col-7 col-xl-8 word-break">{{ formatDuration(p.data.end - p.data.start) }}</dd>
+
+            <dt class="col-5 col-xl-4">{{ t('Comment') }}</dt>
+            <dd class="col-7 col-xl-8 word-break">{{ p.data.comment }}</dd>
+
+            <dt class="col-5 col-xl-4">{{ t('Author') }}</dt>
+            <dd class="col-7 col-xl-8 word-break">{{ p.data.downtime_author }}</dd>
+
+            @if (p.shape === 'host_downtime_delete' && p.data.include_services !== undefined) {
+                <dt class="col-5 col-xl-4">{{ t('Host including services') }}</dt>
+                <dd class="col-7 col-xl-8 word-break">
+                    {{ p.data.include_services ? t('Yes') : t('No') }}
+                    @if (p.data.include_services) {
+                        ({{ p.data.deleted_service_downtimes }} {{ t('Service downtimes') }})
+                    }
+                </dd>
+            }
+
+            <dt class="col-5 col-xl-4">{{ t('Internal downtime id') }}</dt>
+            <dd class="col-7 col-xl-8 word-break">{{ p.data.internal_downtime_id }}</dd>
+
+            <dt class="col-5 col-xl-4">{{ t('Host UUID') }}</dt>
+            <dd class="col-7 col-xl-8 word-break"><code>{{ p.data.host_uuid }}</code></dd>
+
+            @if (p.shape === 'service_downtime_delete') {
+                <dt class="col-5 col-xl-4">{{ t('Service UUID') }}</dt>
+                <dd class="col-7 col-xl-8 word-break"><code>{{ p.data.service_uuid }}</code></dd>
+            }
+        } @else if (p.shape === 'host_downtime' || p.shape === 'service_downtime') {
+            <dt class="col-5 col-xl-4">{{ t('Command') }}</dt>
+            <dd class="col-7 col-xl-8 word-break">
+                <code>{{ p.data.command }}</code>
+                @if (p.shape === 'host_downtime' && p.data.include_services && includeServicesCommands[p.data.command]) {
+                    <br><code>{{ includeServicesCommands[p.data.command] }}</code>
+                }
+            </dd>
+
+            @if (p.shape === 'host_downtime') {
+                <dt class="col-5 col-xl-4">{{ t('Downtime type') }}</dt>
+                <dd class="col-7 col-xl-8 word-break">{{ t(downtimeTypeLabels[p.data.downtimetype]) }}</dd>
+            }
+
+            <dt class="col-5 col-xl-4">{{ t('Start') }}</dt>
+            <dd class="col-7 col-xl-8 word-break">{{ formatTimestamp(p.data.start) }}</dd>
+
+            <dt class="col-5 col-xl-4">{{ t('End') }}</dt>
+            <dd class="col-7 col-xl-8 word-break">{{ formatTimestamp(p.data.end) }}</dd>
+
+            <dt class="col-5 col-xl-4">{{ t('Duration') }}</dt>
+            <dd class="col-7 col-xl-8 word-break">{{ formatDuration(p.data.end - p.data.start) }}</dd>
+
+            <dt class="col-5 col-xl-4">{{ t('Comment') }}</dt>
+            <dd class="col-7 col-xl-8 word-break">{{ p.data.comment }}</dd>
+
+            @if (p.data.author_input !== undefined) {
+                <dt class="col-5 col-xl-4">{{ t('Author') }}</dt>
+                <dd class="col-7 col-xl-8 word-break">{{ p.data.author_input }}</dd>
+            }
+
+            <dt class="col-5 col-xl-4">{{ t('Host UUID') }}</dt>
+            <dd class="col-7 col-xl-8 word-break"><code>{{ p.data.host_uuid }}</code></dd>
+
+            @if (p.shape === 'service_downtime') {
+                <dt class="col-5 col-xl-4">{{ t('Service UUID') }}</dt>
+                <dd class="col-7 col-xl-8 word-break"><code>{{ p.data.service_uuid }}</code></dd>
+            }
+        } @else if (p.shape === 'host_ack') {
+            <dt class="col-5 col-xl-4">{{ t('Command') }}</dt>
+            <dd class="col-7 col-xl-8 word-break">
+                <code>{{ p.data.command }}</code>
+                @if (p.data.include_services && includeServicesCommands[p.data.command]) {
+                    <br><code>{{ includeServicesCommands[p.data.command] }}</code>
+                }
+            </dd>
+
+            <dt class="col-5 col-xl-4">{{ t('Comment') }}</dt>
+            <dd class="col-7 col-xl-8 word-break">{{ p.data.comment }}</dd>
+
+            <dt class="col-5 col-xl-4">{{ t('Host including services') }}</dt>
+            <dd class="col-7 col-xl-8 word-break">{{ p.data.include_services ? t('Yes') : t('No') }}</dd>
+
+            <dt class="col-5 col-xl-4">{{ t('Sticky') }}</dt>
+            <dd class="col-7 col-xl-8 word-break">{{ p.data.sticky ? t('Yes') : t('No') }}</dd>
+
+            <dt class="col-5 col-xl-4">{{ t('Notify') }}</dt>
+            <dd class="col-7 col-xl-8 word-break">{{ p.data.notify ? t('Yes') : t('No') }}</dd>
+
+            @if (p.data.author_input !== undefined) {
+                <dt class="col-5 col-xl-4">{{ t('Author') }}</dt>
+                <dd class="col-7 col-xl-8 word-break">{{ p.data.author_input }}</dd>
+            }
+
+            <dt class="col-5 col-xl-4">{{ t('Host UUID') }}</dt>
+            <dd class="col-7 col-xl-8 word-break"><code>{{ p.data.host_uuid }}</code></dd>
+        } @else if (p.shape === 'service_ack') {
+            <dt class="col-5 col-xl-4">{{ t('Command') }}</dt>
+            <dd class="col-7 col-xl-8 word-break"><code>{{ p.data.command }}</code></dd>
+
+            <dt class="col-5 col-xl-4">{{ t('Comment') }}</dt>
+            <dd class="col-7 col-xl-8 word-break">{{ p.data.comment }}</dd>
+
+            <dt class="col-5 col-xl-4">{{ t('Sticky') }}</dt>
+            <dd class="col-7 col-xl-8 word-break">{{ p.data.sticky ? t('Yes') : t('No') }}</dd>
+
+            <dt class="col-5 col-xl-4">{{ t('Notify') }}</dt>
+            <dd class="col-7 col-xl-8 word-break">{{ p.data.notify ? t('Yes') : t('No') }}</dd>
+
+            @if (p.data.author_input !== undefined) {
+                <dt class="col-5 col-xl-4">{{ t('Author') }}</dt>
+                <dd class="col-7 col-xl-8 word-break">{{ p.data.author_input }}</dd>
+            }
+
+            <dt class="col-5 col-xl-4">{{ t('Host UUID') }}</dt>
+            <dd class="col-7 col-xl-8 word-break"><code>{{ p.data.host_uuid }}</code></dd>
+
+            <dt class="col-5 col-xl-4">{{ t('Service UUID') }}</dt>
+            <dd class="col-7 col-xl-8 word-break"><code>{{ p.data.service_uuid }}</code></dd>
+        } @else if (p.shape === 'host_notifications' || p.shape === 'service_notifications') {
+            <dt class="col-5 col-xl-4">{{ t('Command') }}</dt>
+            <dd class="col-7 col-xl-8 word-break">
+                <code>{{ p.data.command }}</code>
+                @if (p.shape === 'host_notifications' && p.data.include_services && includeServicesCommands[p.data.command]) {
+                    <br><code>{{ includeServicesCommands[p.data.command] }}</code>
+                }
+            </dd>
+
+            @if (p.shape === 'host_notifications') {
+                <dt class="col-5 col-xl-4">{{ t('Host including services') }}</dt>
+                <dd class="col-7 col-xl-8 word-break">{{ p.data.include_services ? t('Yes') : t('No') }}</dd>
+            }
+
+            <dt class="col-5 col-xl-4">{{ t('Host UUID') }}</dt>
+            <dd class="col-7 col-xl-8 word-break"><code>{{ p.data.host_uuid }}</code></dd>
+
+            @if (p.shape === 'service_notifications') {
+                <dt class="col-5 col-xl-4">{{ t('Service UUID') }}</dt>
+                <dd class="col-7 col-xl-8 word-break"><code>{{ p.data.service_uuid }}</code></dd>
+            }
+        } @else if (p.shape === 'host_flapdetection' || p.shape === 'service_flapdetection'
+            || p.shape === 'host_check' || p.shape === 'service_check') {
+            <dt class="col-5 col-xl-4">{{ t('Command') }}</dt>
+            <dd class="col-7 col-xl-8 word-break"><code>{{ p.data.command }}</code></dd>
+
+            <dt class="col-5 col-xl-4">{{ t('Host UUID') }}</dt>
+            <dd class="col-7 col-xl-8 word-break"><code>{{ p.data.host_uuid }}</code></dd>
+
+            @if (p.shape === 'service_flapdetection' || p.shape === 'service_check') {
+                <dt class="col-5 col-xl-4">{{ t('Service UUID') }}</dt>
+                <dd class="col-7 col-xl-8 word-break"><code>{{ p.data.service_uuid }}</code></dd>
+            }
+        } @else if (p.shape === 'system_command') {
+            <dt class="col-5 col-xl-4">{{ t('Command') }}</dt>
+            <dd class="col-7 col-xl-8 word-break"><code>{{ p.data.command }}</code></dd>
+        } @else if (p.shape === 'host_custom_notification' || p.shape === 'service_custom_notification') {
+            <dt class="col-5 col-xl-4">{{ t('Command') }}</dt>
+            <dd class="col-7 col-xl-8 word-break"><code>{{ p.data.command }}</code></dd>
+
+            <dt class="col-5 col-xl-4">{{ t('Comment') }}</dt>
+            <dd class="col-7 col-xl-8 word-break">{{ p.data.comment }}</dd>
+
+            <dt class="col-5 col-xl-4">{{ t('Force') }}</dt>
+            <dd class="col-7 col-xl-8 word-break">{{ p.data.forced ? t('Yes') : t('No') }}</dd>
+
+            <dt class="col-5 col-xl-4">{{ t('Broadcast') }}</dt>
+            <dd class="col-7 col-xl-8 word-break">{{ p.data.broadcast ? t('Yes') : t('No') }}</dd>
+
+            @if (p.data.author_input !== undefined) {
+                <dt class="col-5 col-xl-4">{{ t('Author') }}</dt>
+                <dd class="col-7 col-xl-8 word-break">{{ p.data.author_input }}</dd>
+            }
+
+            <dt class="col-5 col-xl-4">{{ t('Host UUID') }}</dt>
+            <dd class="col-7 col-xl-8 word-break"><code>{{ p.data.host_uuid }}</code></dd>
+
+            @if (p.shape === 'service_custom_notification') {
+                <dt class="col-5 col-xl-4">{{ t('Service UUID') }}</dt>
+                <dd class="col-7 col-xl-8 word-break"><code>{{ p.data.service_uuid }}</code></dd>
+            }
+        } @else if (p.shape === 'host_reschedule') {
+            <dt class="col-5 col-xl-4">{{ t('Command') }}</dt>
+            <dd class="col-7 col-xl-8 word-break">
+                <code>{{ p.data.command }}</code>
+                @if (p.data.include_services && includeServicesCommands[p.data.command]) {
+                    <br><code>{{ includeServicesCommands[p.data.command] }}</code>
+                }
+            </dd>
+
+            <dt class="col-5 col-xl-4">{{ t('Host including services') }}</dt>
+            <dd class="col-7 col-xl-8 word-break">{{ p.data.include_services ? t('Yes') : t('No') }}</dd>
+
+            <dt class="col-5 col-xl-4">{{ t('Host UUID') }}</dt>
+            <dd class="col-7 col-xl-8 word-break"><code>{{ p.data.host_uuid }}</code></dd>
+        } @else if (p.shape === 'service_reschedule') {
+            <dt class="col-5 col-xl-4">{{ t('Command') }}</dt>
+            <dd class="col-7 col-xl-8 word-break"><code>{{ p.data.command }}</code></dd>
+
+            <dt class="col-5 col-xl-4">{{ t('Host UUID') }}</dt>
+            <dd class="col-7 col-xl-8 word-break"><code>{{ p.data.host_uuid }}</code></dd>
+
+            <dt class="col-5 col-xl-4">{{ t('Service UUID') }}</dt>
+            <dd class="col-7 col-xl-8 word-break"><code>{{ p.data.service_uuid }}</code></dd>
+        } @else if (p.shape === 'host_passive_result' || p.shape === 'service_passive_result') {
+            <dt class="col-5 col-xl-4">{{ t('Command') }}</dt>
+            <dd class="col-7 col-xl-8 word-break"><code>{{ p.data.command }}</code></dd>
+
+            <dt class="col-5 col-xl-4">{{ t('State') }}</dt>
+            <dd class="col-7 col-xl-8 word-break">
+                @let state = (p.shape === 'host_passive_result' ? hostStates : serviceStates)[p.data.state];
+                @if (state) {
+                    <span class="badge {{ state.className }}">{{ t(state.label) }}</span>
+                } @else {
+                    {{ p.data.state }}
+                }
+            </dd>
+
+            <dt class="col-5 col-xl-4">{{ t('Output') }}</dt>
+            <dd class="col-7 col-xl-8 word-break">{{ p.data.output }}</dd>
+
+            <dt class="col-5 col-xl-4">{{ t('Force to hard state') }}</dt>
+            <dd class="col-7 col-xl-8 word-break">{{ p.data.force_hardstate ? t('Yes') : t('No') }}</dd>
+
+            <dt class="col-5 col-xl-4">{{ t('Host UUID') }}</dt>
+            <dd class="col-7 col-xl-8 word-break"><code>{{ p.data.host_uuid }}</code></dd>
+
+            @if (p.shape === 'service_passive_result') {
+                <dt class="col-5 col-xl-4">{{ t('Service UUID') }}</dt>
+                <dd class="col-7 col-xl-8 word-break"><code>{{ p.data.service_uuid }}</code></dd>
+            }
+        } @else if (p.shape === 'host_ack_delete' || p.shape === 'service_ack_delete') {
+            <dt class="col-5 col-xl-4">{{ t('Command') }}</dt>
+            <dd class="col-7 col-xl-8 word-break"><code>{{ p.data.command }}</code></dd>
+
+            <dt class="col-5 col-xl-4">{{ t('Comment') }}</dt>
+            <dd class="col-7 col-xl-8 word-break">{{ p.data.comment }}</dd>
+
+            <dt class="col-5 col-xl-4">{{ t('Author') }}</dt>
+            <dd class="col-7 col-xl-8 word-break">{{ p.data.ack_author }}</dd>
+
+            @if (p.data.entry_time > 0) {
+                <dt class="col-5 col-xl-4">{{ t('Set at') }}</dt>
+                <dd class="col-7 col-xl-8 word-break">{{ formatTimestamp(p.data.entry_time) }}</dd>
+            }
+
+            <dt class="col-5 col-xl-4">{{ t('Sticky') }}</dt>
+            <dd class="col-7 col-xl-8 word-break">{{ p.data.sticky ? t('Yes') : t('No') }}</dd>
+
+            @if (p.data.notify !== undefined) {
+                <dt class="col-5 col-xl-4">{{ t('Notify') }}</dt>
+                <dd class="col-7 col-xl-8 word-break">{{ p.data.notify ? t('Yes') : t('No') }}</dd>
+            }
+
+            <dt class="col-5 col-xl-4">{{ t('Host UUID') }}</dt>
+            <dd class="col-7 col-xl-8 word-break"><code>{{ p.data.host_uuid }}</code></dd>
+
+            @if (p.shape === 'service_ack_delete') {
+                <dt class="col-5 col-xl-4">{{ t('Service UUID') }}</dt>
+                <dd class="col-7 col-xl-8 word-break"><code>{{ p.data.service_uuid }}</code></dd>
+            }
+        } @else {
+            <!-- Generic fallback: data does not match its schema or the type is unknown -->
+            @for (item of p.data | keyvalue: keepOrder; track item.key) {
+                <dt class="col-5 col-xl-4 word-break"><code>{{ item.key }}</code></dt>
+                <dd class="col-7 col-xl-8 word-break">{{ formatValue(item.value) }}</dd>
+            } @empty {
+                <dd class="col-12 text-muted">{{ t('No data') }}</dd>
+            }
+        }
+    </dl>
+</ng-container>

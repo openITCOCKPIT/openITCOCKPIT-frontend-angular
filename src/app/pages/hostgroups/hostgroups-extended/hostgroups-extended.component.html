@@ -154,14 +154,14 @@
                                     </li>
                                     <li cDropdownDivider></li>
                                     <li>
-                                        <oitc-actions-button-element [permission]="'hostgroups.copy'"
+                                        <oitc-actions-button-element [permission]="'nagiosmodule.cmd.submit'"
                                                                      (click)="toggleResetCheckModal()">
                                             <fa-icon [icon]="['fas', 'refresh']"></fa-icon>
                                             {{ t('Reset check time') }}
                                         </oitc-actions-button-element>
                                     </li>
                                     <li>
-                                        <oitc-actions-button-element [permission]="'hostgroups.copy'"
+                                        <oitc-actions-button-element [permission]="'nagiosmodule.cmd.submit'"
                                                                      (click)="toggleDowntimeModal()">
                                             <fa-icon [icon]="['fas', 'clock']"></fa-icon>
                                             {{ t('Set planned maintenance times') }}
@@ -178,14 +178,14 @@
                                         </a>
                                     </li>
                                     <li>
-                                        <oitc-actions-button-element [permission]="'hostgroups.copy'"
+                                        <oitc-actions-button-element [permission]="'nagiosmodule.cmd.submit'"
                                                                      (click)="disableNotifications()">
                                             <fa-icon [icon]="['far', 'envelope']"></fa-icon>
                                             {{ t('Disable notifications') }}
                                         </oitc-actions-button-element>
                                     </li>
                                     <li>
-                                        <oitc-actions-button-element [permission]="'hostgroups.copy'"
+                                        <oitc-actions-button-element [permission]="'nagiosmodule.cmd.submit'"
                                                                      (click)="enableNotifications()">
                                             <fa-icon [icon]="['fas', 'envelope']"></fa-icon>
                                             {{ t('Enable notifications') }}

@@ -1,0 +1,65 @@
+<ng-container *transloco="let t">
+    @let p = parsed();
+    @if (p.shape === 'host_downtime' || p.shape === 'service_downtime' || p.shape === 'host_downtime_delete' || p.shape === 'service_downtime_delete') {
+        <span>
+            <span class="text-nowrap">{{ formatTimestamp(p.data.start) }}</span> –
+            <span class="text-nowrap">{{ formatTimestamp(p.data.end) }}</span>
+        </span>
+        <!-- Downtime type 0 (individual hosts) is the default and gets no badge -->
+        @if (p.shape === 'host_downtime' && p.data.downtimetype > 0) {
+            <span class="badge bg-secondary ms-1">{{ t(downtimeTypeLabels[p.data.downtimetype]) }}</span>
+        }
+        @if (p.shape === 'host_downtime_delete' && p.data.include_services) {
+            <span class="badge bg-secondary ms-1">{{ t('Host including services') }}</span>
+        }
+        @if (p.data.comment) {
+            <span class="text-muted ms-1 text-break" title="{{ p.data.comment }}">· „{{ p.data.comment }}“</span>
+        }
+    } @else if (p.shape === 'host_ack' || p.shape === 'service_ack' || p.shape === 'host_ack_delete' || p.shape === 'service_ack_delete') {
+        @if (p.shape === 'host_ack' && p.data.include_services) {
+            <span class="badge bg-secondary me-1">{{ t('Host including services') }}</span>
+        }
+        @if (p.data.sticky) {
+            <span class="badge bg-secondary me-1">{{ t('Sticky') }}</span>
+        }
+        @if (p.data.notify) {
+            <span class="badge bg-secondary me-1">{{ t('Notify') }}</span>
+        }
+        @if (p.data.comment) {
+            <span class="text-muted text-break" title="{{ p.data.comment }}">„{{ p.data.comment }}“</span>
+        }
+    } @else if (p.shape === 'host_notifications' || p.shape === 'service_notifications') {
+        @if (p.shape === 'host_notifications' && p.data.include_services) {
+            <span class="badge bg-secondary me-1">{{ t('Host including services') }}</span>
+        }
+    } @else if (p.shape === 'host_custom_notification' || p.shape === 'service_custom_notification') {
+        @if (p.data.forced) {
+            <span class="badge bg-secondary me-1">{{ t('Force') }}</span>
+        }
+        @if (p.data.broadcast) {
+            <span class="badge bg-secondary me-1">{{ t('Broadcast') }}</span>
+        }
+        @if (p.data.comment) {
+            <span class="text-muted text-break" title="{{ p.data.comment }}">„{{ p.data.comment }}“</span>
+        }
+    } @else if (p.shape === 'host_reschedule') {
+        @if (p.data.include_services) {
+            <span class="badge bg-secondary me-1">{{ t('Host including services') }}</span>
+        }
+    } @else if (p.shape === 'host_passive_result' || p.shape === 'service_passive_result') {
+        @let state = (p.shape === 'host_passive_result' ? hostStates : serviceStates)[p.data.state];
+        @if (state) {
+            <span class="badge {{ state.className }} me-1">{{ t(state.label) }}</span>
+        }
+        @if (p.data.force_hardstate) {
+            <span class="badge bg-secondary me-1">{{ t('Hard state') }}</span>
+        }
+        @if (p.data.output) {
+            <span class="text-muted text-break" title="{{ p.data.output }}">„{{ p.data.output }}“</span>
+        }
+    }
+    <!-- Nothing to summarize (e.g. user events, no badges and no comment): point to the expandable details -->
+    @if (!hasSummary() && hasDetails()) {
+        <span class="text-muted fst-italic">{{ t('Show details') }}</span>
+    }
+</ng-container>

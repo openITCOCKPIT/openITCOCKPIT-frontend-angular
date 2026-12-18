@@ -99,16 +99,8 @@ export class HostsSendCustomNotificationModalComponent implements OnDestroy {
             return;
         }
 
-        let options: 0 | 1 | 2 | 3 = 0;
-        if (this.sentNotificationModal.force) {
-            options = 1;
-        }
-        if (this.sentNotificationModal.broadcast) {
-            options = 2;
-        }
-        if (this.sentNotificationModal.force && this.sentNotificationModal.broadcast) {
-            options = 3;
-        }
+        // Naemon bitmask (naemon/common.h): 1 = NOTIFICATION_OPTION_BROADCAST, 2 = NOTIFICATION_OPTION_FORCED
+        const options = ((this.sentNotificationModal.broadcast ? 1 : 0) | (this.sentNotificationModal.force ? 2 : 0)) as 0 | 1 | 2 | 3;
 
         this.items.forEach((element: SendCustomNotificationItem) => {
             element.comment = this.sentNotificationModal.comment;

@@ -59,11 +59,27 @@
                         <c-col md="6" class="mb-2">
                             <c-input-group>
                                 <span cInputGroupText>
+                                    <fa-icon [icon]="['fas', 'user']"></fa-icon>
+                                </span>
+                                <input (debouncedValue)="onFilterChange($event)"
+                                       [(ngModel)]="params['filter[user_name]']"
+                                       [placeholder]="'Filter by user' | transloco"
+                                       aria-label="user_name"
+                                       cFormControl
+                                       name="user_name"
+                                       oitcDebounce
+                                       type="text"
+                                />
+                            </c-input-group>
+                        </c-col>
+                        <c-col md="6" class="mb-2">
+                            <c-input-group>
+                                <span cInputGroupText>
                                     <fa-icon [icon]="['fas', 'filter']"></fa-icon>
                                 </span>
                                 <input (debouncedValue)="onFilterChange($event)"
                                        [(ngModel)]="params['filter[name]']"
-                                       [placeholder]="'Filter by name' | transloco"
+                                       [placeholder]="'Filter by object' | transloco"
                                        aria-label="name"
                                        cFormControl
                                        name="name"
@@ -73,26 +89,44 @@
                             </c-input-group>
                         </c-col>
                         <c-col md="6" class="mb-2">
-                            <c-input-group>
+                            <c-input-group class="flex-nowrap">
                                 <span cInputGroupText>
-                                    <fa-icon [icon]="['fas', 'envelope']"></fa-icon>
+                                    {{ t('Object types') }}
                                 </span>
-                                <input (debouncedValue)="onFilterChange($event)"
-                                       [(ngModel)]="params['filter[user_email]']"
-                                       [placeholder]="'Filter by email' | transloco"
-                                       aria-label="name"
-                                       cFormControl
-                                       name="user_email"
-                                       oitcDebounce
-                                       type="text"
-                                />
+                                <oitc-multi-select
+                                    name="objectTypes"
+                                    id="objectTypes"
+                                    optionValue="key"
+                                    optionLabel="value"
+                                    [(ngModel)]="params['filter[Eventlogs.model][]']"
+                                    (onChange)="onFilterChange($event)"
+                                    [options]="objectTypeOptions"
+                                    [debounce]="true"
+                                    [placeholder]="t('All object types')"
+                                    class="flex-1">
+                                </oitc-multi-select>
                             </c-input-group>
-                            <c-row class="my-1">
-                                <c-col class="text-info small">
-                                    <fa-icon [icon]="['fas', 'info-circle']" class="text-info"></fa-icon>
-                                    {{ t('E-mail filter does not search for deleted users!') }}
-                                </c-col>
-                            </c-row>
+                        </c-col>
+                        <c-col md="6" class="mb-2">
+                            <!-- ITC-3897: Event types grouped by category -->
+                            <c-input-group class="flex-nowrap">
+                                <span cInputGroupText>
+                                    {{ t('Event types') }}
+                                </span>
+                                <oitc-multi-select-optgroup
+                                    name="eventTypes"
+                                    id="eventTypes"
+                                    optionValue="value"
+                                    optionLabel="label"
+                                    [(ngModel)]="selectedTypes"
+                                    (onChange)="onFilterChange($event)"
+                                    [options]="typeOptions"
+                                    [debounce]="true"
+                                    [group]="true"
+                                    [placeholder]="t('All event types')"
+                                    class="flex-1">
+                                </oitc-multi-select-optgroup>
+                            </c-input-group>
                         </c-col>
                         <c-col md="6" class="mb-2">
                             <c-input-group>
@@ -117,7 +151,7 @@
                                 </span>
                                 <input (debouncedValue)="onFilterChange($event)"
                                        [(ngModel)]="to"
-                                       [placeholder]="'From date' | transloco"
+                                       [placeholder]="'To date' | transloco"
                                        aria-label="to"
                                        name="to"
                                        cFormControl
@@ -125,51 +159,6 @@
                                        type="datetime-local"
                                 />
                             </c-input-group>
-                        </c-col>
-                    </c-row>
-                    <c-row>
-                        <c-col md="6">
-                            <fieldset>
-                                <h5>
-                                    {{ t('Log type') }}
-                                </h5>
-                                <c-form-check>
-                                    <input (debouncedValue)="onFilterChange($event)"
-                                           [(ngModel)]="tmpFilter.Types.login" cFormCheckInput
-                                           class="checkbox-lg checkbox-primary"
-                                           id="login"
-                                           name="login"
-                                           oitcDebounce
-                                           type="checkbox"/>
-                                    <label cFormCheckLabel for="login" class="ms-1 mt-1">
-                                        {{ t('User Login') }}
-                                    </label>
-                                </c-form-check>
-                                <c-form-check>
-                                    <input (debouncedValue)="onFilterChange($event)"
-                                           [(ngModel)]="tmpFilter.Types.user_delete" cFormCheckInput
-                                           class="checkbox-lg checkbox-primary"
-                                           id="userDelete"
-                                           name="userDelete"
-                                           oitcDebounce
-                                           type="checkbox"/>
-                                    <label cFormCheckLabel for="userDelete" class="ms-1 mt-1">
-                                        {{ t('User Delete') }}
-                                    </label>
-                                </c-form-check>
-                                <c-form-check>
-                                    <input (debouncedValue)="onFilterChange($event)"
-                                           [(ngModel)]="tmpFilter.Types.user_password_change" cFormCheckInput
-                                           class="checkbox-lg checkbox-primary"
-                                           id="userPasswordChange"
-                                           name="userPAsswordChange"
-                                           oitcDebounce
-                                           type="checkbox"/>
-                                    <label cFormCheckLabel for="userPasswordChange" class="ms-1 mt-1">
-                                        {{ t('User Password Change') }}
-                                    </label>
-                                </c-form-check>
-                            </fieldset>
                         </c-col>
                     </c-row>
                     <c-row class="mt-2">
@@ -195,14 +184,14 @@
                         {{ t('Event Type') }}
                     </th>
                     <th scope="col" mat-sort-header="name">
-                        {{ t('Name') }}
+                        {{ t('Object name') }}
                     </th>
-                    @if (eventlogs && ( eventlogs.logTypes.includes('login') || eventlogs.logTypes.includes('user_delete') || eventlogs.logTypes.includes('user_password_change') )) {
-                        <th scope="col" mat-sort-header="user_email"
-                        >
-                            {{ t('Email') }}
-                        </th>
-                    }
+                    <th scope="col" mat-sort-header="user_name">
+                        {{ t('User') }}
+                    </th>
+                    <th scope="col" class="eventlog-details-column">
+                        {{ t('Details') }}
+                    </th>
                     <th scope="col" mat-sort-header="Eventlogs.created">
                         {{ t('Date') }}
                     </th>
@@ -210,7 +199,7 @@
                 </thead>
                 @if (eventlogs) {
                     <tbody>
-                        @for (event of eventlogs.all_events; track event) {
+                        @for (event of eventlogs.all_events; track event.id) {
                             <tr>
                                 <td>
                                     <fa-icon [icon]="eventlogs.typeIconClasses[event.type].icon"
@@ -218,34 +207,75 @@
                                              class="{{eventlogs.typeIconClasses[event.type].className}}"></fa-icon>
                                 </td>
                                 <td>{{ eventlogs.typeTranslations[event.type] }}</td>
-                                <td>
-                                    @if (event.recordExists) {
-                                        <span>
-                                            {{ event.name }}
-                                        </span>
-                                    }
+                                <td class="word-break">
+                                    <!-- Link to the object if it still exists and the user is allowed to open it -->
                                     @if (!event.recordExists) {
-                                        <span>
-                                            <s>{{ event.name }}</s>
-                                        </span>
+                                        <span><s>{{ event.name }}</s></span>
+                                    } @else {
+                                        @switch (event.model) {
+                                            @case ('Host') {
+                                                @if (objectLinkPermissions.hostBrowser) {
+                                                    <a [routerLink]="['/', 'hosts', 'browser', event.object_id]">{{ event.name }}</a>
+                                                } @else {
+                                                    <span>{{ event.name }}</span>
+                                                }
+                                            }
+                                            @case ('Service') {
+                                                @if (objectLinkPermissions.serviceBrowser) {
+                                                    <a [routerLink]="['/', 'services', 'browser', event.object_id]">{{ event.name }}</a>
+                                                } @else {
+                                                    <span>{{ event.name }}</span>
+                                                }
+                                            }
+                                            @case ('User') {
+                                                @if (objectLinkPermissions.userEdit && event.allow_edit) {
+                                                    <a [routerLink]="['/', 'users', 'edit', event.object_id]">{{ event.name }}</a>
+                                                } @else {
+                                                    <span>{{ event.name }}</span>
+                                                }
+                                            }
+                                            @default {
+                                                <span>{{ event.name }}</span>
+                                            }
+                                        }
                                     }
                                 </td>
-                                @if (eventlogs && ( eventlogs.logTypes.includes('login') || eventlogs.logTypes.includes('user_delete') || eventlogs.logTypes.includes('user_password_change') )) {
-                                    <td>
-                                        @if (event.recordExists) {
-                                            <span>
-                                                {{ event.user_email }}
-                                            </span>
-                                        }
-                                        @if (!event.recordExists) {
-                                            <span>
-                                                <s>{{ event.data['user_email'] }}</s>
-                                            </span>
-                                        }
-                                    </td>
-                                }
+                                <td class="word-break">
+                                    @if (event.user_exists) {
+                                        <span>{{ event.user_name }}</span>
+                                        <div class="small text-muted">{{ event.user_email }}</div>
+                                    } @else {
+                                        <span><s>{{ event.user_name }}</s></span>
+                                        <div class="small text-muted"><s>{{ event.user_email }}</s></div>
+                                    }
+                                </td>
+                                <td>
+                                    <div class="d-flex align-items-start">
+                                        <button type="button" class="btn btn-link btn-sm p-0 me-2"
+                                                (click)="toggleEventDetails(event.id)"
+                                                [attr.aria-expanded]="isEventExpanded(event.id)"
+                                                title="{{ t('Details') }}">
+                                            <fa-icon
+                                                [icon]="['fas', isEventExpanded(event.id) ? 'chevron-down' : 'chevron-right']"></fa-icon>
+                                        </button>
+                                        <oitc-eventlog-data-summary [event]="event"
+                                                                    [timezone]="userTimezone"></oitc-eventlog-data-summary>
+                                    </div>
+                                </td>
                                 <td>{{ event.time }}</td>
                             </tr>
+                            @if (isEventExpanded(event.id)) {
+                                <tr>
+                                    <!-- Event type (icon + name), Name, User stay empty, the details start below the "Details" column -->
+                                    <td colspan="4"></td>
+                                    <td colspan="2" class="bg-body-tertiary">
+                                        <div class="eventlog-details-row">
+                                            <oitc-eventlog-data-details [event]="event"
+                                                                        [timezone]="userTimezone"></oitc-eventlog-data-details>
+                                        </div>
+                                    </td>
+                                </tr>
+                            }
                         }
                     </tbody>
                 }

@@ -1,0 +1,473 @@
+import { z } from 'zod';
+
+/**
+ * zod schemas for the `data` field of an event log entry.
+ * One schema per data shape, several event types can share the same shape.
+ * If `data` does not match its schema (old entries, unknown types), the generic fallback is used.
+ */
+
+// login, user_delete, user_password_change
+export const userDataSchema = z.object({
+    user_email: z.string()
+});
+export type UserData = z.infer<typeof userDataSchema>;
+
+// Fields every downtime has
+const downtimeBaseSchema = z.object({
+    command: z.string(),
+    host_uuid: z.string(),
+    author_input: z.string().optional(),
+    comment: z.string(),
+    start: z.number().int(),   // Unix timestamp
+    end: z.number().int()      // Unix timestamp
+});
+
+// host_downtime_create
+export const hostDowntimeDataSchema = downtimeBaseSchema.extend({
+    downtimetype: z.number().int().min(0).max(3),
+    include_services: z.boolean()
+});
+export type HostDowntimeData = z.infer<typeof hostDowntimeDataSchema>;
+
+// service_downtime_create
+export const serviceDowntimeDataSchema = downtimeBaseSchema.extend({
+    service_uuid: z.string()
+});
+export type ServiceDowntimeData = z.infer<typeof serviceDowntimeDataSchema>;
+
+// Fields every deleted downtime has
+const downtimeDeleteBaseSchema = z.object({
+    command: z.string(),
+    host_uuid: z.string(),
+    internal_downtime_id: z.number().int(),
+    downtime_author: z.string(),   // Author of the deleted downtime, not the user who deleted it
+    comment: z.string(),
+    start: z.number().int(),       // Unix timestamp
+    end: z.number().int()          // Unix timestamp
+});
+
+// host_downtime_delete
+export const hostDowntimeDeleteDataSchema = downtimeDeleteBaseSchema.extend({
+    // Only known for DEL_HOST_DOWNTIME via the API, the GUI deletes every service downtime as its own event
+    include_services: z.boolean().optional(),
+    deleted_service_downtimes: z.number().int().optional()
+});
+export type HostDowntimeDeleteData = z.infer<typeof hostDowntimeDeleteDataSchema>;
+
+// service_downtime_delete
+export const serviceDowntimeDeleteDataSchema = downtimeDeleteBaseSchema.extend({
+    service_uuid: z.string()
+});
+export type ServiceDowntimeDeleteData = z.infer<typeof serviceDowntimeDeleteDataSchema>;
+
+// host_ack_create
+export const hostAckDataSchema = z.object({
+    command: z.string(),
+    host_uuid: z.string(),
+    author_input: z.string().optional(),
+    comment: z.string(),
+    sticky: z.boolean(),
+    notify: z.boolean(),
+    include_services: z.boolean()
+});
+export type HostAckData = z.infer<typeof hostAckDataSchema>;
+
+// service_ack_create
+export const serviceAckDataSchema = z.object({
+    command: z.string(),
+    host_uuid: z.string(),
+    service_uuid: z.string(),
+    author_input: z.string().optional(),
+    comment: z.string(),
+    sticky: z.boolean(),
+    notify: z.boolean()
+});
+export type ServiceAckData = z.infer<typeof serviceAckDataSchema>;
+
+// Fields every deleted acknowledgement has
+const ackDeleteBaseSchema = z.object({
+    command: z.string(),
+    host_uuid: z.string(),
+    ack_author: z.string(),        // Author of the deleted acknowledgement, not the user who deleted it
+    comment: z.string(),
+    entry_time: z.number().int(),  // Unix timestamp, 0 if the acknowledgement was not found
+    sticky: z.boolean(),
+    notify: z.boolean().optional()  // missing in older entries
+});
+
+// host_ack_delete
+export const hostAckDeleteDataSchema = ackDeleteBaseSchema;
+export type HostAckDeleteData = z.infer<typeof hostAckDeleteDataSchema>;
+
+// service_ack_delete
+export const serviceAckDeleteDataSchema = ackDeleteBaseSchema.extend({
+    service_uuid: z.string()
+});
+export type ServiceAckDeleteData = z.infer<typeof serviceAckDeleteDataSchema>;
+
+// host_notifications_enable, host_notifications_disable
+export const hostNotificationsDataSchema = z.object({
+    command: z.string(),
+    host_uuid: z.string(),
+    include_services: z.boolean()
+});
+export type HostNotificationsData = z.infer<typeof hostNotificationsDataSchema>;
+
+// service_notifications_enable, service_notifications_disable
+export const serviceNotificationsDataSchema = z.object({
+    command: z.string(),
+    host_uuid: z.string(),
+    service_uuid: z.string()
+});
+export type ServiceNotificationsData = z.infer<typeof serviceNotificationsDataSchema>;
+
+// host_flapdetection_enable, host_flapdetection_disable
+export const hostFlapDetectionDataSchema = z.object({
+    command: z.string(),
+    host_uuid: z.string()
+});
+export type HostFlapDetectionData = z.infer<typeof hostFlapDetectionDataSchema>;
+
+// service_flapdetection_enable, service_flapdetection_disable
+export const serviceFlapDetectionDataSchema = hostFlapDetectionDataSchema.extend({
+    service_uuid: z.string()
+});
+export type ServiceFlapDetectionData = z.infer<typeof serviceFlapDetectionDataSchema>;
+
+// host_check_enable, host_check_disable
+export const hostCheckDataSchema = z.object({
+    command: z.string(),
+    host_uuid: z.string()
+});
+export type HostCheckData = z.infer<typeof hostCheckDataSchema>;
+
+// service_check_enable, service_check_disable
+export const serviceCheckDataSchema = hostCheckDataSchema.extend({
+    service_uuid: z.string()
+});
+export type ServiceCheckData = z.infer<typeof serviceCheckDataSchema>;
+
+// Instance wide commands without object: system_notifications_*, system_flapdetection_*, system_freshness_checks_*
+export const systemCommandDataSchema = z.object({
+    command: z.string(),
+});
+export type SystemCommandData = z.infer<typeof systemCommandDataSchema>;
+
+// host_custom_notification
+export const hostCustomNotificationDataSchema = z.object({
+    command: z.string(),
+    host_uuid: z.string(),
+    author_input: z.string().optional(),
+    comment: z.string(),
+    options: z.number().int(),   // Naemon bitmask: 1 = broadcast, 2 = forced, 4 = increment
+    broadcast: z.boolean(),
+    forced: z.boolean()
+});
+export type HostCustomNotificationData = z.infer<typeof hostCustomNotificationDataSchema>;
+
+// service_custom_notification
+export const serviceCustomNotificationDataSchema = hostCustomNotificationDataSchema.extend({
+    service_uuid: z.string()
+});
+export type ServiceCustomNotificationData = z.infer<typeof serviceCustomNotificationDataSchema>;
+
+// host_reschedule
+export const hostRescheduleDataSchema = z.object({
+    command: z.string(),
+    host_uuid: z.string(),
+    include_services: z.boolean()
+});
+export type HostRescheduleData = z.infer<typeof hostRescheduleDataSchema>;
+
+// service_reschedule
+export const serviceRescheduleDataSchema = z.object({
+    command: z.string(),
+    host_uuid: z.string(),
+    service_uuid: z.string()
+});
+export type ServiceRescheduleData = z.infer<typeof serviceRescheduleDataSchema>;
+
+// host_passive_result
+export const hostPassiveResultDataSchema = z.object({
+    command: z.string(),
+    host_uuid: z.string(),
+    state: z.number().int(),        // 0 = Up, 1 = Down, 2 = Unreachable
+    output: z.string(),
+    force_hardstate: z.boolean(),
+    repetitions: z.number().int()   // How often the check result was sent
+});
+export type HostPassiveResultData = z.infer<typeof hostPassiveResultDataSchema>;
+
+// service_passive_result, state: 0 = Ok, 1 = Warning, 2 = Critical, 3 = Unknown
+export const servicePassiveResultDataSchema = hostPassiveResultDataSchema.extend({
+    service_uuid: z.string()
+});
+export type ServicePassiveResultData = z.infer<typeof servicePassiveResultDataSchema>;
+
+export type EventlogDataShape =
+    'user'
+    | 'host_downtime'
+    | 'service_downtime'
+    | 'host_downtime_delete'
+    | 'service_downtime_delete'
+    | 'host_ack'
+    | 'service_ack'
+    | 'host_ack_delete'
+    | 'service_ack_delete'
+    | 'host_notifications'
+    | 'service_notifications'
+    | 'host_flapdetection'
+    | 'service_flapdetection'
+    | 'host_custom_notification'
+    | 'service_custom_notification'
+    | 'host_reschedule'
+    | 'service_reschedule'
+    | 'host_passive_result'
+    | 'service_passive_result'
+    | 'host_check'
+    | 'service_check'
+    | 'system_command';
+
+/**
+ * Event type => data shape
+ */
+export const EVENTLOG_TYPE_SHAPES: Record<string, EventlogDataShape> = {
+    login: 'user',
+    user_delete: 'user',
+    user_password_change: 'user',
+    host_downtime_create: 'host_downtime',
+    service_downtime_create: 'service_downtime',
+    host_downtime_delete: 'host_downtime_delete',
+    service_downtime_delete: 'service_downtime_delete',
+    host_ack_create: 'host_ack',
+    host_ack_delete: 'host_ack_delete',
+    service_ack_create: 'service_ack',
+    service_ack_delete: 'service_ack_delete',
+    host_notifications_enable: 'host_notifications',
+    host_notifications_disable: 'host_notifications',
+    service_notifications_enable: 'service_notifications',
+    service_notifications_disable: 'service_notifications',
+    host_flapdetection_enable: 'host_flapdetection',
+    host_flapdetection_disable: 'host_flapdetection',
+    service_flapdetection_enable: 'service_flapdetection',
+    service_flapdetection_disable: 'service_flapdetection',
+    host_custom_notification: 'host_custom_notification',
+    service_custom_notification: 'service_custom_notification',
+    host_reschedule: 'host_reschedule',
+    service_reschedule: 'service_reschedule',
+    host_passive_result: 'host_passive_result',
+    service_passive_result: 'service_passive_result',
+    host_check_enable: 'host_check',
+    host_check_disable: 'host_check',
+    service_check_enable: 'service_check',
+    service_check_disable: 'service_check',
+    system_notifications_enable: 'system_command',
+    system_notifications_disable: 'system_command',
+    system_flapdetection_enable: 'system_command',
+    system_flapdetection_disable: 'system_command',
+    system_freshness_checks_enable: 'system_command',
+    system_freshness_checks_disable: 'system_command'
+};
+
+export type ParsedEventlogData =
+    | { shape: 'user', data: UserData }
+    | { shape: 'host_downtime', data: HostDowntimeData }
+    | { shape: 'service_downtime', data: ServiceDowntimeData }
+    | { shape: 'host_downtime_delete', data: HostDowntimeDeleteData }
+    | { shape: 'service_downtime_delete', data: ServiceDowntimeDeleteData }
+    | { shape: 'host_ack', data: HostAckData }
+    | { shape: 'service_ack', data: ServiceAckData }
+    | { shape: 'host_ack_delete', data: HostAckDeleteData }
+    | { shape: 'service_ack_delete', data: ServiceAckDeleteData }
+    | { shape: 'host_notifications', data: HostNotificationsData }
+    | { shape: 'service_notifications', data: ServiceNotificationsData }
+    | { shape: 'host_flapdetection', data: HostFlapDetectionData }
+    | { shape: 'service_flapdetection', data: ServiceFlapDetectionData }
+    | { shape: 'host_custom_notification', data: HostCustomNotificationData }
+    | { shape: 'service_custom_notification', data: ServiceCustomNotificationData }
+    | { shape: 'host_reschedule', data: HostRescheduleData }
+    | { shape: 'service_reschedule', data: ServiceRescheduleData }
+    | { shape: 'host_passive_result', data: HostPassiveResultData }
+    | { shape: 'service_passive_result', data: ServicePassiveResultData }
+    | { shape: 'host_check', data: HostCheckData }
+    | { shape: 'service_check', data: ServiceCheckData }
+    | { shape: 'system_command', data: SystemCommandData }
+    | { shape: 'generic', data: Record<string, unknown> };
+
+/**
+ * Validates `data` against the schema of the given event type.
+ * Returns the generic shape if the type is unknown or the validation fails.
+ */
+export function parseEventlogData(type: string, data: unknown): ParsedEventlogData {
+    const shape = EVENTLOG_TYPE_SHAPES[type];
+
+    switch (shape) {
+        case 'user': {
+            const result = userDataSchema.safeParse(data);
+            if (result.success) {
+                return {shape: 'user', data: result.data};
+            }
+            break;
+        }
+        case 'host_downtime': {
+            const result = hostDowntimeDataSchema.safeParse(data);
+            if (result.success) {
+                return {shape: 'host_downtime', data: result.data};
+            }
+            break;
+        }
+        case 'service_downtime': {
+            const result = serviceDowntimeDataSchema.safeParse(data);
+            if (result.success) {
+                return {shape: 'service_downtime', data: result.data};
+            }
+            break;
+        }
+        case 'host_downtime_delete': {
+            const result = hostDowntimeDeleteDataSchema.safeParse(data);
+            if (result.success) {
+                return {shape: 'host_downtime_delete', data: result.data};
+            }
+            break;
+        }
+        case 'service_downtime_delete': {
+            const result = serviceDowntimeDeleteDataSchema.safeParse(data);
+            if (result.success) {
+                return {shape: 'service_downtime_delete', data: result.data};
+            }
+            break;
+        }
+        case 'host_ack': {
+            const result = hostAckDataSchema.safeParse(data);
+            if (result.success) {
+                return {shape: 'host_ack', data: result.data};
+            }
+            break;
+        }
+        case 'service_ack': {
+            const result = serviceAckDataSchema.safeParse(data);
+            if (result.success) {
+                return {shape: 'service_ack', data: result.data};
+            }
+            break;
+        }
+        case 'host_ack_delete': {
+            const result = hostAckDeleteDataSchema.safeParse(data);
+            if (result.success) {
+                return {shape: 'host_ack_delete', data: result.data};
+            }
+            break;
+        }
+        case 'service_ack_delete': {
+            const result = serviceAckDeleteDataSchema.safeParse(data);
+            if (result.success) {
+                return {shape: 'service_ack_delete', data: result.data};
+            }
+            break;
+        }
+        case 'host_notifications': {
+            const result = hostNotificationsDataSchema.safeParse(data);
+            if (result.success) {
+                return {shape: 'host_notifications', data: result.data};
+            }
+            break;
+        }
+        case 'service_notifications': {
+            const result = serviceNotificationsDataSchema.safeParse(data);
+            if (result.success) {
+                return {shape: 'service_notifications', data: result.data};
+            }
+            break;
+        }
+        case 'host_flapdetection': {
+            const result = hostFlapDetectionDataSchema.safeParse(data);
+            if (result.success) {
+                return {shape: 'host_flapdetection', data: result.data};
+            }
+            break;
+        }
+        case 'service_flapdetection': {
+            const result = serviceFlapDetectionDataSchema.safeParse(data);
+            if (result.success) {
+                return {shape: 'service_flapdetection', data: result.data};
+            }
+            break;
+        }
+        case 'host_custom_notification': {
+            const result = hostCustomNotificationDataSchema.safeParse(data);
+            if (result.success) {
+                return {shape: 'host_custom_notification', data: result.data};
+            }
+            break;
+        }
+        case 'service_custom_notification': {
+            const result = serviceCustomNotificationDataSchema.safeParse(data);
+            if (result.success) {
+                return {shape: 'service_custom_notification', data: result.data};
+            }
+            break;
+        }
+        case 'host_reschedule': {
+            const result = hostRescheduleDataSchema.safeParse(data);
+            if (result.success) {
+                return {shape: 'host_reschedule', data: result.data};
+            }
+            break;
+        }
+        case 'service_reschedule': {
+            const result = serviceRescheduleDataSchema.safeParse(data);
+            if (result.success) {
+                return {shape: 'service_reschedule', data: result.data};
+            }
+            break;
+        }
+        case 'host_passive_result': {
+            const result = hostPassiveResultDataSchema.safeParse(data);
+            if (result.success) {
+                return {shape: 'host_passive_result', data: result.data};
+            }
+            break;
+        }
+        case 'service_passive_result': {
+            const result = servicePassiveResultDataSchema.safeParse(data);
+            if (result.success) {
+                return {shape: 'service_passive_result', data: result.data};
+            }
+            break;
+        }
+        case 'host_check': {
+            const result = hostCheckDataSchema.safeParse(data);
+            if (result.success) {
+                return {shape: 'host_check', data: result.data};
+            }
+            break;
+        }
+        case 'service_check': {
+            const result = serviceCheckDataSchema.safeParse(data);
+            if (result.success) {
+                return {shape: 'service_check', data: result.data};
+            }
+            break;
+        }
+        case 'system_command': {
+            const result = systemCommandDataSchema.safeParse(data);
+            if (result.success) {
+                return {shape: 'system_command', data: result.data};
+            }
+            break;
+        }
+    }
+
+    return {shape: 'generic', data: toRecord(data)};
+}
+
+function toRecord(data: unknown): Record<string, unknown> {
+    if (data !== null && typeof data === 'object' && !Array.isArray(data)) {
+        return data as Record<string, unknown>;
+    }
+    if (data === null || data === undefined || data === '') {
+        return {};
+    }
+    // data was not valid JSON, the backend passes the raw string
+    return {data: data};
+}

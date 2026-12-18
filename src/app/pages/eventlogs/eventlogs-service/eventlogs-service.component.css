@@ -1,0 +1,6 @@
+/* ITC-3897: The content of an expanded detail row must not change the column widths.
+   width: 0 removes it from the table width calculation, min-width: 100% lets it fill the cell. */
+.eventlog-details-row {
+    width: 0;
+    min-width: 100%;
+}

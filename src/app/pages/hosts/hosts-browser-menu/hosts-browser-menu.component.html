@@ -88,6 +88,16 @@
                             <fa-icon [icon]="['fas', 'history']"></fa-icon>
                         </a>
                     }
+                    <!-- ITC-3897: Event log of the host -->
+                    @if (this.PermissionsService.hasPermissionObservable(['eventlogs', 'host'])|async) {
+                        <a cButton color="default"
+                                type="button"
+                                class="ripple me-2"
+                                [routerLink]="['/', 'eventlogs', 'host', data.hostId]"
+                                [cTooltip]="'Event log'|transloco" cTooltipPlacement="bottom">
+                            <fa-icon [icon]="['fas', 'file-text']"></fa-icon>
+                        </a>
+                    }
                     @if (this.PermissionsService.hasPermissionObservable(['acknowledgements', 'host'])|async) {
                         <a cButton color="default"
                                 type="button"

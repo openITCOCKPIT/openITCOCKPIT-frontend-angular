@@ -261,6 +261,12 @@ const coreRoutes: Routes = [{
     path: 'report_mail_log/index',
     loadComponent: () => import('./pages/report-mail-log/report-mail-log-index/report-mail-log-index.component').then(m => m.ReportMailLogIndexComponent)
 }, {
+    path: 'eventlogs/host/:id',
+    loadComponent: () => import('./pages/eventlogs/eventlogs-host/eventlogs-host.component').then(m => m.EventlogsHostComponent)
+}, {
+    path: 'eventlogs/service/:id',
+    loadComponent: () => import('./pages/eventlogs/eventlogs-service/eventlogs-service.component').then(m => m.EventlogsServiceComponent)
+}, {
     path: 'changelogs/entity/:type/:id',
     loadComponent: () => import('./pages/changelogs/changelogs-entity/changelogs-entity.component').then(m => m.ChangelogsEntityComponent)
 }, {
@@ -725,9 +731,6 @@ const coreRoutes: Routes = [{
 }, {
     path: 'instantreports/generate/:id',
     loadComponent: () => import('./pages/instantreports/instantreports-generate/instantreports-generate.component').then(m => m.InstantreportsGenerateComponent)
-}, {
-    path: 'instantreports/mailLog/:id',
-    loadComponent: () => import('./pages/instantreports/instantreports-mail-log/instantreports-mail-log.component').then(m => m.InstantreportsMailLogComponent)
 }, {
     path: 'agentchecks/index',
     loadComponent: () => import('./pages/agentchecks/agentchecks-index/agentchecks-index.component').then(m => m.AgentchecksIndexComponent)
