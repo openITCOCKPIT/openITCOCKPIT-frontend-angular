@@ -154,14 +154,14 @@
                 <dd class="col-7 col-xl-8 word-break"><code>{{ p.data.service_uuid }}</code></dd>
             }
         } @else if (p.shape === 'host_flapdetection' || p.shape === 'service_flapdetection'
-            || p.shape === 'host_active_checks' || p.shape === 'service_active_checks') {
+            || p.shape === 'host_check' || p.shape === 'service_check') {
             <dt class="col-5 col-xl-4">{{ t('Command') }}</dt>
             <dd class="col-7 col-xl-8 word-break"><code>{{ p.data.command }}</code></dd>
 
             <dt class="col-5 col-xl-4">{{ t('Host UUID') }}</dt>
             <dd class="col-7 col-xl-8 word-break"><code>{{ p.data.host_uuid }}</code></dd>
 
-            @if (p.shape === 'service_flapdetection' || p.shape === 'service_active_checks') {
+            @if (p.shape === 'service_flapdetection' || p.shape === 'service_check') {
                 <dt class="col-5 col-xl-4">{{ t('Service UUID') }}</dt>
                 <dd class="col-7 col-xl-8 word-break"><code>{{ p.data.service_uuid }}</code></dd>
             }

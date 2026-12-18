@@ -134,18 +134,18 @@ export const serviceFlapDetectionDataSchema = hostFlapDetectionDataSchema.extend
 });
 export type ServiceFlapDetectionData = z.infer<typeof serviceFlapDetectionDataSchema>;
 
-// host_active_checks_enable, host_active_checks_disable
-export const hostActiveChecksDataSchema = z.object({
+// host_check_enable, host_check_disable
+export const hostCheckDataSchema = z.object({
     command: z.string(),
     host_uuid: z.string()
 });
-export type HostActiveChecksData = z.infer<typeof hostActiveChecksDataSchema>;
+export type HostCheckData = z.infer<typeof hostCheckDataSchema>;
 
-// service_active_checks_enable, service_active_checks_disable
-export const serviceActiveChecksDataSchema = hostActiveChecksDataSchema.extend({
+// service_check_enable, service_check_disable
+export const serviceCheckDataSchema = hostCheckDataSchema.extend({
     service_uuid: z.string()
 });
-export type ServiceActiveChecksData = z.infer<typeof serviceActiveChecksDataSchema>;
+export type ServiceCheckData = z.infer<typeof serviceCheckDataSchema>;
 
 // Instance wide commands without object: system_notifications_*, system_flapdetection_*, system_freshness_checks_*
 export const systemCommandDataSchema = z.object({
@@ -224,8 +224,8 @@ export type EventlogDataShape =
     | 'service_reschedule'
     | 'host_passive_result'
     | 'service_passive_result'
-    | 'host_active_checks'
-    | 'service_active_checks'
+    | 'host_check'
+    | 'service_check'
     | 'system_command';
 
 /**
@@ -257,10 +257,10 @@ export const EVENTLOG_TYPE_SHAPES: Record<string, EventlogDataShape> = {
     service_reschedule: 'service_reschedule',
     host_passive_result: 'host_passive_result',
     service_passive_result: 'service_passive_result',
-    host_active_checks_enable: 'host_active_checks',
-    host_active_checks_disable: 'host_active_checks',
-    service_active_checks_enable: 'service_active_checks',
-    service_active_checks_disable: 'service_active_checks',
+    host_check_enable: 'host_check',
+    host_check_disable: 'host_check',
+    service_check_enable: 'service_check',
+    service_check_disable: 'service_check',
     system_notifications_enable: 'system_command',
     system_notifications_disable: 'system_command',
     system_flapdetection_enable: 'system_command',
@@ -289,8 +289,8 @@ export type ParsedEventlogData =
     | { shape: 'service_reschedule', data: ServiceRescheduleData }
     | { shape: 'host_passive_result', data: HostPassiveResultData }
     | { shape: 'service_passive_result', data: ServicePassiveResultData }
-    | { shape: 'host_active_checks', data: HostActiveChecksData }
-    | { shape: 'service_active_checks', data: ServiceActiveChecksData }
+    | { shape: 'host_check', data: HostCheckData }
+    | { shape: 'service_check', data: ServiceCheckData }
     | { shape: 'system_command', data: SystemCommandData }
     | { shape: 'generic', data: Record<string, unknown> };
 
@@ -435,17 +435,17 @@ export function parseEventlogData(type: string, data: unknown): ParsedEventlogDa
             }
             break;
         }
-        case 'host_active_checks': {
-            const result = hostActiveChecksDataSchema.safeParse(data);
+        case 'host_check': {
+            const result = hostCheckDataSchema.safeParse(data);
             if (result.success) {
-                return {shape: 'host_active_checks', data: result.data};
+                return {shape: 'host_check', data: result.data};
             }
             break;
         }
-        case 'service_active_checks': {
-            const result = serviceActiveChecksDataSchema.safeParse(data);
+        case 'service_check': {
+            const result = serviceCheckDataSchema.safeParse(data);
             if (result.success) {
-                return {shape: 'service_active_checks', data: result.data};
+                return {shape: 'service_check', data: result.data};
             }
             break;
         }
