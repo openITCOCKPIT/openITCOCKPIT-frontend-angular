@@ -425,7 +425,7 @@
                                         [disabled]="!servicedependency.allowEdit"
                                         [item]="servicedependency"></oitc-item-select>
                                 </td>
-                                <td>
+                                <td class="word-break">
                                     <ul class="list-unstyled">
                                         @for (service of servicedependency.services; track service) {
                                             <li>
@@ -446,7 +446,7 @@
                                         }
                                     </ul>
                                 </td>
-                                <td>
+                                <td class="word-break">
                                     <ul class="list-unstyled">
                                         @for (service of servicedependency.services_dependent; track service) {
                                             <li>

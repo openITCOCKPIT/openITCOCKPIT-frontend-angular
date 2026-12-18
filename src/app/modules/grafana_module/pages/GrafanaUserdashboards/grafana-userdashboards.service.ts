@@ -148,6 +148,7 @@ export class GrafanaUserdashboardsService {
                         name: data.dashboard.name,
                         refresh: data.dashboard.refresh,
                         range: data.dashboard.range,
+                        tooltip: data.dashboard.tooltip
                     }
                 }
             })

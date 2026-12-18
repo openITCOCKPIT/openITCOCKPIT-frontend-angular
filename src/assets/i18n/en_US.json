@@ -4605,5 +4605,8 @@
   "GPU usage": "GPU usage",
   "All": "All",
   "Selected": "Selected",
-  "selected": "selected"
+  "selected": "selected",
+  "Hide null values": "Hide null values",
+  "If disabled, the line is interrupted where the check did not deliver any data": "If disabled, the line is interrupted where the check did not deliver any data",
+  "No data": "No data"
 }

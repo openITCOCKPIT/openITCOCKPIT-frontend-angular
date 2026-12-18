@@ -379,7 +379,7 @@
                                 <tbody>
                                     @for (host of hosts?.hosts ?? []; track host; let i = $index) {
                                         <tr [ngClass]="{'table-header-bg-primary-light': i % 2 === 0, 'table-header-bg-primary-dark': i % 2 !== 0}">
-                                            <td>
+                                            <td class="word-break">
                                                 <fa-icon [icon]="['fas', 'desktop']" class="text-white"></fa-icon>
                                                 @if (this.PermissionsService.hasPermissionObservable(['hosts', 'browser'])|async) {
                                                     <a [routerLink]="['/', 'hosts', 'browser', host.id]"
@@ -398,8 +398,7 @@
                                             </td>
                                             <td>
                                                 @for (tag of host.hosttags.split(','); track tag) {
-                                                    <c-badge color="primary" [hidden]="!host.hosttags" class="me-1"
-                                                    >
+                                                    <c-badge color="primary" [hidden]="!host.hosttags" class="me-1">
                                                         {{ tag }}
                                                     </c-badge>
                                                 }
@@ -444,7 +443,7 @@
                                             </tr>
                                             @for (service of host.services; track service) {
                                                 <tr>
-                                                    <td colspan="2">
+                                                    <td colspan="2" class="word-break">
                                                         <fa-icon [icon]="['fas', 'gear']"
                                                                  class="text-primary"></fa-icon>
                                                         @if (this.PermissionsService.hasPermissionObservable(['services', 'browser'])|async) {

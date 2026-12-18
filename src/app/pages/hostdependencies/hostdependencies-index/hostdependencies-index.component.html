@@ -425,7 +425,7 @@
                                         [disabled]="!hostdependency.allowEdit"
                                         [item]="hostdependency"></oitc-item-select>
                                 </td>
-                                <td>
+                                <td class="word-break">
                                     <ul class="list-unstyled">
                                         @for (host of hostdependency.hosts; track host) {
                                             <li>
@@ -446,7 +446,7 @@
                                         }
                                     </ul>
                                 </td>
-                                <td>
+                                <td class="word-break">
                                     <ul class="list-unstyled">
                                         @for (host of hostdependency.hosts_dependent; track host) {
                                             <li>

@@ -60,7 +60,7 @@
                             <li>
                                 <time class="cbp_tmtime" [dateTime]="statuslogItem.state_time">
                                     <span>{{ statuslogItem.state_time }}</span>
-                                    <span>{{ statuslogItem.timeAgoInWords }} - {{ statuslogItem.status }}</span>
+                                    <span>{{ statuslogItem.timeAgoInWords }}</span>
                                 </time>
                                 <div class="cbp_tmicon"
                                      [ngClass]="{'bg-primary': statuslogItem.status===null ,'bg-success': statuslogItem.status===1, 'bg-warning': statuslogItem.status===2, 'bg-danger': statuslogItem.status===3}">

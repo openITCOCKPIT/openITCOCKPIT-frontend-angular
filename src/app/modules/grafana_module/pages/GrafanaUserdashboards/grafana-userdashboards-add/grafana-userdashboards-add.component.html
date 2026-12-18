@@ -103,6 +103,24 @@
                     </div>
                 </div>
 
+                <div class="mb-3">
+                    <label cLabel for="metric_service">
+                        {{ t('Graph tooltip') }}
+                    </label>
+                    <oitc-select
+                        name="graph_tooltip"
+                        id="graph_tooltip"
+                        optionValue="key"
+                        optionLabel="value"
+                        [(ngModel)]="post.GrafanaUserdashboard.tooltip"
+                        [options]="tooltipOptions"
+                        [appendTo]="''"
+                        [disableCheckThatEnsuresSelectedValueExistsInOptions]="true"
+                        oitcFormError [errors]="errors" errorField="tooltip">
+                    </oitc-select>
+                    <oitc-form-feedback [errors]="errors" errorField="tooltip"></oitc-form-feedback>
+                </div>
+
 
             </c-card-body>
             <c-card-footer class="text-end">

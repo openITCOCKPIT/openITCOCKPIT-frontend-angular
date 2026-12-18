@@ -48,6 +48,27 @@ export class PermissionsService {
     public permissions: any = {};
     public modules: any = {};
 
+    /**
+     * Cache for the observables returned by hasPermissionObservable() and hasModuleObservable().
+     *
+     * Why is this required?
+     * Both methods are used directly inside of templates like
+     * `@if (PermissionsService.hasPermissionObservable(['hosts', 'browser']) | async)`.
+     * Angular calls such expressions on *every* change detection run. Without this cache a new
+     * Observable instance gets created on each run, the async pipe detects a new reference
+     * (`obj !== this._obj`), throws away the old subscription and subscribes to the new Observable
+     * (which builds the whole filter/map/take chain again).
+     * Inside of `@for` loops this happens once per row and per permission check on every change
+     * detection run, e.g. 150 rows with 10 permission checks = 1500 resubscriptions per run.
+     * This makes pages with many rows (hosts/services index) very slow, for example while typing
+     * into an input field.
+     *
+     * Returning the same Observable instance for the same permission makes the async pipe a no-op
+     * after the first subscription.
+     */
+    private readonly permissionObservables = new Map<string, Observable<boolean>>();
+    private readonly moduleObservables = new Map<string, Observable<boolean>>();
+
     public constructor() {
         this.loadPermissions();
     }
@@ -91,22 +112,39 @@ export class PermissionsService {
 
     // USE this method for Components and Services
     public hasPermissionObservable(checkChunks: string | string[]): Observable<boolean> {
-        return this.permissions$$.asObservable().pipe(
-            filter(permissions => {
-                return Object.keys(permissions).length > 0
-            }),
-            map(permissions => this.checkPermission(checkChunks, permissions)),
-            take(1) // Ensure the observable completes after emitting the first value
-        );
+        const chunks: string[] = Array.isArray(checkChunks) ? checkChunks : checkChunks.split('.');
+
+        // The key must keep the chunk boundaries, ["a.b"] and ["a", "b"] are not the same permission
+        const key = JSON.stringify(chunks);
+
+        let observable = this.permissionObservables.get(key);
+        if (observable === undefined) {
+            observable = this.permissions$$.asObservable().pipe(
+                filter(permissions => {
+                    return Object.keys(permissions).length > 0
+                }),
+                map(permissions => this.checkPermission(chunks, permissions)),
+                take(1) // Ensure the observable completes after emitting the first value
+            );
+            this.permissionObservables.set(key, observable);
+        }
+
+        return observable;
     }
 
     // USE this method for Components and Services
     public hasModuleObservable(module: string): Observable<boolean> {
-        return this.modules$$.asObservable().pipe(
-            filter(modules => modules.length > 0),
-            map(modules => modules.includes(module)),
-            take(1) // Ensure the observable completes after emitting the first value
-        );
+        let observable = this.moduleObservables.get(module);
+        if (observable === undefined) {
+            observable = this.modules$$.asObservable().pipe(
+                filter(modules => modules.length > 0),
+                map(modules => modules.includes(module)),
+                take(1) // Ensure the observable completes after emitting the first value
+            );
+            this.moduleObservables.set(module, observable);
+        }
+
+        return observable;
     }
 
 }
