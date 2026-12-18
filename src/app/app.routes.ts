@@ -258,6 +258,12 @@ const coreRoutes: Routes = [{
     path: 'eventlogs/index',
     loadComponent: () => import('./pages/eventlogs/eventlogs-index/eventlogs-index.component').then(m => m.EventlogsIndexComponent)
 }, {
+    path: 'eventlogs/host/:id',
+    loadComponent: () => import('./pages/eventlogs/eventlogs-host/eventlogs-host.component').then(m => m.EventlogsHostComponent)
+}, {
+    path: 'eventlogs/service/:id',
+    loadComponent: () => import('./pages/eventlogs/eventlogs-service/eventlogs-service.component').then(m => m.EventlogsServiceComponent)
+}, {
     path: 'changelogs/entity/:type/:id',
     loadComponent: () => import('./pages/changelogs/changelogs-entity/changelogs-entity.component').then(m => m.ChangelogsEntityComponent)
 }, {

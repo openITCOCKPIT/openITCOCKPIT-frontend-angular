@@ -44,6 +44,7 @@ import { HttpParams } from '@angular/common/http';
 import { IndexPage } from '../../../pages.interface';
 import { EventlogDataSummaryComponent } from '../eventlog-data/eventlog-data-summary.component';
 import { EventlogDataDetailsComponent } from '../eventlog-data/eventlog-data-details.component';
+import { buildEventlogTypeOptions } from '../eventlog-type-options';
 import { TimezoneService } from '../../../services/timezone.service';
 import { MultiSelectOptgroupComponent } from '../../../layouts/primeng/multi-select/multi-select-optgroup/multi-select-optgroup.component';
 import { SelectItemOptionGroup, SelectKeyValueString } from '../../../layouts/primeng/select.interface';
@@ -123,7 +124,6 @@ export class EventlogsIndexComponent implements OnInit, OnDestroy, IndexPage {
     // Type filter, grouped by category. No type selected = all event types.
     public selectedTypes: string[] = [];
     public typeOptions: SelectItemOptionGroup[] = [];
-    private typeCategories: Record<string, string> = {}; // categories are the groups of event-types: Users, Downtimes, Acknowledgements...
     // Options of the filter "Object type"
     public objectTypeOptions: SelectKeyValueString[] = [];
     // Request of the last loadEventlogs(), cancelled by the next one so an older response never overwrites a newer one
@@ -169,7 +169,7 @@ export class EventlogsIndexComponent implements OnInit, OnDestroy, IndexPage {
             .subscribe((result: EventlogsIndex) => {
                 this.eventlogs = result;
                 if (this.typeOptions.length === 0) {
-                    this.buildTypeOptions(result);
+                    this.typeOptions = buildEventlogTypeOptions(result.typeCategories ?? {}, result.categoryTranslations ?? {}, result.typeTranslations);
                 }
                 if (this.objectTypeOptions.length === 0 && result.objectTypes) {
                     this.objectTypeOptions = Object.entries(result.objectTypes)
@@ -194,35 +194,6 @@ export class EventlogsIndexComponent implements OnInit, OnDestroy, IndexPage {
 
     public toggleFilter() {
         this.hideFilter = !this.hideFilter;
-    }
-
-    /**
-     * Options of the type filter: one group per category (in the order of the backend), types sorted by label.
-     */
-    private buildTypeOptions(result: EventlogsIndex): void {
-        this.typeCategories = result.typeCategories ?? {};
-        const categoryTranslations = result.categoryTranslations ?? {};
-
-        const groups: Record<string, SelectItemOptionGroup> = {};
-        for (const category of Object.keys(categoryTranslations)) {
-            groups[category] = {label: categoryTranslations[category], value: category, items: []};
-        }
-        for (const [type, category] of Object.entries(this.typeCategories)) {
-            if (!groups[category]) {
-                groups[category] = {label: category, value: category, items: []};
-            }
-            groups[category].items.push({
-                value: type,
-                label: result.typeTranslations[type] ?? type
-            });
-        }
-
-        this.typeOptions = Object.values(groups)
-            .filter(group => group.items.length > 0)
-            .map(group => {
-                group.items.sort((a, b) => String(a.label).localeCompare(String(b.label)));
-                return group;
-            });
     }
 
     public resetFilter() {

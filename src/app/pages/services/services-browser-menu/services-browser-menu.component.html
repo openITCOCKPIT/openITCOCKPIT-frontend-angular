@@ -99,6 +99,16 @@
                             <fa-icon [icon]="['fas', 'history']"></fa-icon>
                         </a>
                     }
+                    <!-- ITC-3897: Event log of the service -->
+                    @if (this.PermissionsService.hasPermissionObservable(['eventlogs', 'service'])|async) {
+                        <a cButton color="default"
+                                type="button"
+                                class="ripple me-2"
+                                [routerLink]="['/', 'eventlogs', 'service', data.serviceId]"
+                                [cTooltip]="'Event log'|transloco" cTooltipPlacement="bottom">
+                            <fa-icon [icon]="['fas', 'file-text']"></fa-icon>
+                        </a>
+                    }
                     @if (this.PermissionsService.hasPermissionObservable(['acknowledgements', 'service'])|async) {
                         <a cButton color="default"
                                 type="button"

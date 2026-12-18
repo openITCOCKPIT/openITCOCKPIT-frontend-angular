@@ -46,6 +46,40 @@ export function getDefaultEventlogsIndexParams(): EventlogsIndexParams {
     }
 }
 
+// ITC-3897: Event log of one host or service (eventlogs/host/:id, eventlogs/service/:id)
+export interface EventlogsObject extends PaginateOrScroll {
+    all_events: Eventlog[]
+    typeTranslations: TypeTranslations
+    typeIconClasses: TypeIconClasses
+    typeCategories: Record<string, string>        // type => category, only the types of the object type
+    categoryTranslations: Record<string, string>  // category => label, in display order
+    _csrfToken: string
+}
+
+export interface EventlogsObjectParams {
+    angular: true,
+    scroll: boolean,
+    sort: string,
+    page: number,
+    direction: 'asc' | 'desc' | '',
+    'filter[Eventlogs.type][]': string[],  // Selected event types. Empty = all event types of the object type.
+    'filter[from]': Date | string,
+    'filter[to]': Date | string,
+}
+
+export function getDefaultEventlogsObjectParams(): EventlogsObjectParams {
+    let now: Date = getUserDate();
+    return {
+        angular: true,
+        scroll: true,
+        sort: 'Eventlogs.id',
+        page: 1,
+        direction: 'desc',
+        'filter[Eventlogs.type][]': [],
+        'filter[from]': new Date(now.getTime() - (3600 * 24 * 30 * 4 * 1000)),
+        'filter[to]': new Date(now.getTime() + (3600 * 24 * 5 * 1000)),
+    }
+}
 
 export interface Eventlog {
     id: number

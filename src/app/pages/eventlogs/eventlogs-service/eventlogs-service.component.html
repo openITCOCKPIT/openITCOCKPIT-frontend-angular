@@ -1,0 +1,200 @@
+<ng-container *transloco="let t">
+
+    @if (serviceBrowserConfig) {
+        <oitc-services-browser-menu
+            [config]="serviceBrowserConfig"></oitc-services-browser-menu>
+    }
+
+    <c-card class="mb-3 mt-3">
+        <c-card-header>
+            <h5 cCardTitle>{{ t('Service') }}
+                <small class="fw-300">
+                    {{ t('event log') }}
+                </small>
+            </h5>
+            <c-nav class="card-toolbar card-header-pills">
+                <c-nav-item class="px-1">
+                    <button (click)="loadEventlogs()" cButton class="ripple" color="default" size="xs">
+                        <fa-icon [icon]="['fas', 'arrows-rotate']"></fa-icon>
+                        {{ t('Refresh') }}
+                    </button>
+                </c-nav-item>
+                <c-nav-item class="px-1">
+                    <button (click)="toggleFilter()" cButton class="ripple" color="primary" size="xs">
+                        <fa-icon [icon]="['fas', 'filter']"></fa-icon>
+                        {{ t('Filter') }}
+                    </button>
+                </c-nav-item>
+            </c-nav>
+        </c-card-header>
+        <c-card-body>
+            <!-- Filter -->
+            <c-container [hidden]="hideFilter" class="shadow-sm p-2 mb-4 bg-body rounded" [fluid]="true">
+                <c-row>
+                    <c-col>
+                        <h6 class="pb-2 mb-3 border-bottom">
+                            <fa-icon [icon]="['fas', 'filter']"></fa-icon>
+                            {{ t('Filter') }}
+                        </h6>
+                    </c-col>
+                </c-row>
+                <form cForm>
+                    <c-row>
+                        <c-col md="6" class="mb-2">
+                            <c-input-group>
+                                <span cInputGroupText>
+                                    {{ t('From') }}
+                                </span>
+                                <input (debouncedValue)="onFilterChange($event)"
+                                       [(ngModel)]="from"
+                                       [placeholder]="'From date' | transloco"
+                                       aria-label="from"
+                                       name="from"
+                                       cFormControl
+                                       oitcDebounce
+                                       type="datetime-local"
+                                />
+                            </c-input-group>
+                        </c-col>
+                        <c-col md="6" class="mb-2">
+                            <c-input-group>
+                                <span cInputGroupText>
+                                    {{ t('To') }}
+                                </span>
+                                <input (debouncedValue)="onFilterChange($event)"
+                                       [(ngModel)]="to"
+                                       [placeholder]="'To date' | transloco"
+                                       aria-label="to"
+                                       name="to"
+                                       cFormControl
+                                       oitcDebounce
+                                       type="datetime-local"
+                                />
+                            </c-input-group>
+                        </c-col>
+                        <c-col md="6" class="mb-2">
+                            <c-input-group class="flex-nowrap">
+                                <span cInputGroupText>
+                                    {{ t('Event types') }}
+                                </span>
+                                <oitc-multi-select-optgroup
+                                    name="eventTypes"
+                                    id="eventTypes"
+                                    optionValue="value"
+                                    optionLabel="label"
+                                    [(ngModel)]="selectedTypes"
+                                    (onChange)="onFilterChange($event)"
+                                    [options]="typeOptions"
+                                    [debounce]="true"
+                                    [group]="true"
+                                    [placeholder]="t('All event types')"
+                                    class="flex-1">
+                                </oitc-multi-select-optgroup>
+                            </c-input-group>
+                        </c-col>
+                    </c-row>
+                    <c-row class="mt-2">
+                        <c-col class="text-end">
+                            <button (click)="resetFilter()" cButton class="ripple" color="danger" size="xs">
+                                {{ t('Reset filter') }}
+                            </button>
+                        </c-col>
+                    </c-row>
+                </form>
+            </c-container>
+            <!-- End Filter -->
+
+            @if (!eventlogs) {
+                <oitc-table-loader></oitc-table-loader>
+            }
+
+            @if (eventlogs) {
+                <table bordered cTable class="mt-2 mb-0 table table-fit" hover striped small matSort
+                       (matSortChange)="onSortChange($event)"
+                       [matSortActive]="params.sort" [matSortDirection]="params.direction">
+                    <thead>
+                    <tr>
+                        <th scope="col" mat-sort-header="Eventlogs.created">
+                            {{ t('Date') }}
+                        </th>
+                        <th colspan="2" scope="col" mat-sort-header="Eventlogs.type">
+                            {{ t('Event Type') }}
+                        </th>
+                        <th scope="col" mat-sort-header="user_name">
+                            {{ t('User') }}
+                        </th>
+                        <th scope="col">
+                            {{ t('Details') }}
+                        </th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                        @for (event of eventlogs.all_events; track event.id) {
+                            <tr>
+                                <td class="text-nowrap">{{ event.time }}</td>
+                                <td>
+                                    <fa-icon [icon]="eventlogs.typeIconClasses[event.type].icon"
+                                             title="{{eventlogs.typeTranslations[event.type]}}"
+                                             class="{{eventlogs.typeIconClasses[event.type].className}}"></fa-icon>
+                                </td>
+                                <td>{{ eventlogs.typeTranslations[event.type] }}</td>
+                                <!-- User who triggered the event, struck through if the user got deleted -->
+                                <td class="word-break">
+                                    @if (event.user_exists) {
+                                        {{ event.user_name }}
+                                    } @else {
+                                        <s>{{ event.user_name }}</s>
+                                    }
+                                </td>
+                                <td>
+                                    <div class="d-flex align-items-start">
+                                        <button type="button" class="btn btn-link btn-sm p-0 me-2"
+                                                (click)="toggleEventDetails(event.id)"
+                                                [attr.aria-expanded]="isEventExpanded(event.id)"
+                                                title="{{ t('Details') }}">
+                                            <fa-icon
+                                                [icon]="['fas', isEventExpanded(event.id) ? 'chevron-down' : 'chevron-right']"></fa-icon>
+                                        </button>
+                                        <oitc-eventlog-data-summary [event]="event"
+                                                                    [timezone]="userTimezone"></oitc-eventlog-data-summary>
+                                    </div>
+                                </td>
+                            </tr>
+                            @if (isEventExpanded(event.id)) {
+                                <tr>
+                                    <!-- Date, event type and user stay empty, the details start below the "Details" column -->
+                                    <td colspan="4"></td>
+                                    <td class="bg-body-tertiary">
+                                        <div class="eventlog-details-row">
+                                            <oitc-eventlog-data-details [event]="event"
+                                                                        [timezone]="userTimezone"></oitc-eventlog-data-details>
+                                        </div>
+                                    </td>
+                                </tr>
+                            }
+                        }
+                    </tbody>
+                </table>
+            }
+
+            @if (eventlogs && eventlogs.all_events.length === 0) {
+                <oitc-no-records></oitc-no-records>
+            }
+
+            <c-container [fluid]="true" class="mb-3 py-3">
+                <c-row>
+                    <c-col>
+                        @if (eventlogs) {
+                            <oitc-paginate-or-scroll
+                                (paginatorChange)="onPaginatorChange($event)"
+                                [paginateOrScroll]="eventlogs"></oitc-paginate-or-scroll>
+                        }
+                    </c-col>
+                </c-row>
+            </c-container>
+        </c-card-body>
+        <c-card-footer>
+            &nbsp;
+        </c-card-footer>
+    </c-card>
+</ng-container>
